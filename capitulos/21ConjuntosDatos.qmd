@@ -1,6 +1,6 @@
 # Conjunto de Datos
 
-El **objetivo** de este apéndice es listar los conjuntos de datos utilizados en el curso. Primero se presentan los conjuntos de política pública mexicanos, cada uno con su ficha (fuente, licencia, unidad de observación, variables) y la tarea de aprendizaje que lo motiva. Después se presenta la matriz de similitud entre instrumentos jurídicos federales, que no tiene variable respuesta, y al final se conservan, como problemas sintéticos y clásicos, los conjuntos que se usan para ilustrar los algoritmos.
+El **objetivo** de este apéndice es listar los conjuntos de datos utilizados en el curso. Primero se presentan los conjuntos de política pública mexicanos, cada uno con su ficha (fuente, licencia, unidad de observación, variables) y la tarea de aprendizaje que lo motiva. Después se presenta la matriz de similitud entre instrumentos jurídicos federales, que no tiene variable respuesta, luego el corpus de publicaciones Delitos con los archivos derivados que usa el capítulo de texto, y al final se conservan, como problemas sintéticos y clásicos, los conjuntos que se usan para ilustrar los algoritmos.
 
 ## Paquetes usados {.unnumbered}
 
@@ -530,6 +530,32 @@ _ = sns.heatmap(tabla, annot=True, fmt='0.2f', cmap='Blues', vmin=0, vmax=1,
                 ax=ax)
 _ = ax.set(xlabel='Colección de destino', ylabel='Colección de origen')
 ```
+
+## Textos {#sec-datos-textos}
+
+### Delitos {#sec-datos-delitos}
+
+El corpus Delitos reúne publicaciones en español de una red social, etiquetadas por tres personas según reporten o no un delito, y es el problema que recorre el capítulo *Texto como Datos* (@sec-texto-datos). El texto de las publicaciones no está en `datos-v1`, porque se descarga de su fuente original, y lo que el release guarda son dos archivos derivados que necesitan una tarjeta gráfica para calcularse, los vectores de un modelo de lenguaje usado como codificador y las etiquetas que tres modelos de lenguaje dieron como jueces.
+
+```{python}
+#| echo: false
+juez_d = pd.read_csv(f'{URL_DATOS}/delitos_juez.csv.gz')
+qwen_cols = pd.read_csv(f'{URL_DATOS}/delitos_qwen3_embedding.csv.gz', nrows=1).columns
+uno = juez_d[(juez_d.modelo == juez_d.modelo.iloc[0]) & (juez_d.prompt == 1)]
+n_del_ent_f = pp_f(int((uno.particion == 'entrenamiento').sum()))
+n_del_pru_f = pp_f(int((uno.particion == 'prueba').sum()))
+n_juez_f = pp_f(juez_d.shape[0])
+dim_del_f = pp_f(sum(c.startswith('v') for c in qwen_cols))
+```
+
+**Ficha**
+
+- **Fuente:** corpus [Delitos](https://ingeotec.github.io/Delitos) de INGEOTEC, que se descarga de su [release](https://github.com/INGEOTEC/Delitos/releases/download/Datos/delitos.zip) en un archivo comprimido con la clave `ingeotec`.
+- **Unidad de observación:** publicación en una red social, con las llaves `text`, `klass`, `annotations` (las etiquetas de las tres personas) e `id`.
+- **Tamaño:** `{python} n_del_ent_f` publicaciones de entrenamiento y `{python} n_del_pru_f` de prueba.
+- **Regla de etiquetado:** una publicación es positiva cuando se puede contestar la pregunta "¿cuál es el delito?", el mensaje describe un hecho, su objetivo es el delito (no es una opinión) y no se trata de un accidente.
+- **Archivos derivados:** `delitos_qwen3_embedding.csv.gz` tiene un renglón por publicación con `particion` (`entrenamiento` o `prueba`), `indice` (posición dentro de su archivo, desde $0$) y `v0` a `v1023`, las `{python} dim_del_f` componentes del vector de Qwen3-Embedding-0.6B, y lo produce `scripts/datos/delitos_qwen.py`. `delitos_juez.csv.gz` tiene `{python} n_juez_f` renglones con `particion`, `indice`, `modelo` (Qwen3.5 de 0.8B, 2B y 4B), `prompt` ($1$, $2$ o $3$) y `etiqueta` (`delito`, `no_delito` o `unk`), y lo produce `scripts/datos/delitos_juez.py`. Ninguno de los dos lleva el texto ni el identificador de las publicaciones, y se unen al corpus por `particion` e `indice`.
+- **Tarea:** clasificación binaria de texto, y medición de la consistencia y el acierto de un modelo de lenguaje usado como juez.
 
 ## Problemas Sintéticos y Clásicos {#sec-datos-sinteticos-clasicos}
 
