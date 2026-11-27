@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.20">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>18&nbsp; Texto como Datos – Aprendizaje Computacional</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../capitulos/19Referencias.html" rel="next">
+<link href="../capitulos/17Causal.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-17888a1159294d3eb470f19f6f52f5a5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-d3f7f8e73c8d287b30bcf59c2b563615.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Aprendizaje Computacional</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Buscar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ediciones" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ediciones</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-ediciones">    
+        <li>
+    <a class="dropdown-item" href="https://ingeotec.github.io/AprendizajeComputacional/">
+ <span class="dropdown-text">Vigente</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://ingeotec.github.io/AprendizajeComputacional/mcdi/">
+ <span class="dropdown-text">MCDI (histórica)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://ingeotec.github.io/AprendizajeComputacional/dev/">
+ <span class="dropdown-text">Borrador</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/INGEOTEC/AprendizajeComputacional" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+    <a href="../Aprendizaje-Computacional.pdf" title="Descargar PDF" class="quarto-navigation-tool px-1" aria-label="Descargar PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../capitulos/18Texto.html"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Texto como Datos</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/01Intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/02Rendimiento.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Rendimiento</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/03Regresion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Regresión y Regularización</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/04SeleccionVariables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Selección de Variables</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/05Teoria_Decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Teoría de Decisión Bayesiana</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/06Parametricos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Métodos Paramétricos</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/07NoParam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Métodos No Paramétricos</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/08Lineal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Discriminantes Lineales</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/09Optimizacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Optimización</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/10Arboles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Árboles de Decisión</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/11Ensambles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Ensambles</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/12Redes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Redes Neuronales</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/13ReduccionDim.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Reducción de Dimensión</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/14Agrupamiento.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Agrupamiento</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/15Comparacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Comparación de Algoritmos</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/16Interpretabilidad.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Interpretabilidad y Equidad</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/17Causal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Inferencia Causal</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/18Texto.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Texto como Datos</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/19Referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencias</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Apéndices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/20Estadistica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Estadística</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitulos/21ConjuntosDatos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Conjunto de Datos</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#paquetes-usados" id="toc-paquetes-usados" class="nav-link active" data-scroll-target="#paquetes-usados">Paquetes usados</a></li>
+  <li><a href="#sec-texto-intro" id="toc-sec-texto-intro" class="nav-link" data-scroll-target="#sec-texto-intro"><span class="header-section-number">18.1</span> Introducción</a></li>
+  <li><a href="#sec-texto-segmentacion" id="toc-sec-texto-segmentacion" class="nav-link" data-scroll-target="#sec-texto-segmentacion"><span class="header-section-number">18.2</span> Segmentación</a></li>
+  <li><a href="#sec-texto-vocabulario" id="toc-sec-texto-vocabulario" class="nav-link" data-scroll-target="#sec-texto-vocabulario"><span class="header-section-number">18.3</span> Crecimiento del Vocabulario</a></li>
+  <li><a href="#sec-texto-modelo-lenguaje" id="toc-sec-texto-modelo-lenguaje" class="nav-link" data-scroll-target="#sec-texto-modelo-lenguaje"><span class="header-section-number">18.4</span> Modelo de Lenguaje</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-texto-datos" class="quarto-section-identifier"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Texto como Datos</span></span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Código</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Mostrar todo el código</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Ocultar todo el código</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">Ver el código fuente</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>El <strong>objetivo</strong> de la unidad es conocer cómo se transforma un texto en una secuencia de segmentos que los algoritmos de aprendizaje computacional pueden procesar, cómo crece el vocabulario con la cantidad de texto leído y cómo se estima la probabilidad de un texto con un modelo de lenguaje.</p>
+<section id="paquetes-usados" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="paquetes-usados">Paquetes usados</h2>
+<div id="7e9e46a0" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> Counter</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> microtc <span class="im">import</span> TextModel</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> AutoTokenizer</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> encexp.utils <span class="im">import</span> load_dataset</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="sec-texto-intro" class="level2" data-number="18.1">
+<h2 data-number="18.1" class="anchored" data-anchor-id="sec-texto-intro"><span class="header-section-number">18.1</span> Introducción</h2>
+<p>Una parte importante de la evidencia con la que se diseñan y evalúan las políticas públicas está escrita, como los reportes ciudadanos, las respuestas abiertas de las encuestas, las leyes y sus reformas o las publicaciones en redes sociales. Los algoritmos de los capítulos anteriores reciben vectores de números, de manera que para usar esa evidencia primero hay que decidir cómo convertir un texto en números, y esa decisión cambia lo que el algoritmo puede aprender. <span class="citation" data-cites="grimmer2022text">Grimmer et&nbsp;al. (<a href="19Referencias.html#ref-grimmer2022text" role="doc-biblioref">2022</a>)</span> presentan este enfoque desde las ciencias sociales y son la lectura complementaria del capítulo.</p>
+<p>El problema que recorre el capítulo es identificar las publicaciones que reportan un delito, primero con clasificadores entrenados con ejemplos etiquetados y al final con un modelo de lenguaje que actúa como juez. Antes de llegar ahí hacen falta tres piezas que se presentan en este orden. La primera es la segmentación, que parte un texto en unidades, la segunda es la manera en que crece el número de unidades distintas conforme se lee más texto y la tercera es el modelo de lenguaje, que asigna una probabilidad a cada secuencia de unidades.</p>
+</section>
+<section id="sec-texto-segmentacion" class="level2" data-number="18.2">
+<h2 data-number="18.2" class="anchored" data-anchor-id="sec-texto-segmentacion"><span class="header-section-number">18.2</span> Segmentación</h2>
+<p>El primer paso de cualquier procesamiento de texto es partirlo en segmentos, que pueden ser palabras, secuencias de caracteres o fragmentos de palabras. Para ilustrar las alternativas se usa el siguiente texto:</p>
+<div id="51458022" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>txt <span class="op">=</span> <span class="st">'buenos días, bienvenidos al curso de Procesamiento de Lenguaje Natural.'</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>La librería <span class="math inline">\(\mu\)</span>TC <span class="citation" data-cites="microTC">(<a href="19Referencias.html#ref-microTC" role="doc-biblioref">Tellez et&nbsp;al. 2018</a>)</span> segmenta con reglas y su clase <code>TextModel</code> recibe en el parámetro <code>token_list</code> el esquema de segmentación, en el que los números negativos indican gramas de palabras y los positivos gramas de caracteres. El valor <span class="math inline">\(-1\)</span> corresponde a las palabras, como se muestra a continuación:</p>
+<div id="37a420f4" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>palabras <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>palabras.tokenize(txt)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<pre><code>['buenos',
+ 'dias',
+ 'bienvenidos',
+ 'al',
+ 'curso',
+ 'de',
+ 'procesamiento',
+ 'de',
+ 'lenguaje',
+ 'natural']</code></pre>
+</div>
+</div>
+<p>El resultado tiene <span class="math inline">\(10\)</span> segmentos y muestra las normalizaciones que <code>TextModel</code> aplica antes de segmentar, pues el texto pasa a minúsculas, pierde los diacríticos (<code>días</code> se convierte en <code>dias</code>) y pierde los signos de puntuación. Los gramas de caracteres se obtienen al recorrer el texto con una ventana de tamaño fijo, que en el siguiente código es de cuatro caracteres, y se muestran los primeros diez:</p>
+<div id="458f41cd" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>qgramas <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="dv">4</span>])</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>qgramas.tokenize(txt)[:<span class="dv">10</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<pre><code>['q:~bue',
+ 'q:buen',
+ 'q:ueno',
+ 'q:enos',
+ 'q:nos~',
+ 'q:os~d',
+ 'q:s~di',
+ 'q:~dia',
+ 'q:dias',
+ 'q:ias~']</code></pre>
+</div>
+</div>
+<p>El texto produce <span class="math inline">\(68\)</span> gramas de caracteres, todos con el prefijo <code>q:</code> que los distingue de las palabras, y el carácter <code>~</code> representa un espacio, de manera que <code>q:s~di</code> es el grama que une el final de <code>buenos</code> con el inicio de <code>dias</code>. Los gramas de caracteres hacen que dos palabras con la misma raíz o con un error de ortografía compartan buena parte de sus segmentos. Los gramas de palabras, en cambio, unen <span class="math inline">\(n\)</span> palabras consecutivas y conservan algo del orden del texto, por ejemplo los bigramas que se obtienen con <span class="math inline">\(-2\)</span>:</p>
+<div id="7ad0f4c2" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>bigramas <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">2</span>])</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>bigramas.tokenize(txt)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<pre><code>['buenos~dias',
+ 'dias~bienvenidos',
+ 'bienvenidos~al',
+ 'al~curso',
+ 'curso~de',
+ 'de~procesamiento',
+ 'procesamiento~de',
+ 'de~lenguaje',
+ 'lenguaje~natural']</code></pre>
+</div>
+</div>
+<p>En la práctica se combinan varios esquemas, por ejemplo bigramas, palabras y gramas de caracteres de tamaño cuatro, y la representación del texto es la unión de todos los segmentos:</p>
+<div id="81bbc9ca" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>combinacion <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">4</span>])</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(combinacion.tokenize(txt))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<pre><code>87</code></pre>
+</div>
+</div>
+<p>Estos segmentadores producen un vocabulario que no tiene límite, porque cada palabra nueva, cada nombre propio y cada error de ortografía agregan segmentos. En el otro extremo están los segmentadores de los modelos de lenguaje modernos, que tienen un vocabulario fijo de subpalabras y representan cualquier texto como una secuencia de elementos de ese vocabulario. El siguiente código carga el segmentador del modelo <a href="https://huggingface.co/guillermoruiz/bilmaLAT">bilmaLAT</a>, entrenado con publicaciones en español de América Latina, y lo aplica al texto:</p>
+<div id="58f73dca" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>bilmaLAT <span class="op">=</span> AutoTokenizer.from_pretrained(<span class="st">'guillermoruiz/bilmaLAT'</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>codigo <span class="op">=</span> bilmaLAT(txt)[<span class="st">'input_ids'</span>]</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>codigo</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<pre><code>[2,
+ 12658,
+ 11468,
+ 16,
+ 26563,
+ 5892,
+ 11016,
+ 15386,
+ 10947,
+ 11946,
+ 16724,
+ 11797,
+ 10947,
+ 20612,
+ 20934,
+ 29851,
+ 18,
+ 3]</code></pre>
+</div>
+</div>
+<p>Cada número es el índice de un segmento en un vocabulario de <span class="math inline">\(30{,}000\)</span> elementos. Algunos segmentos son palabras completas y otros son partes de una palabra, y el método <code>decode</code> recupera el texto a partir de los índices:</p>
+<div id="6a30cf2b" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>bilmaLAT.decode(codigo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<pre><code>'[CLS] buenos días, bienvenidos al curso de Procesamiento de Lenguaje Natural. [SEP]'</code></pre>
+</div>
+</div>
+<p>El segmentador agregó la marca <code>[CLS]</code> al inicio y <code>[SEP]</code> al final, que los modelos de lenguaje usan para delimitar la secuencia. La ventaja del vocabulario fijo se ve con una palabra que no está en él, como <code>buenox</code>, porque en lugar de un segmento desconocido el segmentador la parte en piezas que sí conoce, de manera que <code>buenos días</code> produce <span class="math inline">\(4\)</span> índices y <code>buenox días</code> produce <span class="math inline">\(5\)</span>, como se muestra a continuación:</p>
+<div id="8b1270cb" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>bilmaLAT.convert_ids_to_tokens(bilmaLAT(<span class="st">'buenox días'</span>)[<span class="st">'input_ids'</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<pre><code>['[CLS]', 'bueno', '##x', 'días', '[SEP]']</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-texto-vocabulario" class="level2" data-number="18.3">
+<h2 data-number="18.3" class="anchored" data-anchor-id="sec-texto-vocabulario"><span class="header-section-number">18.3</span> Crecimiento del Vocabulario</h2>
+<p>El tamaño del vocabulario determina el número de variables de la representación, así que conviene saber cómo crece con la cantidad de texto que se lee. Para medirlo se usa un conjunto de publicaciones en español del proyecto <a href="https://github.com/INGEOTEC/dialectid">dialectid</a>, que se descarga con la función <code>load_dataset</code>:</p>
+<div id="22908a41" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>dataset <span class="op">=</span> load_dataset(lang<span class="op">=</span><span class="st">'es'</span>, dataset<span class="op">=</span><span class="st">'dev'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>El conjunto tiene <span class="math inline">\(101{,}409\)</span> publicaciones, cada una guardada en un diccionario con la llave <code>text</code>. Las publicaciones ya vienen anonimizadas, pues los usuarios mencionados se sustituyen por <code>_usr</code> y las ligas por <code>_url</code>. El siguiente código segmenta todo el conjunto con los tres segmentadores, de palabras, de gramas de caracteres y de bilmaLAT:</p>
+<div id="73589ee0" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>seg_palabras <span class="op">=</span> [palabras.tokenize(x) <span class="cf">for</span> x <span class="kw">in</span> dataset]</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>seg_qgramas <span class="op">=</span> [qgramas.tokenize(x) <span class="cf">for</span> x <span class="kw">in</span> dataset]</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>seg_bilma <span class="op">=</span> [bilmaLAT(x[<span class="st">'text'</span>])[<span class="st">'input_ids'</span>] <span class="cf">for</span> x <span class="kw">in</span> dataset]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>La función <code>dinamica_vocabulario</code> recorre las publicaciones segmentadas, actualiza el vocabulario con los segmentos de cada una y guarda el número acumulado de segmentos leídos junto con el tamaño del vocabulario en ese momento:</p>
+<div id="f8962c0d" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dinamica_vocabulario(segmentos, tipo):</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    voc <span class="op">=</span> <span class="bu">set</span>()</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> []</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> tokens <span class="kw">in</span> segmentos:</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>        voc.update(tokens)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> <span class="bu">len</span>(tokens)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>        data.append([total, <span class="bu">len</span>(voc)])</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> pd.DataFrame(data, columns<span class="op">=</span>[<span class="st">'Segmentos'</span>, <span class="st">'Vocabulario'</span>])</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">'Tipo'</span>] <span class="op">=</span> tipo</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> df</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>vocabulario <span class="op">=</span> pd.concat([dinamica_vocabulario(seg_palabras, <span class="st">'Palabras'</span>),</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>                         dinamica_vocabulario(seg_qgramas, <span class="st">'4-gramas'</span>),</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>                         dinamica_vocabulario(seg_bilma, <span class="st">'bilmaLAT'</span>)])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>La <a href="#fig-texto-vocabulario" class="quarto-xref">Figura&nbsp;<span>18.1</span></a> muestra las tres curvas en escala logarítmica en ambos ejes, usando una de cada cien publicaciones para graficar. El vocabulario de palabras no tiene un límite, mientras que el de bilmaLAT no puede rebasar su vocabulario fijo, de manera que su curva termina por aplanarse y lo único que mide es cuánto texto hace falta leer para encontrar todos sus segmentos. El vocabulario de los gramas de caracteres también tiene un límite, porque hay un número finito de combinaciones de cuatro caracteres, aunque ese número sea muy grande.</p>
+<div id="cell-fig-texto-vocabulario" class="cell" data-execution_count="20">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sns.lineplot(data<span class="op">=</span>vocabulario[vocabulario.index <span class="op">%</span> <span class="dv">100</span> <span class="op">==</span> <span class="dv">0</span>], x<span class="op">=</span><span class="st">'Segmentos'</span>,</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>                   y<span class="op">=</span><span class="st">'Vocabulario'</span>, hue<span class="op">=</span><span class="st">'Tipo'</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> fig.<span class="bu">set</span>(xscale<span class="op">=</span><span class="st">'log'</span>, yscale<span class="op">=</span><span class="st">'log'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-texto-vocabulario" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-texto-vocabulario-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="18Texto_files/figure-html/fig-texto-vocabulario-output-1.png" width="588" height="432" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-texto-vocabulario-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos, en escala logarítmica, para tres segmentadores.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>La ley de Herdan describe este crecimiento como <span class="math inline">\(\mid V \mid = k N^{\beta}\)</span>, donde <span class="math inline">\(\mid V \mid\)</span> es el tamaño del vocabulario, <span class="math inline">\(N\)</span> el número de segmentos leídos, y <span class="math inline">\(k\)</span> y <span class="math inline">\(\beta\)</span> son parámetros. Al tomar logaritmos se obtiene <span class="math inline">\(\log \mid V \mid = \log k + \beta \log N\)</span>, que es un modelo lineal, por lo que <span class="math inline">\(\beta\)</span> se estima con una regresión lineal de mínimos cuadrados como las de <a href="03Regresion.html#sec-regresion-ols" class="quarto-xref"><span>Sección 3.3</span></a>:</p>
+<div id="69b7aa78" class="cell" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>herdan <span class="op">=</span> {tipo: np.polyfit(np.log(d.Segmentos), np.log(d.Vocabulario), <span class="dv">1</span>)[<span class="dv">0</span>]</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>          <span class="cf">for</span> tipo, d <span class="kw">in</span> vocabulario.groupby(<span class="st">'Tipo'</span>)}</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>El exponente es <span class="math inline">\(0.6867\)</span> para las palabras, <span class="math inline">\(0.5210\)</span> para los gramas de caracteres y <span class="math inline">\(0.1830\)</span> para bilmaLAT. El crecimiento más rápido corresponde a las palabras y el más lento a bilmaLAT, lo que coincide con la <a href="#fig-texto-vocabulario" class="quarto-xref">Figura&nbsp;<span>18.1</span></a>. Un <span class="math inline">\(\beta\)</span> grande quiere decir que una representación por palabras sigue agregando variables, la mayoría de ellas de muy baja frecuencia, conforme llegan más textos, y esa es una de las razones por las que los modelos de lenguaje prefieren un vocabulario fijo.</p>
+</section>
+<section id="sec-texto-modelo-lenguaje" class="level2" data-number="18.4">
+<h2 data-number="18.4" class="anchored" data-anchor-id="sec-texto-modelo-lenguaje"><span class="header-section-number">18.4</span> Modelo de Lenguaje</h2>
+<p>Un modelo de lenguaje asigna una probabilidad a cada secuencia de segmentos <span class="math inline">\(w_1, w_2, \ldots, w_m\)</span>. Por la regla de la cadena esa probabilidad es el producto de la probabilidad de cada segmento dados todos los anteriores, y la suposición de Markov simplifica el cálculo al suponer que cada segmento depende solo de los <span class="math inline">\(N-1\)</span> segmentos previos. Con bigramas (<span class="math inline">\(N=2\)</span>) la probabilidad de la secuencia es</p>
+<p><span class="math display">\[
+\mathbb P(w_1, \ldots, w_m) \approx \prod_{i=2}^{m} \mathbb P(w_i \mid w_{i-1}),
+\]</span></p>
+<p>y cada probabilidad condicional se estima con frecuencias, como en la estimación por máxima verosimilitud de <a href="06Parametricos.html#sec-verosimilitud" class="quarto-xref"><span>Sección 6.3.1</span></a>, esto es,</p>
+<p><span id="eq-texto-bigrama"><span class="math display">\[
+\mathbb P(w_i \mid w_{i-1}) = \frac{c(w_{i-1}, w_i)}{c(w_{i-1})},
+\tag{18.1}\]</span></span></p>
+<p>donde <span class="math inline">\(c(w_{i-1}, w_i)\)</span> es el número de veces que aparece la secuencia de los dos segmentos y <span class="math inline">\(c(w_{i-1})\)</span> el número de veces que aparece la historia. El siguiente código cuenta esas frecuencias en el conjunto segmentado con bilmaLAT, guarda el vocabulario en <code>voc</code> y une los índices de cada ventana con el carácter <code>|</code>:</p>
+<div id="d24b6011" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>voc <span class="op">=</span> Counter()</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>sentence <span class="op">=</span> Counter()</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>history <span class="op">=</span> Counter()</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tokens <span class="kw">in</span> seg_bilma:</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    voc.update(tokens)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    sentence.update([<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, lst))</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>                     <span class="cf">for</span> lst <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N)])])</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    history.update([<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, lst))</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> lst <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N <span class="op">-</span> <span class="dv">1</span>)])])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Los diez bigramas más frecuentes muestran que el modelo aprende tanto las marcas propias de las publicaciones, como las menciones y ligas al principio o al final, como las combinaciones más comunes del español:</p>
+<div id="028f7b6a" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>[bilmaLAT.decode(<span class="bu">list</span>(<span class="bu">map</span>(<span class="bu">int</span>, k.split(<span class="st">'|'</span>))))</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a> <span class="cf">for</span> k, v <span class="kw">in</span> sentence.most_common(<span class="dv">10</span>)]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="24">
+<pre><code>['_url [SEP]',
+ '_usr _usr',
+ '[CLS] _usr',
+ '. [SEP]',
+ 'de la',
+ '[CLS] #',
+ 'en el',
+ 'en la',
+ 'a la',
+ '. _url']</code></pre>
+</div>
+</div>
+<p>Sin las marcas <code>[CLS]</code> y <code>[SEP]</code>, la frase <code>buenos días</code> se codifica con <span class="math inline">\(2\)</span> índices, de manera que su probabilidad según la <a href="#eq-texto-bigrama" class="quarto-xref">Ecuación&nbsp;<span>18.1</span></a> es la frecuencia de la pareja entre la frecuencia de <code>buenos</code>, y vale <span class="math inline">\(0.2725\)</span>. La palabra <code>buenox</code> se codifica con <span class="math inline">\(2\)</span> índices, pero como esa pareja nunca aparece en el conjunto su probabilidad es <span class="math inline">\(0.0000\)</span>, y bastaría con un segmento así para que la probabilidad de cualquier texto que lo contenga fuera cero. El <span class="math inline">\(k\)</span>-suavizado resuelve el problema al sumar una pequeña cantidad <span class="math inline">\(k\)</span> a todas las frecuencias, es decir,</p>
+<p><span class="math display">\[
+\mathbb P(w_i \mid w_{i-1}) = \frac{c(w_{i-1}, w_i) + k}{c(w_{i-1}) + k \mid V \mid},
+\]</span></p>
+<p>donde el término <span class="math inline">\(k \mid V \mid\)</span> del denominador hace que las probabilidades de todos los segmentos posibles sigan sumando uno. La función <code>prob</code> implementa esta ecuación para un texto de dos segmentos:</p>
+<div id="d34535cb" class="cell" data-execution_count="26">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> prob(txt, k<span class="op">=</span><span class="fl">0.01</span>):</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    code <span class="op">=</span> bilmaLAT(txt)[<span class="st">'input_ids'</span>][<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    num <span class="op">=</span> sentence[<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, code))] <span class="op">+</span> k</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    den <span class="op">=</span> history[<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, code[:<span class="op">-</span><span class="dv">1</span>]))] <span class="op">+</span> k <span class="op">*</span> <span class="bu">len</span>(voc)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> num <span class="op">/</span> den</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>prob(<span class="st">'buenos días'</span>), prob(<span class="st">'buenox'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="26">
+<pre><code>(0.17078502023600128, 7.766447393968577e-06)</code></pre>
+</div>
+</div>
+<p>Con el suavizado la probabilidad de <code>buenos días</code> es <span class="math inline">\(0.1708\)</span>, menor que sin suavizado porque una parte de la masa de probabilidad se reparte entre las parejas que no se observaron, y la de <code>buenox</code> es <span class="math inline">\(7.77 \times 10^{-6}\)</span>, pequeña pero distinta de cero. Para una secuencia de cualquier longitud se recorre el texto con una ventana de tamaño <span class="math inline">\(N\)</span> y se multiplican las probabilidades. Como el producto de muchos números menores que uno se vuelve tan pequeño que la computadora lo redondea a cero, en su lugar se suma el logaritmo de cada probabilidad, y para comparar textos de distinta longitud se divide entre el número de segmentos. La función <code>log_prob</code> hace este cálculo:</p>
+<div id="07a4c4e0" class="cell" data-execution_count="28">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> log_prob(tokens, k<span class="op">=</span><span class="dv">1</span>, average<span class="op">=</span><span class="va">True</span>):</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    acc <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> code <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N)]):</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>        num <span class="op">=</span> np.log(sentence[<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, code))] <span class="op">+</span> k)</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>        den <span class="op">=</span> np.log(history[<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, code[:<span class="op">-</span><span class="dv">1</span>]))] <span class="op">+</span> k <span class="op">*</span> <span class="bu">len</span>(voc))</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>        acc <span class="op">+=</span> num <span class="op">-</span> den</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> average:</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> acc <span class="op">/</span> <span class="bu">len</span>(tokens)</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> acc</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>log_probs <span class="op">=</span> pd.DataFrame(<span class="bu">dict</span>(log_prob<span class="op">=</span>[log_prob(t) <span class="cf">for</span> t <span class="kw">in</span> seg_bilma]))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>La <a href="#fig-texto-log-prob" class="quarto-xref">Figura&nbsp;<span>18.2</span></a> muestra la distribución del promedio del logaritmo de la probabilidad sobre las publicaciones con las que se estimaron las frecuencias, cuya mediana es <span class="math inline">\(-7.0611\)</span>. Las publicaciones de la cola izquierda son las que el modelo encuentra menos probables porque combinan segmentos que casi nunca aparecen juntos en el conjunto, mientras que las de la cola derecha están formadas sobre todo por parejas de segmentos frecuentes.</p>
+<div id="cell-fig-texto-log-prob" class="cell" data-execution_count="30">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sns.kdeplot(data<span class="op">=</span>log_probs, x<span class="op">=</span><span class="st">'log_prob'</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> fig.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Promedio del logaritmo de la probabilidad'</span>,</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>            ylabel<span class="op">=</span><span class="st">'Densidad'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-texto-log-prob" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-texto-log-prob-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="18Texto_files/figure-html/fig-texto-log-prob-output-1.png" width="586" height="429" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-texto-log-prob-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de cada publicación según el modelo de bigramas.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Este modelo de bigramas es el antecedente directo de los modelos de lenguaje grandes que se usan más adelante en el capítulo. Esos modelos también asignan una probabilidad al siguiente segmento dados los anteriores, pero con una historia de miles de segmentos y con una red neuronal en lugar de una tabla de frecuencias, lo que les permite dar una probabilidad razonable a secuencias que nunca vieron. Además, el promedio del logaritmo de la probabilidad sirve para medir qué tan parecido es un texto nuevo a los textos con los que se construyó el modelo, y la segmentación y el vocabulario de esta sección determinan las variables con las que se representa un texto para clasificarlo.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Actividad
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Contar cuántos segmentos produce <code>TextModel(token_list=[-1, -4, 2])</code>, que combina palabras, 4-gramas de palabras y bigramas de caracteres, al procesar el texto <code>txt</code>. Después repetir el conteo de frecuencias con trigramas (<span class="math inline">\(N=3\)</span>) sobre <code>seg_bilma</code> y encontrar el trigrama más frecuente. El resultado esperado es que <code>TextModel</code> produce <span class="math inline">\(87\)</span> segmentos y que el trigrama más frecuente es <code>_usr _usr _usr</code>.</p>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-grimmer2022text" class="csl-entry" role="listitem">
+Grimmer, Justin, Margaret E. Roberts, y Brandon M. Stewart. 2022. <em>Text as Data: A New Framework for Machine Learning and the Social Sciences</em>. Princeton University Press. <a href="https://press.princeton.edu/books/paperback/9780691207551/text-as-data">https://press.princeton.edu/books/paperback/9780691207551/text-as-data</a>.
+</div>
+<div id="ref-microTC" class="csl-entry" role="listitem">
+Tellez, Eric S., Daniela Moctezuma, Sabino Miranda-Jiménez, y Mario Graff. 2018. <span>«An automated text categorization framework based on hyperparameter optimization»</span>. <em>Knowledge-Based Systems</em> 149: 110-23. <a href="https://doi.org/10.1016/j.knosys.2018.03.003">https://doi.org/10.1016/j.knosys.2018.03.003</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/ingeotec\.github\.io\/AprendizajeComputacional");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../capitulos/17Causal.html" class="pagination-link" aria-label="Inferencia Causal">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Inferencia Causal</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../capitulos/19Referencias.html" class="pagination-link" aria-label="Referencias">
+        <span class="nav-page-text">Referencias</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Ejecutar el código</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Texto como Datos {#sec-texto-datos}</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>El **objetivo** de la unidad es conocer cómo se transforma un texto en una secuencia de segmentos que los algoritmos de aprendizaje computacional pueden procesar, cómo crece el vocabulario con la cantidad de texto leído y cómo se estima la probabilidad de un texto con un modelo de lenguaje.</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">'HF_HUB_DISABLE_PROGRESS_BARS'</span>] <span class="op">=</span> <span class="st">'1'</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">'TRANSFORMERS_VERBOSITY'</span>] <span class="op">=</span> <span class="st">'error'</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">'TRANSFORMERS_NO_ADVISORY_WARNINGS'</span>] <span class="op">=</span> <span class="st">'1'</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a><span class="fu">## Paquetes usados {.unnumbered}</span></span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> Counter</span>
+<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> microtc <span class="im">import</span> TextModel</span>
+<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> AutoTokenizer</span>
+<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> encexp.utils <span class="im">import</span> load_dataset</span>
+<span id="cb29-28"><a href="#cb29-28" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-29"><a href="#cb29-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-32"><a href="#cb29-32" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-33"><a href="#cb29-33" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-34"><a href="#cb29-34" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Markdown</span>
+<span id="cb29-35"><a href="#cb29-35" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> transformers</span>
+<span id="cb29-36"><a href="#cb29-36" aria-hidden="true" tabindex="-1"></a>transformers.logging.set_verbosity_error()</span>
+<span id="cb29-37"><a href="#cb29-37" aria-hidden="true" tabindex="-1"></a>transformers.logging.disable_progress_bar()</span>
+<span id="cb29-38"><a href="#cb29-38" aria-hidden="true" tabindex="-1"></a>sns.set_style(<span class="st">'whitegrid'</span>)</span>
+<span id="cb29-39"><a href="#cb29-39" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-40"><a href="#cb29-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-41"><a href="#cb29-41" aria-hidden="true" tabindex="-1"></a><span class="fu">## Introducción {#sec-texto-intro}</span></span>
+<span id="cb29-42"><a href="#cb29-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-43"><a href="#cb29-43" aria-hidden="true" tabindex="-1"></a>Una parte importante de la evidencia con la que se diseñan y evalúan las políticas públicas está escrita, como los reportes ciudadanos, las respuestas abiertas de las encuestas, las leyes y sus reformas o las publicaciones en redes sociales. Los algoritmos de los capítulos anteriores reciben vectores de números, de manera que para usar esa evidencia primero hay que decidir cómo convertir un texto en números, y esa decisión cambia lo que el algoritmo puede aprender. @grimmer2022text presentan este enfoque desde las ciencias sociales y son la lectura complementaria del capítulo.</span>
+<span id="cb29-44"><a href="#cb29-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-45"><a href="#cb29-45" aria-hidden="true" tabindex="-1"></a>El problema que recorre el capítulo es identificar las publicaciones que reportan un delito, primero con clasificadores entrenados con ejemplos etiquetados y al final con un modelo de lenguaje que actúa como juez. Antes de llegar ahí hacen falta tres piezas que se presentan en este orden. La primera es la segmentación, que parte un texto en unidades, la segunda es la manera en que crece el número de unidades distintas conforme se lee más texto y la tercera es el modelo de lenguaje, que asigna una probabilidad a cada secuencia de unidades.</span>
+<span id="cb29-46"><a href="#cb29-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-47"><a href="#cb29-47" aria-hidden="true" tabindex="-1"></a><span class="fu">## Segmentación {#sec-texto-segmentacion}</span></span>
+<span id="cb29-48"><a href="#cb29-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-49"><a href="#cb29-49" aria-hidden="true" tabindex="-1"></a>El primer paso de cualquier procesamiento de texto es partirlo en segmentos, que pueden ser palabras, secuencias de caracteres o fragmentos de palabras. Para ilustrar las alternativas se usa el siguiente texto:</span>
+<span id="cb29-50"><a href="#cb29-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-53"><a href="#cb29-53" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-54"><a href="#cb29-54" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-55"><a href="#cb29-55" aria-hidden="true" tabindex="-1"></a>txt <span class="op">=</span> <span class="st">'buenos días, bienvenidos al curso de Procesamiento de Lenguaje Natural.'</span></span>
+<span id="cb29-56"><a href="#cb29-56" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-57"><a href="#cb29-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-58"><a href="#cb29-58" aria-hidden="true" tabindex="-1"></a>La librería $\mu$TC <span class="co">[</span><span class="ot">@microTC</span><span class="co">]</span> segmenta con reglas y su clase <span class="in">`TextModel`</span> recibe en el parámetro <span class="in">`token_list`</span> el esquema de segmentación, en el que los números negativos indican gramas de palabras y los positivos gramas de caracteres. El valor $-1$ corresponde a las palabras, como se muestra a continuación:</span>
+<span id="cb29-59"><a href="#cb29-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-62"><a href="#cb29-62" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-63"><a href="#cb29-63" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-64"><a href="#cb29-64" aria-hidden="true" tabindex="-1"></a>palabras <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb29-65"><a href="#cb29-65" aria-hidden="true" tabindex="-1"></a>palabras.tokenize(txt)</span>
+<span id="cb29-66"><a href="#cb29-66" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-67"><a href="#cb29-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-70"><a href="#cb29-70" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-71"><a href="#cb29-71" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-72"><a href="#cb29-72" aria-hidden="true" tabindex="-1"></a>n_palabras <span class="op">=</span> <span class="bu">len</span>(palabras.tokenize(txt))</span>
+<span id="cb29-73"><a href="#cb29-73" aria-hidden="true" tabindex="-1"></a>n_palabras_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>n_palabras<span class="sc">}</span><span class="ss">$'</span>)</span>
+<span id="cb29-74"><a href="#cb29-74" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-75"><a href="#cb29-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-76"><a href="#cb29-76" aria-hidden="true" tabindex="-1"></a>El resultado tiene <span class="in">`{python} n_palabras_f`</span> segmentos y muestra las normalizaciones que <span class="in">`TextModel`</span> aplica antes de segmentar, pues el texto pasa a minúsculas, pierde los diacríticos (<span class="in">`días`</span> se convierte en <span class="in">`dias`</span>) y pierde los signos de puntuación. Los gramas de caracteres se obtienen al recorrer el texto con una ventana de tamaño fijo, que en el siguiente código es de cuatro caracteres, y se muestran los primeros diez:</span>
+<span id="cb29-77"><a href="#cb29-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-80"><a href="#cb29-80" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-81"><a href="#cb29-81" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-82"><a href="#cb29-82" aria-hidden="true" tabindex="-1"></a>qgramas <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="dv">4</span>])</span>
+<span id="cb29-83"><a href="#cb29-83" aria-hidden="true" tabindex="-1"></a>qgramas.tokenize(txt)[:<span class="dv">10</span>]</span>
+<span id="cb29-84"><a href="#cb29-84" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-85"><a href="#cb29-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-88"><a href="#cb29-88" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-89"><a href="#cb29-89" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-90"><a href="#cb29-90" aria-hidden="true" tabindex="-1"></a>n_qgramas <span class="op">=</span> <span class="bu">len</span>(qgramas.tokenize(txt))</span>
+<span id="cb29-91"><a href="#cb29-91" aria-hidden="true" tabindex="-1"></a>n_qgramas_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>n_qgramas<span class="sc">}</span><span class="ss">$'</span>)</span>
+<span id="cb29-92"><a href="#cb29-92" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-93"><a href="#cb29-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-94"><a href="#cb29-94" aria-hidden="true" tabindex="-1"></a>El texto produce <span class="in">`{python} n_qgramas_f`</span> gramas de caracteres, todos con el prefijo <span class="in">`q:`</span> que los distingue de las palabras, y el carácter <span class="in">`~`</span> representa un espacio, de manera que <span class="in">`q:s~di`</span> es el grama que une el final de <span class="in">`buenos`</span> con el inicio de <span class="in">`dias`</span>. Los gramas de caracteres hacen que dos palabras con la misma raíz o con un error de ortografía compartan buena parte de sus segmentos. Los gramas de palabras, en cambio, unen $n$ palabras consecutivas y conservan algo del orden del texto, por ejemplo los bigramas que se obtienen con $-2$:</span>
+<span id="cb29-95"><a href="#cb29-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-98"><a href="#cb29-98" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-99"><a href="#cb29-99" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-100"><a href="#cb29-100" aria-hidden="true" tabindex="-1"></a>bigramas <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">2</span>])</span>
+<span id="cb29-101"><a href="#cb29-101" aria-hidden="true" tabindex="-1"></a>bigramas.tokenize(txt)</span>
+<span id="cb29-102"><a href="#cb29-102" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-103"><a href="#cb29-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-104"><a href="#cb29-104" aria-hidden="true" tabindex="-1"></a>En la práctica se combinan varios esquemas, por ejemplo bigramas, palabras y gramas de caracteres de tamaño cuatro, y la representación del texto es la unión de todos los segmentos:</span>
+<span id="cb29-105"><a href="#cb29-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-108"><a href="#cb29-108" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-109"><a href="#cb29-109" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-110"><a href="#cb29-110" aria-hidden="true" tabindex="-1"></a>combinacion <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">4</span>])</span>
+<span id="cb29-111"><a href="#cb29-111" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(combinacion.tokenize(txt))</span>
+<span id="cb29-112"><a href="#cb29-112" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-113"><a href="#cb29-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-114"><a href="#cb29-114" aria-hidden="true" tabindex="-1"></a>Estos segmentadores producen un vocabulario que no tiene límite, porque cada palabra nueva, cada nombre propio y cada error de ortografía agregan segmentos. En el otro extremo están los segmentadores de los modelos de lenguaje modernos, que tienen un vocabulario fijo de subpalabras y representan cualquier texto como una secuencia de elementos de ese vocabulario. El siguiente código carga el segmentador del modelo <span class="co">[</span><span class="ot">bilmaLAT</span><span class="co">](https://huggingface.co/guillermoruiz/bilmaLAT)</span>, entrenado con publicaciones en español de América Latina, y lo aplica al texto:</span>
+<span id="cb29-115"><a href="#cb29-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-118"><a href="#cb29-118" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-119"><a href="#cb29-119" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-120"><a href="#cb29-120" aria-hidden="true" tabindex="-1"></a>bilmaLAT <span class="op">=</span> AutoTokenizer.from_pretrained(<span class="st">'guillermoruiz/bilmaLAT'</span>)</span>
+<span id="cb29-121"><a href="#cb29-121" aria-hidden="true" tabindex="-1"></a>codigo <span class="op">=</span> bilmaLAT(txt)[<span class="st">'input_ids'</span>]</span>
+<span id="cb29-122"><a href="#cb29-122" aria-hidden="true" tabindex="-1"></a>codigo</span>
+<span id="cb29-123"><a href="#cb29-123" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-124"><a href="#cb29-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-127"><a href="#cb29-127" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-128"><a href="#cb29-128" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-129"><a href="#cb29-129" aria-hidden="true" tabindex="-1"></a>voc_bilma_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>bilmaLAT<span class="sc">.</span>vocab_size<span class="sc">:,}</span><span class="ss">$'</span>.replace(<span class="st">','</span>, <span class="st">'{,}'</span>))</span>
+<span id="cb29-130"><a href="#cb29-130" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-131"><a href="#cb29-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-132"><a href="#cb29-132" aria-hidden="true" tabindex="-1"></a>Cada número es el índice de un segmento en un vocabulario de <span class="in">`{python} voc_bilma_f`</span> elementos. Algunos segmentos son palabras completas y otros son partes de una palabra, y el método <span class="in">`decode`</span> recupera el texto a partir de los índices:</span>
+<span id="cb29-133"><a href="#cb29-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-136"><a href="#cb29-136" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-137"><a href="#cb29-137" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-138"><a href="#cb29-138" aria-hidden="true" tabindex="-1"></a>bilmaLAT.decode(codigo)</span>
+<span id="cb29-139"><a href="#cb29-139" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-140"><a href="#cb29-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-143"><a href="#cb29-143" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-144"><a href="#cb29-144" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-145"><a href="#cb29-145" aria-hidden="true" tabindex="-1"></a>buenos <span class="op">=</span> bilmaLAT(<span class="st">'buenos días'</span>)[<span class="st">'input_ids'</span>]</span>
+<span id="cb29-146"><a href="#cb29-146" aria-hidden="true" tabindex="-1"></a>buenox <span class="op">=</span> bilmaLAT(<span class="st">'buenox días'</span>)[<span class="st">'input_ids'</span>]</span>
+<span id="cb29-147"><a href="#cb29-147" aria-hidden="true" tabindex="-1"></a>n_buenos_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span><span class="bu">len</span>(buenos)<span class="sc">}</span><span class="ss">$'</span>)</span>
+<span id="cb29-148"><a href="#cb29-148" aria-hidden="true" tabindex="-1"></a>n_buenox_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span><span class="bu">len</span>(buenox)<span class="sc">}</span><span class="ss">$'</span>)</span>
+<span id="cb29-149"><a href="#cb29-149" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-150"><a href="#cb29-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-151"><a href="#cb29-151" aria-hidden="true" tabindex="-1"></a>El segmentador agregó la marca <span class="in">`[CLS]`</span> al inicio y <span class="in">`[SEP]`</span> al final, que los modelos de lenguaje usan para delimitar la secuencia. La ventaja del vocabulario fijo se ve con una palabra que no está en él, como <span class="in">`buenox`</span>, porque en lugar de un segmento desconocido el segmentador la parte en piezas que sí conoce, de manera que <span class="in">`buenos días`</span> produce <span class="in">`{python} n_buenos_f`</span> índices y <span class="in">`buenox días`</span> produce <span class="in">`{python} n_buenox_f`</span>, como se muestra a continuación:</span>
+<span id="cb29-152"><a href="#cb29-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-155"><a href="#cb29-155" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-156"><a href="#cb29-156" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-157"><a href="#cb29-157" aria-hidden="true" tabindex="-1"></a>bilmaLAT.convert_ids_to_tokens(bilmaLAT(<span class="st">'buenox días'</span>)[<span class="st">'input_ids'</span>])</span>
+<span id="cb29-158"><a href="#cb29-158" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-159"><a href="#cb29-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-160"><a href="#cb29-160" aria-hidden="true" tabindex="-1"></a><span class="fu">## Crecimiento del Vocabulario {#sec-texto-vocabulario}</span></span>
+<span id="cb29-161"><a href="#cb29-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-162"><a href="#cb29-162" aria-hidden="true" tabindex="-1"></a>El tamaño del vocabulario determina el número de variables de la representación, así que conviene saber cómo crece con la cantidad de texto que se lee. Para medirlo se usa un conjunto de publicaciones en español del proyecto <span class="co">[</span><span class="ot">dialectid</span><span class="co">](https://github.com/INGEOTEC/dialectid)</span>, que se descarga con la función <span class="in">`load_dataset`</span>:</span>
+<span id="cb29-163"><a href="#cb29-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-166"><a href="#cb29-166" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-167"><a href="#cb29-167" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-168"><a href="#cb29-168" aria-hidden="true" tabindex="-1"></a>dataset <span class="op">=</span> load_dataset(lang<span class="op">=</span><span class="st">'es'</span>, dataset<span class="op">=</span><span class="st">'dev'</span>)</span>
+<span id="cb29-169"><a href="#cb29-169" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-170"><a href="#cb29-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-173"><a href="#cb29-173" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-174"><a href="#cb29-174" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-175"><a href="#cb29-175" aria-hidden="true" tabindex="-1"></a>n_dataset_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span><span class="bu">len</span>(dataset)<span class="sc">:,}</span><span class="ss">$'</span>.replace(<span class="st">','</span>, <span class="st">'{,}'</span>))</span>
+<span id="cb29-176"><a href="#cb29-176" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-177"><a href="#cb29-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-178"><a href="#cb29-178" aria-hidden="true" tabindex="-1"></a>El conjunto tiene <span class="in">`{python} n_dataset_f`</span> publicaciones, cada una guardada en un diccionario con la llave <span class="in">`text`</span>. Las publicaciones ya vienen anonimizadas, pues los usuarios mencionados se sustituyen por <span class="in">`_usr`</span> y las ligas por <span class="in">`_url`</span>. El siguiente código segmenta todo el conjunto con los tres segmentadores, de palabras, de gramas de caracteres y de bilmaLAT:</span>
+<span id="cb29-179"><a href="#cb29-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-182"><a href="#cb29-182" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-183"><a href="#cb29-183" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-184"><a href="#cb29-184" aria-hidden="true" tabindex="-1"></a>seg_palabras <span class="op">=</span> [palabras.tokenize(x) <span class="cf">for</span> x <span class="kw">in</span> dataset]</span>
+<span id="cb29-185"><a href="#cb29-185" aria-hidden="true" tabindex="-1"></a>seg_qgramas <span class="op">=</span> [qgramas.tokenize(x) <span class="cf">for</span> x <span class="kw">in</span> dataset]</span>
+<span id="cb29-186"><a href="#cb29-186" aria-hidden="true" tabindex="-1"></a>seg_bilma <span class="op">=</span> [bilmaLAT(x[<span class="st">'text'</span>])[<span class="st">'input_ids'</span>] <span class="cf">for</span> x <span class="kw">in</span> dataset]</span>
+<span id="cb29-187"><a href="#cb29-187" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-188"><a href="#cb29-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-189"><a href="#cb29-189" aria-hidden="true" tabindex="-1"></a>La función <span class="in">`dinamica_vocabulario`</span> recorre las publicaciones segmentadas, actualiza el vocabulario con los segmentos de cada una y guarda el número acumulado de segmentos leídos junto con el tamaño del vocabulario en ese momento:</span>
+<span id="cb29-190"><a href="#cb29-190" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-193"><a href="#cb29-193" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-194"><a href="#cb29-194" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-195"><a href="#cb29-195" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dinamica_vocabulario(segmentos, tipo):</span>
+<span id="cb29-196"><a href="#cb29-196" aria-hidden="true" tabindex="-1"></a>    voc <span class="op">=</span> <span class="bu">set</span>()</span>
+<span id="cb29-197"><a href="#cb29-197" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> []</span>
+<span id="cb29-198"><a href="#cb29-198" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb29-199"><a href="#cb29-199" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> tokens <span class="kw">in</span> segmentos:</span>
+<span id="cb29-200"><a href="#cb29-200" aria-hidden="true" tabindex="-1"></a>        voc.update(tokens)</span>
+<span id="cb29-201"><a href="#cb29-201" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> <span class="bu">len</span>(tokens)</span>
+<span id="cb29-202"><a href="#cb29-202" aria-hidden="true" tabindex="-1"></a>        data.append([total, <span class="bu">len</span>(voc)])</span>
+<span id="cb29-203"><a href="#cb29-203" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> pd.DataFrame(data, columns<span class="op">=</span>[<span class="st">'Segmentos'</span>, <span class="st">'Vocabulario'</span>])</span>
+<span id="cb29-204"><a href="#cb29-204" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">'Tipo'</span>] <span class="op">=</span> tipo</span>
+<span id="cb29-205"><a href="#cb29-205" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> df</span>
+<span id="cb29-206"><a href="#cb29-206" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-207"><a href="#cb29-207" aria-hidden="true" tabindex="-1"></a>vocabulario <span class="op">=</span> pd.concat([dinamica_vocabulario(seg_palabras, <span class="st">'Palabras'</span>),</span>
+<span id="cb29-208"><a href="#cb29-208" aria-hidden="true" tabindex="-1"></a>                         dinamica_vocabulario(seg_qgramas, <span class="st">'4-gramas'</span>),</span>
+<span id="cb29-209"><a href="#cb29-209" aria-hidden="true" tabindex="-1"></a>                         dinamica_vocabulario(seg_bilma, <span class="st">'bilmaLAT'</span>)])</span>
+<span id="cb29-210"><a href="#cb29-210" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-211"><a href="#cb29-211" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-212"><a href="#cb29-212" aria-hidden="true" tabindex="-1"></a>La @fig-texto-vocabulario muestra las tres curvas en escala logarítmica en ambos ejes, usando una de cada cien publicaciones para graficar. El vocabulario de palabras no tiene un límite, mientras que el de bilmaLAT no puede rebasar su vocabulario fijo, de manera que su curva termina por aplanarse y lo único que mide es cuánto texto hace falta leer para encontrar todos sus segmentos. El vocabulario de los gramas de caracteres también tiene un límite, porque hay un número finito de combinaciones de cuatro caracteres, aunque ese número sea muy grande.</span>
+<span id="cb29-213"><a href="#cb29-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-216"><a href="#cb29-216" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-217"><a href="#cb29-217" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-texto-vocabulario</span></span>
+<span id="cb29-218"><a href="#cb29-218" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Tamaño del vocabulario contra el número de segmentos leídos, en escala logarítmica, para tres segmentadores."</span></span>
+<span id="cb29-219"><a href="#cb29-219" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb29-220"><a href="#cb29-220" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sns.lineplot(data<span class="op">=</span>vocabulario[vocabulario.index <span class="op">%</span> <span class="dv">100</span> <span class="op">==</span> <span class="dv">0</span>], x<span class="op">=</span><span class="st">'Segmentos'</span>,</span>
+<span id="cb29-221"><a href="#cb29-221" aria-hidden="true" tabindex="-1"></a>                   y<span class="op">=</span><span class="st">'Vocabulario'</span>, hue<span class="op">=</span><span class="st">'Tipo'</span>)</span>
+<span id="cb29-222"><a href="#cb29-222" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> fig.<span class="bu">set</span>(xscale<span class="op">=</span><span class="st">'log'</span>, yscale<span class="op">=</span><span class="st">'log'</span>)</span>
+<span id="cb29-223"><a href="#cb29-223" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-224"><a href="#cb29-224" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-225"><a href="#cb29-225" aria-hidden="true" tabindex="-1"></a>La ley de Herdan describe este crecimiento como $\mid V \mid = k N^{\beta}$, donde $\mid V \mid$ es el tamaño del vocabulario, $N$ el número de segmentos leídos, y $k$ y $\beta$ son parámetros. Al tomar logaritmos se obtiene $\log \mid V \mid = \log k + \beta \log N$, que es un modelo lineal, por lo que $\beta$ se estima con una regresión lineal de mínimos cuadrados como las de @sec-regresion-ols:</span>
+<span id="cb29-226"><a href="#cb29-226" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-229"><a href="#cb29-229" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-230"><a href="#cb29-230" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-231"><a href="#cb29-231" aria-hidden="true" tabindex="-1"></a>herdan <span class="op">=</span> {tipo: np.polyfit(np.log(d.Segmentos), np.log(d.Vocabulario), <span class="dv">1</span>)[<span class="dv">0</span>]</span>
+<span id="cb29-232"><a href="#cb29-232" aria-hidden="true" tabindex="-1"></a>          <span class="cf">for</span> tipo, d <span class="kw">in</span> vocabulario.groupby(<span class="st">'Tipo'</span>)}</span>
+<span id="cb29-233"><a href="#cb29-233" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-234"><a href="#cb29-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-237"><a href="#cb29-237" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-238"><a href="#cb29-238" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-239"><a href="#cb29-239" aria-hidden="true" tabindex="-1"></a>b_pal <span class="op">=</span> herdan[<span class="st">'Palabras'</span>]</span>
+<span id="cb29-240"><a href="#cb29-240" aria-hidden="true" tabindex="-1"></a>b_q <span class="op">=</span> herdan[<span class="st">'4-gramas'</span>]</span>
+<span id="cb29-241"><a href="#cb29-241" aria-hidden="true" tabindex="-1"></a>b_bil <span class="op">=</span> herdan[<span class="st">'bilmaLAT'</span>]</span>
+<span id="cb29-242"><a href="#cb29-242" aria-hidden="true" tabindex="-1"></a>b_pal_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>b_pal<span class="sc">:0.4f}</span><span class="ss">$'</span>)</span>
+<span id="cb29-243"><a href="#cb29-243" aria-hidden="true" tabindex="-1"></a>b_q_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>b_q<span class="sc">:0.4f}</span><span class="ss">$'</span>)</span>
+<span id="cb29-244"><a href="#cb29-244" aria-hidden="true" tabindex="-1"></a>b_bil_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>b_bil<span class="sc">:0.4f}</span><span class="ss">$'</span>)</span>
+<span id="cb29-245"><a href="#cb29-245" aria-hidden="true" tabindex="-1"></a>mayor <span class="op">=</span> <span class="bu">max</span>(herdan, key<span class="op">=</span>herdan.get)</span>
+<span id="cb29-246"><a href="#cb29-246" aria-hidden="true" tabindex="-1"></a>menor <span class="op">=</span> <span class="bu">min</span>(herdan, key<span class="op">=</span>herdan.get)</span>
+<span id="cb29-247"><a href="#cb29-247" aria-hidden="true" tabindex="-1"></a>nombres <span class="op">=</span> {<span class="st">'Palabras'</span>: <span class="st">'las palabras'</span>, <span class="st">'4-gramas'</span>: <span class="st">'los gramas de caracteres'</span>,</span>
+<span id="cb29-248"><a href="#cb29-248" aria-hidden="true" tabindex="-1"></a>           <span class="st">'bilmaLAT'</span>: <span class="st">'bilmaLAT'</span>}</span>
+<span id="cb29-249"><a href="#cb29-249" aria-hidden="true" tabindex="-1"></a>mayor_f <span class="op">=</span> Markdown(nombres[mayor])</span>
+<span id="cb29-250"><a href="#cb29-250" aria-hidden="true" tabindex="-1"></a>menor_f <span class="op">=</span> Markdown(nombres[menor])</span>
+<span id="cb29-251"><a href="#cb29-251" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-252"><a href="#cb29-252" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-253"><a href="#cb29-253" aria-hidden="true" tabindex="-1"></a>El exponente es <span class="in">`{python} b_pal_f`</span> para las palabras, <span class="in">`{python} b_q_f`</span> para los gramas de caracteres y <span class="in">`{python} b_bil_f`</span> para bilmaLAT. El crecimiento más rápido corresponde a <span class="in">`{python} mayor_f`</span> y el más lento a <span class="in">`{python} menor_f`</span>, lo que coincide con la @fig-texto-vocabulario. Un $\beta$ grande quiere decir que una representación por palabras sigue agregando variables, la mayoría de ellas de muy baja frecuencia, conforme llegan más textos, y esa es una de las razones por las que los modelos de lenguaje prefieren un vocabulario fijo.</span>
+<span id="cb29-254"><a href="#cb29-254" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-255"><a href="#cb29-255" aria-hidden="true" tabindex="-1"></a><span class="fu">## Modelo de Lenguaje {#sec-texto-modelo-lenguaje}</span></span>
+<span id="cb29-256"><a href="#cb29-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-257"><a href="#cb29-257" aria-hidden="true" tabindex="-1"></a>Un modelo de lenguaje asigna una probabilidad a cada secuencia de segmentos $w_1, w_2, \ldots, w_m$. Por la regla de la cadena esa probabilidad es el producto de la probabilidad de cada segmento dados todos los anteriores, y la suposición de Markov simplifica el cálculo al suponer que cada segmento depende solo de los $N-1$ segmentos previos. Con bigramas ($N=2$) la probabilidad de la secuencia es</span>
+<span id="cb29-258"><a href="#cb29-258" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-259"><a href="#cb29-259" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb29-260"><a href="#cb29-260" aria-hidden="true" tabindex="-1"></a>\mathbb P(w_1, \ldots, w_m) \approx \prod_{i=2}^{m} \mathbb P(w_i \mid w_{i-1}),</span>
+<span id="cb29-261"><a href="#cb29-261" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb29-262"><a href="#cb29-262" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-263"><a href="#cb29-263" aria-hidden="true" tabindex="-1"></a>y cada probabilidad condicional se estima con frecuencias, como en la estimación por máxima verosimilitud de @sec-verosimilitud, esto es,</span>
+<span id="cb29-264"><a href="#cb29-264" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-265"><a href="#cb29-265" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb29-266"><a href="#cb29-266" aria-hidden="true" tabindex="-1"></a>\mathbb P(w_i \mid w_{i-1}) = \frac{c(w_{i-1}, w_i)}{c(w_{i-1})},</span>
+<span id="cb29-267"><a href="#cb29-267" aria-hidden="true" tabindex="-1"></a>$$ {#eq-texto-bigrama}</span>
+<span id="cb29-268"><a href="#cb29-268" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-269"><a href="#cb29-269" aria-hidden="true" tabindex="-1"></a>donde $c(w_{i-1}, w_i)$ es el número de veces que aparece la secuencia de los dos segmentos y $c(w_{i-1})$ el número de veces que aparece la historia. El siguiente código cuenta esas frecuencias en el conjunto segmentado con bilmaLAT, guarda el vocabulario en <span class="in">`voc`</span> y une los índices de cada ventana con el carácter <span class="in">`|`</span>:</span>
+<span id="cb29-270"><a href="#cb29-270" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-273"><a href="#cb29-273" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-274"><a href="#cb29-274" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-275"><a href="#cb29-275" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb29-276"><a href="#cb29-276" aria-hidden="true" tabindex="-1"></a>voc <span class="op">=</span> Counter()</span>
+<span id="cb29-277"><a href="#cb29-277" aria-hidden="true" tabindex="-1"></a>sentence <span class="op">=</span> Counter()</span>
+<span id="cb29-278"><a href="#cb29-278" aria-hidden="true" tabindex="-1"></a>history <span class="op">=</span> Counter()</span>
+<span id="cb29-279"><a href="#cb29-279" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tokens <span class="kw">in</span> seg_bilma:</span>
+<span id="cb29-280"><a href="#cb29-280" aria-hidden="true" tabindex="-1"></a>    voc.update(tokens)</span>
+<span id="cb29-281"><a href="#cb29-281" aria-hidden="true" tabindex="-1"></a>    sentence.update([<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, lst))</span>
+<span id="cb29-282"><a href="#cb29-282" aria-hidden="true" tabindex="-1"></a>                     <span class="cf">for</span> lst <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N)])])</span>
+<span id="cb29-283"><a href="#cb29-283" aria-hidden="true" tabindex="-1"></a>    history.update([<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, lst))</span>
+<span id="cb29-284"><a href="#cb29-284" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> lst <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N <span class="op">-</span> <span class="dv">1</span>)])])</span>
+<span id="cb29-285"><a href="#cb29-285" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-286"><a href="#cb29-286" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-287"><a href="#cb29-287" aria-hidden="true" tabindex="-1"></a>Los diez bigramas más frecuentes muestran que el modelo aprende tanto las marcas propias de las publicaciones, como las menciones y ligas al principio o al final, como las combinaciones más comunes del español:</span>
+<span id="cb29-288"><a href="#cb29-288" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-291"><a href="#cb29-291" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-292"><a href="#cb29-292" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-293"><a href="#cb29-293" aria-hidden="true" tabindex="-1"></a>[bilmaLAT.decode(<span class="bu">list</span>(<span class="bu">map</span>(<span class="bu">int</span>, k.split(<span class="st">'|'</span>))))</span>
+<span id="cb29-294"><a href="#cb29-294" aria-hidden="true" tabindex="-1"></a> <span class="cf">for</span> k, v <span class="kw">in</span> sentence.most_common(<span class="dv">10</span>)]</span>
+<span id="cb29-295"><a href="#cb29-295" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-296"><a href="#cb29-296" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-299"><a href="#cb29-299" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-300"><a href="#cb29-300" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-301"><a href="#cb29-301" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> prob_sin_suavizado(texto):</span>
+<span id="cb29-302"><a href="#cb29-302" aria-hidden="true" tabindex="-1"></a>    code <span class="op">=</span> bilmaLAT(texto)[<span class="st">'input_ids'</span>][<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb29-303"><a href="#cb29-303" aria-hidden="true" tabindex="-1"></a>    num <span class="op">=</span> sentence[<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, code))]</span>
+<span id="cb29-304"><a href="#cb29-304" aria-hidden="true" tabindex="-1"></a>    den <span class="op">=</span> history[<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, code[:<span class="op">-</span><span class="dv">1</span>]))]</span>
+<span id="cb29-305"><a href="#cb29-305" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> num <span class="op">/</span> den <span class="cf">if</span> den <span class="cf">else</span> <span class="fl">0.0</span></span>
+<span id="cb29-306"><a href="#cb29-306" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-307"><a href="#cb29-307" aria-hidden="true" tabindex="-1"></a>p_buenos <span class="op">=</span> prob_sin_suavizado(<span class="st">'buenos días'</span>)</span>
+<span id="cb29-308"><a href="#cb29-308" aria-hidden="true" tabindex="-1"></a>p_buenox <span class="op">=</span> prob_sin_suavizado(<span class="st">'buenox'</span>)</span>
+<span id="cb29-309"><a href="#cb29-309" aria-hidden="true" tabindex="-1"></a>p_buenos_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>p_buenos<span class="sc">:0.4f}</span><span class="ss">$'</span>)</span>
+<span id="cb29-310"><a href="#cb29-310" aria-hidden="true" tabindex="-1"></a>p_buenox_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>p_buenox<span class="sc">:0.4f}</span><span class="ss">$'</span>)</span>
+<span id="cb29-311"><a href="#cb29-311" aria-hidden="true" tabindex="-1"></a>n_cod_buenos_f <span class="op">=</span> Markdown(<span class="ss">f"$</span><span class="sc">{</span><span class="bu">len</span>(bilmaLAT(<span class="st">'buenos días'</span>)[<span class="st">'input_ids'</span>][<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>])<span class="sc">}</span><span class="ss">$"</span>)</span>
+<span id="cb29-312"><a href="#cb29-312" aria-hidden="true" tabindex="-1"></a>n_cod_buenox_f <span class="op">=</span> Markdown(<span class="ss">f"$</span><span class="sc">{</span><span class="bu">len</span>(bilmaLAT(<span class="st">'buenox'</span>)[<span class="st">'input_ids'</span>][<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>])<span class="sc">}</span><span class="ss">$"</span>)</span>
+<span id="cb29-313"><a href="#cb29-313" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-314"><a href="#cb29-314" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-315"><a href="#cb29-315" aria-hidden="true" tabindex="-1"></a>Sin las marcas <span class="in">`[CLS]`</span> y <span class="in">`[SEP]`</span>, la frase <span class="in">`buenos días`</span> se codifica con <span class="in">`{python} n_cod_buenos_f`</span> índices, de manera que su probabilidad según la @eq-texto-bigrama es la frecuencia de la pareja entre la frecuencia de <span class="in">`buenos`</span>, y vale <span class="in">`{python} p_buenos_f`</span>. La palabra <span class="in">`buenox`</span> se codifica con <span class="in">`{python} n_cod_buenox_f`</span> índices, pero como esa pareja nunca aparece en el conjunto su probabilidad es <span class="in">`{python} p_buenox_f`</span>, y bastaría con un segmento así para que la probabilidad de cualquier texto que lo contenga fuera cero. El $k$-suavizado resuelve el problema al sumar una pequeña cantidad $k$ a todas las frecuencias, es decir,</span>
+<span id="cb29-316"><a href="#cb29-316" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-317"><a href="#cb29-317" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb29-318"><a href="#cb29-318" aria-hidden="true" tabindex="-1"></a>\mathbb P(w_i \mid w_{i-1}) = \frac{c(w_{i-1}, w_i) + k}{c(w_{i-1}) + k \mid V \mid},</span>
+<span id="cb29-319"><a href="#cb29-319" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb29-320"><a href="#cb29-320" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-321"><a href="#cb29-321" aria-hidden="true" tabindex="-1"></a>donde el término $k \mid V \mid$ del denominador hace que las probabilidades de todos los segmentos posibles sigan sumando uno. La función <span class="in">`prob`</span> implementa esta ecuación para un texto de dos segmentos:</span>
+<span id="cb29-322"><a href="#cb29-322" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-325"><a href="#cb29-325" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-326"><a href="#cb29-326" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-327"><a href="#cb29-327" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> prob(txt, k<span class="op">=</span><span class="fl">0.01</span>):</span>
+<span id="cb29-328"><a href="#cb29-328" aria-hidden="true" tabindex="-1"></a>    code <span class="op">=</span> bilmaLAT(txt)[<span class="st">'input_ids'</span>][<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb29-329"><a href="#cb29-329" aria-hidden="true" tabindex="-1"></a>    num <span class="op">=</span> sentence[<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, code))] <span class="op">+</span> k</span>
+<span id="cb29-330"><a href="#cb29-330" aria-hidden="true" tabindex="-1"></a>    den <span class="op">=</span> history[<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, code[:<span class="op">-</span><span class="dv">1</span>]))] <span class="op">+</span> k <span class="op">*</span> <span class="bu">len</span>(voc)</span>
+<span id="cb29-331"><a href="#cb29-331" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> num <span class="op">/</span> den</span>
+<span id="cb29-332"><a href="#cb29-332" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-333"><a href="#cb29-333" aria-hidden="true" tabindex="-1"></a>prob(<span class="st">'buenos días'</span>), prob(<span class="st">'buenox'</span>)</span>
+<span id="cb29-334"><a href="#cb29-334" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-335"><a href="#cb29-335" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-338"><a href="#cb29-338" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-339"><a href="#cb29-339" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-340"><a href="#cb29-340" aria-hidden="true" tabindex="-1"></a>ps_buenos <span class="op">=</span> prob(<span class="st">'buenos días'</span>)</span>
+<span id="cb29-341"><a href="#cb29-341" aria-hidden="true" tabindex="-1"></a>ps_buenox <span class="op">=</span> prob(<span class="st">'buenox'</span>)</span>
+<span id="cb29-342"><a href="#cb29-342" aria-hidden="true" tabindex="-1"></a>ps_buenos_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>ps_buenos<span class="sc">:0.4f}</span><span class="ss">$'</span>)</span>
+<span id="cb29-343"><a href="#cb29-343" aria-hidden="true" tabindex="-1"></a>mant, expo <span class="op">=</span> <span class="ss">f'</span><span class="sc">{</span>ps_buenox<span class="sc">:0.2e}</span><span class="ss">'</span>.split(<span class="st">'e'</span>)</span>
+<span id="cb29-344"><a href="#cb29-344" aria-hidden="true" tabindex="-1"></a>ps_buenox_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>mant<span class="sc">}</span><span class="ss"> </span><span class="ch">\\</span><span class="ss">times 10^</span><span class="ch">{{</span><span class="sc">{</span><span class="bu">int</span>(expo)<span class="sc">}</span><span class="ch">}}</span><span class="ss">$'</span>)</span>
+<span id="cb29-345"><a href="#cb29-345" aria-hidden="true" tabindex="-1"></a>compara <span class="op">=</span> <span class="st">'menor'</span> <span class="cf">if</span> ps_buenos <span class="op">&lt;</span> p_buenos <span class="cf">else</span> <span class="st">'mayor'</span></span>
+<span id="cb29-346"><a href="#cb29-346" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-347"><a href="#cb29-347" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-348"><a href="#cb29-348" aria-hidden="true" tabindex="-1"></a>Con el suavizado la probabilidad de <span class="in">`buenos días`</span> es <span class="in">`{python} ps_buenos_f`</span>, <span class="in">`{python} compara`</span> que sin suavizado porque una parte de la masa de probabilidad se reparte entre las parejas que no se observaron, y la de <span class="in">`buenox`</span> es <span class="in">`{python} ps_buenox_f`</span>, pequeña pero distinta de cero. Para una secuencia de cualquier longitud se recorre el texto con una ventana de tamaño $N$ y se multiplican las probabilidades. Como el producto de muchos números menores que uno se vuelve tan pequeño que la computadora lo redondea a cero, en su lugar se suma el logaritmo de cada probabilidad, y para comparar textos de distinta longitud se divide entre el número de segmentos. La función <span class="in">`log_prob`</span> hace este cálculo:</span>
+<span id="cb29-349"><a href="#cb29-349" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-352"><a href="#cb29-352" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-353"><a href="#cb29-353" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-354"><a href="#cb29-354" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> log_prob(tokens, k<span class="op">=</span><span class="dv">1</span>, average<span class="op">=</span><span class="va">True</span>):</span>
+<span id="cb29-355"><a href="#cb29-355" aria-hidden="true" tabindex="-1"></a>    acc <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb29-356"><a href="#cb29-356" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> code <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N)]):</span>
+<span id="cb29-357"><a href="#cb29-357" aria-hidden="true" tabindex="-1"></a>        num <span class="op">=</span> np.log(sentence[<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, code))] <span class="op">+</span> k)</span>
+<span id="cb29-358"><a href="#cb29-358" aria-hidden="true" tabindex="-1"></a>        den <span class="op">=</span> np.log(history[<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, code[:<span class="op">-</span><span class="dv">1</span>]))] <span class="op">+</span> k <span class="op">*</span> <span class="bu">len</span>(voc))</span>
+<span id="cb29-359"><a href="#cb29-359" aria-hidden="true" tabindex="-1"></a>        acc <span class="op">+=</span> num <span class="op">-</span> den</span>
+<span id="cb29-360"><a href="#cb29-360" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> average:</span>
+<span id="cb29-361"><a href="#cb29-361" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> acc <span class="op">/</span> <span class="bu">len</span>(tokens)</span>
+<span id="cb29-362"><a href="#cb29-362" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> acc</span>
+<span id="cb29-363"><a href="#cb29-363" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-364"><a href="#cb29-364" aria-hidden="true" tabindex="-1"></a>log_probs <span class="op">=</span> pd.DataFrame(<span class="bu">dict</span>(log_prob<span class="op">=</span>[log_prob(t) <span class="cf">for</span> t <span class="kw">in</span> seg_bilma]))</span>
+<span id="cb29-365"><a href="#cb29-365" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-366"><a href="#cb29-366" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-369"><a href="#cb29-369" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-370"><a href="#cb29-370" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-371"><a href="#cb29-371" aria-hidden="true" tabindex="-1"></a>mediana_lp_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>log_probs<span class="sc">.</span>log_prob<span class="sc">.</span>median()<span class="sc">:0.4f}</span><span class="ss">$'</span>)</span>
+<span id="cb29-372"><a href="#cb29-372" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-373"><a href="#cb29-373" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-374"><a href="#cb29-374" aria-hidden="true" tabindex="-1"></a>La @fig-texto-log-prob muestra la distribución del promedio del logaritmo de la probabilidad sobre las publicaciones con las que se estimaron las frecuencias, cuya mediana es <span class="in">`{python} mediana_lp_f`</span>. Las publicaciones de la cola izquierda son las que el modelo encuentra menos probables porque combinan segmentos que casi nunca aparecen juntos en el conjunto, mientras que las de la cola derecha están formadas sobre todo por parejas de segmentos frecuentes.</span>
+<span id="cb29-375"><a href="#cb29-375" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-378"><a href="#cb29-378" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-379"><a href="#cb29-379" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-texto-log-prob</span></span>
+<span id="cb29-380"><a href="#cb29-380" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Distribución del promedio del logaritmo de la probabilidad de cada publicación según el modelo de bigramas."</span></span>
+<span id="cb29-381"><a href="#cb29-381" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb29-382"><a href="#cb29-382" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sns.kdeplot(data<span class="op">=</span>log_probs, x<span class="op">=</span><span class="st">'log_prob'</span>)</span>
+<span id="cb29-383"><a href="#cb29-383" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> fig.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Promedio del logaritmo de la probabilidad'</span>,</span>
+<span id="cb29-384"><a href="#cb29-384" aria-hidden="true" tabindex="-1"></a>            ylabel<span class="op">=</span><span class="st">'Densidad'</span>)</span>
+<span id="cb29-385"><a href="#cb29-385" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-386"><a href="#cb29-386" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-387"><a href="#cb29-387" aria-hidden="true" tabindex="-1"></a>Este modelo de bigramas es el antecedente directo de los modelos de lenguaje grandes que se usan más adelante en el capítulo. Esos modelos también asignan una probabilidad al siguiente segmento dados los anteriores, pero con una historia de miles de segmentos y con una red neuronal en lugar de una tabla de frecuencias, lo que les permite dar una probabilidad razonable a secuencias que nunca vieron. Además, el promedio del logaritmo de la probabilidad sirve para medir qué tan parecido es un texto nuevo a los textos con los que se construyó el modelo, y la segmentación y el vocabulario de esta sección determinan las variables con las que se representa un texto para clasificarlo.</span>
+<span id="cb29-388"><a href="#cb29-388" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-389"><a href="#cb29-389" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb29-390"><a href="#cb29-390" aria-hidden="true" tabindex="-1"></a><span class="fu">### Actividad</span></span>
+<span id="cb29-391"><a href="#cb29-391" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-394"><a href="#cb29-394" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-395"><a href="#cb29-395" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-396"><a href="#cb29-396" aria-hidden="true" tabindex="-1"></a>n_act <span class="op">=</span> <span class="bu">len</span>(TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">4</span>, <span class="dv">2</span>]).tokenize(txt))</span>
+<span id="cb29-397"><a href="#cb29-397" aria-hidden="true" tabindex="-1"></a>n_act_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>n_act<span class="sc">}</span><span class="ss">$'</span>)</span>
+<span id="cb29-398"><a href="#cb29-398" aria-hidden="true" tabindex="-1"></a>trigramas <span class="op">=</span> Counter()</span>
+<span id="cb29-399"><a href="#cb29-399" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tokens <span class="kw">in</span> seg_bilma:</span>
+<span id="cb29-400"><a href="#cb29-400" aria-hidden="true" tabindex="-1"></a>    trigramas.update([<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, lst))</span>
+<span id="cb29-401"><a href="#cb29-401" aria-hidden="true" tabindex="-1"></a>                      <span class="cf">for</span> lst <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)])])</span>
+<span id="cb29-402"><a href="#cb29-402" aria-hidden="true" tabindex="-1"></a>tri_top <span class="op">=</span> bilmaLAT.decode(<span class="bu">list</span>(<span class="bu">map</span>(<span class="bu">int</span>, trigramas.most_common(<span class="dv">1</span>)[<span class="dv">0</span>][<span class="dv">0</span>].split(<span class="st">'|'</span>))))</span>
+<span id="cb29-403"><a href="#cb29-403" aria-hidden="true" tabindex="-1"></a>tri_top_f <span class="op">=</span> Markdown(<span class="ss">f'`</span><span class="sc">{</span>tri_top<span class="sc">}</span><span class="ss">`'</span>)</span>
+<span id="cb29-404"><a href="#cb29-404" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-405"><a href="#cb29-405" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-406"><a href="#cb29-406" aria-hidden="true" tabindex="-1"></a>Contar cuántos segmentos produce <span class="in">`TextModel(token_list=[-1, -4, 2])`</span>, que combina palabras, 4-gramas de palabras y bigramas de caracteres, al procesar el texto <span class="in">`txt`</span>. Después repetir el conteo de frecuencias con trigramas ($N=3$) sobre <span class="in">`seg_bilma`</span> y encontrar el trigrama más frecuente. El resultado esperado es que <span class="in">`TextModel`</span> produce <span class="in">`{python} n_act_f`</span> segmentos y que el trigrama más frecuente es <span class="in">`{python} tri_top_f`</span>.</span>
+<span id="cb29-407"><a href="#cb29-407" aria-hidden="true" tabindex="-1"></a>:::</span>
+</code></pre></div><button title="Copiar al portapapeles" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p><a href="http://creativecommons.org/licenses/by-sa/4.0/"><img src="https://i.creativecommons.org/l/by-sa/4.0/80x15.png" class="img-fluid"></a> <br> Esta obra está bajo una <a href="http://creativecommons.org/licenses/by-sa/4.0/">Licencia Creative Commons Atribución-CompartirIgual 4.0 Internacional</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

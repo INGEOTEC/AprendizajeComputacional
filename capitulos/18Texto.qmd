@@ -1,0 +1,345 @@
+# Texto como Datos {#sec-texto-datos}
+
+El **objetivo** de la unidad es conocer cómo se transforma un texto en una secuencia de segmentos que los algoritmos de aprendizaje computacional pueden procesar, cómo crece el vocabulario con la cantidad de texto leído y cómo se estima la probabilidad de un texto con un modelo de lenguaje.
+
+```{python}
+#| echo: false
+import os
+os.environ['HF_HUB_DISABLE_PROGRESS_BARS'] = '1'
+os.environ['TRANSFORMERS_VERBOSITY'] = 'error'
+os.environ['TRANSFORMERS_NO_ADVISORY_WARNINGS'] = '1'
+```
+
+## Paquetes usados {.unnumbered}
+
+```{python}
+#| echo: true
+from collections import Counter
+import numpy as np
+import pandas as pd
+import seaborn as sns
+from microtc import TextModel
+from transformers import AutoTokenizer
+from encexp.utils import load_dataset
+```
+
+```{python}
+#| echo: false
+from IPython.display import Markdown
+import transformers
+transformers.logging.set_verbosity_error()
+transformers.logging.disable_progress_bar()
+sns.set_style('whitegrid')
+```
+
+## Introducción {#sec-texto-intro}
+
+Una parte importante de la evidencia con la que se diseñan y evalúan las políticas públicas está escrita, como los reportes ciudadanos, las respuestas abiertas de las encuestas, las leyes y sus reformas o las publicaciones en redes sociales. Los algoritmos de los capítulos anteriores reciben vectores de números, de manera que para usar esa evidencia primero hay que decidir cómo convertir un texto en números, y esa decisión cambia lo que el algoritmo puede aprender. @grimmer2022text presentan este enfoque desde las ciencias sociales y son la lectura complementaria del capítulo.
+
+El problema que recorre el capítulo es identificar las publicaciones que reportan un delito, primero con clasificadores entrenados con ejemplos etiquetados y al final con un modelo de lenguaje que actúa como juez. Antes de llegar ahí hacen falta tres piezas que se presentan en este orden. La primera es la segmentación, que parte un texto en unidades, la segunda es la manera en que crece el número de unidades distintas conforme se lee más texto y la tercera es el modelo de lenguaje, que asigna una probabilidad a cada secuencia de unidades.
+
+## Segmentación {#sec-texto-segmentacion}
+
+El primer paso de cualquier procesamiento de texto es partirlo en segmentos, que pueden ser palabras, secuencias de caracteres o fragmentos de palabras. Para ilustrar las alternativas se usa el siguiente texto:
+
+```{python}
+#| echo: true
+txt = 'buenos días, bienvenidos al curso de Procesamiento de Lenguaje Natural.'
+```
+
+La librería $\mu$TC [@microTC] segmenta con reglas y su clase `TextModel` recibe en el parámetro `token_list` el esquema de segmentación, en el que los números negativos indican gramas de palabras y los positivos gramas de caracteres. El valor $-1$ corresponde a las palabras, como se muestra a continuación:
+
+```{python}
+#| echo: true
+palabras = TextModel(token_list=[-1])
+palabras.tokenize(txt)
+```
+
+```{python}
+#| echo: false
+n_palabras = len(palabras.tokenize(txt))
+n_palabras_f = Markdown(f'${n_palabras}$')
+```
+
+El resultado tiene `{python} n_palabras_f` segmentos y muestra las normalizaciones que `TextModel` aplica antes de segmentar, pues el texto pasa a minúsculas, pierde los diacríticos (`días` se convierte en `dias`) y pierde los signos de puntuación. Los gramas de caracteres se obtienen al recorrer el texto con una ventana de tamaño fijo, que en el siguiente código es de cuatro caracteres, y se muestran los primeros diez:
+
+```{python}
+#| echo: true
+qgramas = TextModel(token_list=[4])
+qgramas.tokenize(txt)[:10]
+```
+
+```{python}
+#| echo: false
+n_qgramas = len(qgramas.tokenize(txt))
+n_qgramas_f = Markdown(f'${n_qgramas}$')
+```
+
+El texto produce `{python} n_qgramas_f` gramas de caracteres, todos con el prefijo `q:` que los distingue de las palabras, y el carácter `~` representa un espacio, de manera que `q:s~di` es el grama que une el final de `buenos` con el inicio de `dias`. Los gramas de caracteres hacen que dos palabras con la misma raíz o con un error de ortografía compartan buena parte de sus segmentos. Los gramas de palabras, en cambio, unen $n$ palabras consecutivas y conservan algo del orden del texto, por ejemplo los bigramas que se obtienen con $-2$:
+
+```{python}
+#| echo: true
+bigramas = TextModel(token_list=[-2])
+bigramas.tokenize(txt)
+```
+
+En la práctica se combinan varios esquemas, por ejemplo bigramas, palabras y gramas de caracteres de tamaño cuatro, y la representación del texto es la unión de todos los segmentos:
+
+```{python}
+#| echo: true
+combinacion = TextModel(token_list=[-2, -1, 4])
+len(combinacion.tokenize(txt))
+```
+
+Estos segmentadores producen un vocabulario que no tiene límite, porque cada palabra nueva, cada nombre propio y cada error de ortografía agregan segmentos. En el otro extremo están los segmentadores de los modelos de lenguaje modernos, que tienen un vocabulario fijo de subpalabras y representan cualquier texto como una secuencia de elementos de ese vocabulario. El siguiente código carga el segmentador del modelo [bilmaLAT](https://huggingface.co/guillermoruiz/bilmaLAT), entrenado con publicaciones en español de América Latina, y lo aplica al texto:
+
+```{python}
+#| echo: true
+bilmaLAT = AutoTokenizer.from_pretrained('guillermoruiz/bilmaLAT')
+codigo = bilmaLAT(txt)['input_ids']
+codigo
+```
+
+```{python}
+#| echo: false
+voc_bilma_f = Markdown(f'${bilmaLAT.vocab_size:,}$'.replace(',', '{,}'))
+```
+
+Cada número es el índice de un segmento en un vocabulario de `{python} voc_bilma_f` elementos. Algunos segmentos son palabras completas y otros son partes de una palabra, y el método `decode` recupera el texto a partir de los índices:
+
+```{python}
+#| echo: true
+bilmaLAT.decode(codigo)
+```
+
+```{python}
+#| echo: false
+buenos = bilmaLAT('buenos días')['input_ids']
+buenox = bilmaLAT('buenox días')['input_ids']
+n_buenos_f = Markdown(f'${len(buenos)}$')
+n_buenox_f = Markdown(f'${len(buenox)}$')
+```
+
+El segmentador agregó la marca `[CLS]` al inicio y `[SEP]` al final, que los modelos de lenguaje usan para delimitar la secuencia. La ventaja del vocabulario fijo se ve con una palabra que no está en él, como `buenox`, porque en lugar de un segmento desconocido el segmentador la parte en piezas que sí conoce, de manera que `buenos días` produce `{python} n_buenos_f` índices y `buenox días` produce `{python} n_buenox_f`, como se muestra a continuación:
+
+```{python}
+#| echo: true
+bilmaLAT.convert_ids_to_tokens(bilmaLAT('buenox días')['input_ids'])
+```
+
+## Crecimiento del Vocabulario {#sec-texto-vocabulario}
+
+El tamaño del vocabulario determina el número de variables de la representación, así que conviene saber cómo crece con la cantidad de texto que se lee. Para medirlo se usa un conjunto de publicaciones en español del proyecto [dialectid](https://github.com/INGEOTEC/dialectid), que se descarga con la función `load_dataset`:
+
+```{python}
+#| echo: true
+dataset = load_dataset(lang='es', dataset='dev')
+```
+
+```{python}
+#| echo: false
+n_dataset_f = Markdown(f'${len(dataset):,}$'.replace(',', '{,}'))
+```
+
+El conjunto tiene `{python} n_dataset_f` publicaciones, cada una guardada en un diccionario con la llave `text`. Las publicaciones ya vienen anonimizadas, pues los usuarios mencionados se sustituyen por `_usr` y las ligas por `_url`. El siguiente código segmenta todo el conjunto con los tres segmentadores, de palabras, de gramas de caracteres y de bilmaLAT:
+
+```{python}
+#| echo: true
+seg_palabras = [palabras.tokenize(x) for x in dataset]
+seg_qgramas = [qgramas.tokenize(x) for x in dataset]
+seg_bilma = [bilmaLAT(x['text'])['input_ids'] for x in dataset]
+```
+
+La función `dinamica_vocabulario` recorre las publicaciones segmentadas, actualiza el vocabulario con los segmentos de cada una y guarda el número acumulado de segmentos leídos junto con el tamaño del vocabulario en ese momento:
+
+```{python}
+#| echo: true
+def dinamica_vocabulario(segmentos, tipo):
+    voc = set()
+    data = []
+    total = 0
+    for tokens in segmentos:
+        voc.update(tokens)
+        total += len(tokens)
+        data.append([total, len(voc)])
+    df = pd.DataFrame(data, columns=['Segmentos', 'Vocabulario'])
+    df['Tipo'] = tipo
+    return df
+
+vocabulario = pd.concat([dinamica_vocabulario(seg_palabras, 'Palabras'),
+                         dinamica_vocabulario(seg_qgramas, '4-gramas'),
+                         dinamica_vocabulario(seg_bilma, 'bilmaLAT')])
+```
+
+La @fig-texto-vocabulario muestra las tres curvas en escala logarítmica en ambos ejes, usando una de cada cien publicaciones para graficar. El vocabulario de palabras no tiene un límite, mientras que el de bilmaLAT no puede rebasar su vocabulario fijo, de manera que su curva termina por aplanarse y lo único que mide es cuánto texto hace falta leer para encontrar todos sus segmentos. El vocabulario de los gramas de caracteres también tiene un límite, porque hay un número finito de combinaciones de cuatro caracteres, aunque ese número sea muy grande.
+
+```{python}
+#| label: fig-texto-vocabulario
+#| fig-cap: "Tamaño del vocabulario contra el número de segmentos leídos, en escala logarítmica, para tres segmentadores."
+#| code-fold: true
+fig = sns.lineplot(data=vocabulario[vocabulario.index % 100 == 0], x='Segmentos',
+                   y='Vocabulario', hue='Tipo')
+_ = fig.set(xscale='log', yscale='log')
+```
+
+La ley de Herdan describe este crecimiento como $\mid V \mid = k N^{\beta}$, donde $\mid V \mid$ es el tamaño del vocabulario, $N$ el número de segmentos leídos, y $k$ y $\beta$ son parámetros. Al tomar logaritmos se obtiene $\log \mid V \mid = \log k + \beta \log N$, que es un modelo lineal, por lo que $\beta$ se estima con una regresión lineal de mínimos cuadrados como las de @sec-regresion-ols:
+
+```{python}
+#| echo: true
+herdan = {tipo: np.polyfit(np.log(d.Segmentos), np.log(d.Vocabulario), 1)[0]
+          for tipo, d in vocabulario.groupby('Tipo')}
+```
+
+```{python}
+#| echo: false
+b_pal = herdan['Palabras']
+b_q = herdan['4-gramas']
+b_bil = herdan['bilmaLAT']
+b_pal_f = Markdown(f'${b_pal:0.4f}$')
+b_q_f = Markdown(f'${b_q:0.4f}$')
+b_bil_f = Markdown(f'${b_bil:0.4f}$')
+mayor = max(herdan, key=herdan.get)
+menor = min(herdan, key=herdan.get)
+nombres = {'Palabras': 'las palabras', '4-gramas': 'los gramas de caracteres',
+           'bilmaLAT': 'bilmaLAT'}
+mayor_f = Markdown(nombres[mayor])
+menor_f = Markdown(nombres[menor])
+```
+
+El exponente es `{python} b_pal_f` para las palabras, `{python} b_q_f` para los gramas de caracteres y `{python} b_bil_f` para bilmaLAT. El crecimiento más rápido corresponde a `{python} mayor_f` y el más lento a `{python} menor_f`, lo que coincide con la @fig-texto-vocabulario. Un $\beta$ grande quiere decir que una representación por palabras sigue agregando variables, la mayoría de ellas de muy baja frecuencia, conforme llegan más textos, y esa es una de las razones por las que los modelos de lenguaje prefieren un vocabulario fijo.
+
+## Modelo de Lenguaje {#sec-texto-modelo-lenguaje}
+
+Un modelo de lenguaje asigna una probabilidad a cada secuencia de segmentos $w_1, w_2, \ldots, w_m$. Por la regla de la cadena esa probabilidad es el producto de la probabilidad de cada segmento dados todos los anteriores, y la suposición de Markov simplifica el cálculo al suponer que cada segmento depende solo de los $N-1$ segmentos previos. Con bigramas ($N=2$) la probabilidad de la secuencia es
+
+$$
+\mathbb P(w_1, \ldots, w_m) \approx \prod_{i=2}^{m} \mathbb P(w_i \mid w_{i-1}),
+$$
+
+y cada probabilidad condicional se estima con frecuencias, como en la estimación por máxima verosimilitud de @sec-verosimilitud, esto es,
+
+$$
+\mathbb P(w_i \mid w_{i-1}) = \frac{c(w_{i-1}, w_i)}{c(w_{i-1})},
+$$ {#eq-texto-bigrama}
+
+donde $c(w_{i-1}, w_i)$ es el número de veces que aparece la secuencia de los dos segmentos y $c(w_{i-1})$ el número de veces que aparece la historia. El siguiente código cuenta esas frecuencias en el conjunto segmentado con bilmaLAT, guarda el vocabulario en `voc` y une los índices de cada ventana con el carácter `|`:
+
+```{python}
+#| echo: true
+N = 2
+voc = Counter()
+sentence = Counter()
+history = Counter()
+for tokens in seg_bilma:
+    voc.update(tokens)
+    sentence.update(['|'.join(map(str, lst))
+                     for lst in zip(*[tokens[i:] for i in range(N)])])
+    history.update(['|'.join(map(str, lst))
+                    for lst in zip(*[tokens[i:] for i in range(N - 1)])])
+```
+
+Los diez bigramas más frecuentes muestran que el modelo aprende tanto las marcas propias de las publicaciones, como las menciones y ligas al principio o al final, como las combinaciones más comunes del español:
+
+```{python}
+#| echo: true
+[bilmaLAT.decode(list(map(int, k.split('|'))))
+ for k, v in sentence.most_common(10)]
+```
+
+```{python}
+#| echo: false
+def prob_sin_suavizado(texto):
+    code = bilmaLAT(texto)['input_ids'][1:-1]
+    num = sentence['|'.join(map(str, code))]
+    den = history['|'.join(map(str, code[:-1]))]
+    return num / den if den else 0.0
+
+p_buenos = prob_sin_suavizado('buenos días')
+p_buenox = prob_sin_suavizado('buenox')
+p_buenos_f = Markdown(f'${p_buenos:0.4f}$')
+p_buenox_f = Markdown(f'${p_buenox:0.4f}$')
+n_cod_buenos_f = Markdown(f"${len(bilmaLAT('buenos días')['input_ids'][1:-1])}$")
+n_cod_buenox_f = Markdown(f"${len(bilmaLAT('buenox')['input_ids'][1:-1])}$")
+```
+
+Sin las marcas `[CLS]` y `[SEP]`, la frase `buenos días` se codifica con `{python} n_cod_buenos_f` índices, de manera que su probabilidad según la @eq-texto-bigrama es la frecuencia de la pareja entre la frecuencia de `buenos`, y vale `{python} p_buenos_f`. La palabra `buenox` se codifica con `{python} n_cod_buenox_f` índices, pero como esa pareja nunca aparece en el conjunto su probabilidad es `{python} p_buenox_f`, y bastaría con un segmento así para que la probabilidad de cualquier texto que lo contenga fuera cero. El $k$-suavizado resuelve el problema al sumar una pequeña cantidad $k$ a todas las frecuencias, es decir,
+
+$$
+\mathbb P(w_i \mid w_{i-1}) = \frac{c(w_{i-1}, w_i) + k}{c(w_{i-1}) + k \mid V \mid},
+$$
+
+donde el término $k \mid V \mid$ del denominador hace que las probabilidades de todos los segmentos posibles sigan sumando uno. La función `prob` implementa esta ecuación para un texto de dos segmentos:
+
+```{python}
+#| echo: true
+def prob(txt, k=0.01):
+    code = bilmaLAT(txt)['input_ids'][1:-1]
+    num = sentence['|'.join(map(str, code))] + k
+    den = history['|'.join(map(str, code[:-1]))] + k * len(voc)
+    return num / den
+
+prob('buenos días'), prob('buenox')
+```
+
+```{python}
+#| echo: false
+ps_buenos = prob('buenos días')
+ps_buenox = prob('buenox')
+ps_buenos_f = Markdown(f'${ps_buenos:0.4f}$')
+mant, expo = f'{ps_buenox:0.2e}'.split('e')
+ps_buenox_f = Markdown(f'${mant} \\times 10^{{{int(expo)}}}$')
+compara = 'menor' if ps_buenos < p_buenos else 'mayor'
+```
+
+Con el suavizado la probabilidad de `buenos días` es `{python} ps_buenos_f`, `{python} compara` que sin suavizado porque una parte de la masa de probabilidad se reparte entre las parejas que no se observaron, y la de `buenox` es `{python} ps_buenox_f`, pequeña pero distinta de cero. Para una secuencia de cualquier longitud se recorre el texto con una ventana de tamaño $N$ y se multiplican las probabilidades. Como el producto de muchos números menores que uno se vuelve tan pequeño que la computadora lo redondea a cero, en su lugar se suma el logaritmo de cada probabilidad, y para comparar textos de distinta longitud se divide entre el número de segmentos. La función `log_prob` hace este cálculo:
+
+```{python}
+#| echo: true
+def log_prob(tokens, k=1, average=True):
+    acc = 0
+    for code in zip(*[tokens[i:] for i in range(N)]):
+        num = np.log(sentence['|'.join(map(str, code))] + k)
+        den = np.log(history['|'.join(map(str, code[:-1]))] + k * len(voc))
+        acc += num - den
+    if average:
+        return acc / len(tokens)
+    return acc
+
+log_probs = pd.DataFrame(dict(log_prob=[log_prob(t) for t in seg_bilma]))
+```
+
+```{python}
+#| echo: false
+mediana_lp_f = Markdown(f'${log_probs.log_prob.median():0.4f}$')
+```
+
+La @fig-texto-log-prob muestra la distribución del promedio del logaritmo de la probabilidad sobre las publicaciones con las que se estimaron las frecuencias, cuya mediana es `{python} mediana_lp_f`. Las publicaciones de la cola izquierda son las que el modelo encuentra menos probables porque combinan segmentos que casi nunca aparecen juntos en el conjunto, mientras que las de la cola derecha están formadas sobre todo por parejas de segmentos frecuentes.
+
+```{python}
+#| label: fig-texto-log-prob
+#| fig-cap: "Distribución del promedio del logaritmo de la probabilidad de cada publicación según el modelo de bigramas."
+#| code-fold: true
+fig = sns.kdeplot(data=log_probs, x='log_prob')
+_ = fig.set(xlabel='Promedio del logaritmo de la probabilidad',
+            ylabel='Densidad')
+```
+
+Este modelo de bigramas es el antecedente directo de los modelos de lenguaje grandes que se usan más adelante en el capítulo. Esos modelos también asignan una probabilidad al siguiente segmento dados los anteriores, pero con una historia de miles de segmentos y con una red neuronal en lugar de una tabla de frecuencias, lo que les permite dar una probabilidad razonable a secuencias que nunca vieron. Además, el promedio del logaritmo de la probabilidad sirve para medir qué tan parecido es un texto nuevo a los textos con los que se construyó el modelo, y la segmentación y el vocabulario de esta sección determinan las variables con las que se representa un texto para clasificarlo.
+
+::: {.callout-tip collapse="true"}
+### Actividad
+
+```{python}
+#| echo: false
+n_act = len(TextModel(token_list=[-1, -4, 2]).tokenize(txt))
+n_act_f = Markdown(f'${n_act}$')
+trigramas = Counter()
+for tokens in seg_bilma:
+    trigramas.update(['|'.join(map(str, lst))
+                      for lst in zip(*[tokens[i:] for i in range(3)])])
+tri_top = bilmaLAT.decode(list(map(int, trigramas.most_common(1)[0][0].split('|'))))
+tri_top_f = Markdown(f'`{tri_top}`')
+```
+
+Contar cuántos segmentos produce `TextModel(token_list=[-1, -4, 2])`, que combina palabras, 4-gramas de palabras y bigramas de caracteres, al procesar el texto `txt`. Después repetir el conteo de frecuencias con trigramas ($N=3$) sobre `seg_bilma` y encontrar el trigrama más frecuente. El resultado esperado es que `TextModel` produce `{python} n_act_f` segmentos y que el trigrama más frecuente es `{python} tri_top_f`.
+:::

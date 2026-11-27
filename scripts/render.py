@@ -75,6 +75,11 @@ CHECK_MODULES = {
     "optax": "optax",
     "shap": "shap",
     "econml": "econml",
+    "microtc": "microtc",
+    "encexp": "encexp",
+    "spacy": "spacy",
+    "transformers": "transformers",
+    "es_core_news_lg": "es_core_news_lg",
 }
 
 # quarto's freeze result file per format configured in _quarto.yml.
