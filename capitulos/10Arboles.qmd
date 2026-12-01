@@ -7,6 +7,8 @@ regresión.
 
 ```{python}
 #| echo: true
+from functools import partial
+from pprint import pprint
 from sklearn import tree
 from sklearn.model_selection import train_test_split
 from sklearn.inspection import DecisionBoundaryDisplay
@@ -17,6 +19,7 @@ import pandas as pd
 import seaborn as sns
 URL_DATOS = ('https://github.com/INGEOTEC/AprendizajeComputacional/'
              'releases/download/datos-v1')
+pp = partial(pprint, compact=True, width=70, sort_dicts=False)
 ```
 
 ```{python}
@@ -210,7 +213,7 @@ Con la función `corte` se puede encontrar los parámetros de la función de cor
 #| echo: true
 best, orden = corte(np.arange(X.shape[0]))
 perf, i, j = best
-(X[orden[j], i] + X[orden[j-1], i]) / 2
+float((X[orden[j], i] + X[orden[j-1], i]) / 2)
 ```
 
 La variable `orden` tiene la información para dividir el conjunto dado, lo cual se realiza en las siguientes instrucciones, donde `idx_i` corresponde a los elementos a la izquierda y `idx_d` son los de la derecha. 
@@ -227,7 +230,7 @@ Teniendo los elementos a la izquierda y derecha, se puede calcular los parámetr
 #| echo: true
 best, orden = corte(idx_i)
 perf, i, j = best
-(X[orden[j], i] + X[orden[j-1], i]) / 2
+float((X[orden[j], i] + X[orden[j-1], i]) / 2)
 ```
 
 ::: {.callout-note}
@@ -280,7 +283,7 @@ Un dato interesante, considerando los parámetros con los que se inicializó el 
 
 ```{python}
 #| echo: true
-(y_t != arbol.predict(T)).mean()
+float((y_t != arbol.predict(T)).mean())
 ```
 
 
@@ -386,7 +389,7 @@ La función `corte_var` de regresión se utiliza para encontrar el punto de cort
 #| echo: true
 orden = T.argsort(axis=0)
 res = [corte_var(y_t[orden[:, x]]) for x in range(T.shape[1])]
-res
+pp([(round(float(c), 4), int(j)) for c, j in res])
 ```
 
 ```{python}

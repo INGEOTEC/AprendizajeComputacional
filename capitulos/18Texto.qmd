@@ -17,6 +17,8 @@ os.environ['TQDM_DISABLE'] = '1'
 #| echo: true
 from collections import Counter
 from dataclasses import dataclass
+from functools import partial
+from pprint import pprint
 from os.path import isfile, join
 from zipfile import ZipFile
 import numpy as np
@@ -33,6 +35,7 @@ from encexp.utils import load_dataset, MODELS, Download
 from CompStats.metrics import macro_recall
 URL_DATOS = ('https://github.com/INGEOTEC/AprendizajeComputacional/'
              'releases/download/datos-v1')
+pp = partial(pprint, compact=True, width=70, sort_dicts=False)
 ```
 
 ```{python}
@@ -48,7 +51,7 @@ sns.set_style('whitegrid')
 
 ## Introducción {#sec-texto-intro}
 
-Una parte importante de la evidencia con la que se diseñan y evalúan las políticas públicas está escrita, como los reportes ciudadanos, las respuestas abiertas de las encuestas, las leyes y sus reformas o las publicaciones en redes sociales. Los algoritmos de los capítulos anteriores reciben vectores de números, de manera que para usar esa evidencia primero hay que decidir cómo convertir un texto en números, y esa decisión cambia lo que el algoritmo puede aprender. @grimmer2022text presentan este enfoque desde las ciencias sociales y son la lectura complementaria del capítulo.
+Una parte importante de la evidencia con la que se diseñan y evalúan las políticas públicas está escrita, como los reportes ciudadanos, las respuestas abiertas de las encuestas, las leyes y sus reformas o las publicaciones en redes sociales. Los algoritmos de los capítulos anteriores reciben vectores de números, de manera que para usar esa evidencia primero hay que decidir cómo convertir un texto en números, y esa decisión cambia lo que el algoritmo puede aprender.
 
 El problema que recorre el capítulo es identificar las publicaciones que reportan un delito, primero con clasificadores entrenados con ejemplos etiquetados y al final con un modelo de lenguaje que actúa como juez. Antes de llegar ahí hacen falta tres piezas que se presentan en este orden. La primera es la segmentación, que parte un texto en unidades, la segunda es la manera en que crece el número de unidades distintas conforme se lee más texto y la tercera es el modelo de lenguaje, que asigna una probabilidad a cada secuencia de unidades.
 
@@ -68,7 +71,7 @@ La librería $\mu$TC [@microTC] segmenta con reglas y su clase `TextModel` recib
 ```{python}
 #| echo: true
 palabras = TextModel(token_list=[-1])
-palabras.tokenize(txt)
+pp(palabras.tokenize(txt))
 ```
 
 ```{python}
@@ -82,7 +85,7 @@ El resultado tiene `{python} n_palabras_f` segmentos y muestra las normalizacion
 ```{python}
 #| echo: true
 qgramas = TextModel(token_list=[4])
-qgramas.tokenize(txt)[:10]
+pp(qgramas.tokenize(txt)[:10])
 ```
 
 ```{python}
@@ -96,7 +99,7 @@ El texto produce `{python} n_qgramas_f` gramas de caracteres, todos con el prefi
 ```{python}
 #| echo: true
 bigramas = TextModel(token_list=[-2])
-bigramas.tokenize(txt)
+pp(bigramas.tokenize(txt))
 ```
 
 En la práctica se combinan varios esquemas, por ejemplo bigramas, palabras y gramas de caracteres de tamaño cuatro, y la representación del texto es la unión de todos los segmentos:
@@ -113,7 +116,7 @@ Estos segmentadores producen un vocabulario que no tiene límite, porque cada pa
 #| echo: true
 bilmaLAT = AutoTokenizer.from_pretrained('guillermoruiz/bilmaLAT')
 codigo = bilmaLAT(txt)['input_ids']
-codigo
+pp(codigo)
 ```
 
 ```{python}
@@ -258,8 +261,8 @@ Los diez bigramas más frecuentes muestran que el modelo aprende tanto las marca
 
 ```{python}
 #| echo: true
-[bilmaLAT.decode(list(map(int, k.split('|'))))
- for k, v in sentence.most_common(10)]
+pp([bilmaLAT.decode(list(map(int, k.split('|'))))
+    for k, v in sentence.most_common(10)])
 ```
 
 ```{python}
@@ -470,7 +473,7 @@ La bolsa de palabras representa un texto con un vector que tiene una componente 
 ```{python}
 #| echo: true
 bow = BoWT(lang='es')
-bow.bow.tokenize('casa')
+pp(bow.bow.tokenize('casa'))
 ```
 
 ```{python}
@@ -483,7 +486,8 @@ La representación combina la palabra con gramas de caracteres, y el peso de cad
 ```{python}
 #| echo: true
 casa, hogar, manzana = [bow.transform([w]) for w in ['casa', 'hogar', 'manzana']]
-(casa @ hogar.T).toarray()[0, 0], (casa @ manzana.T).toarray()[0, 0]
+pp((round(float((casa @ hogar.T).toarray()[0, 0]), 4),
+    round(float((casa @ manzana.T).toarray()[0, 0]), 4)))
 ```
 
 ```{python}
@@ -676,7 +680,7 @@ Los tipos son lugares (`LOC`), organizaciones (`ORG`), personas (`PER`) y otras 
 ejemplos = ['esperando el uber en la colonia Roma',
             'estoy en el Angel de la Independencia buscando que comer',
             'estoy en el angel de la independencia buscando que comer']
-[[(e.text, e.label_) for e in ner(t).ents] for t in ejemplos]
+pp([[(e.text, e.label_) for e in ner(t).ents] for t in ejemplos])
 ```
 
 ```{python}
@@ -958,7 +962,7 @@ La @tbl-texto-juez-humanos cruza la consistencia del juez de 4B con el acuerdo d
 
 Antes de usar las etiquetas de un juez hay que medir su consistencia con varias redacciones de la misma regla, porque un solo prompt oculta la variación que muestra la @tbl-texto-juez. Conviene preferir el juez más pequeño que sea suficientemente consistente, resumir sus etiquetas con un voto de mayoría y revisar a mano los textos en que no coincide consigo mismo, que concentran buena parte de los casos difíciles.
 
-La consistencia no sustituye a la validación, por lo que siempre hace falta una muestra etiquetada por personas para medir el acierto del juez, como recomiendan @grimmer2022text para toda medición obtenida de texto. Una etiqueta producida por un juez tiene error de medición, y si entra a un análisis posterior, por ejemplo como resultado en una evaluación de programas, ese error se propaga y puede sesgar las conclusiones.
+La consistencia no sustituye a la validación, por lo que siempre hace falta una muestra etiquetada por personas para medir el acierto del juez, y lo mismo vale para toda medición obtenida de texto. Una etiqueta producida por un juez tiene error de medición, y si entra a un análisis posterior, por ejemplo como resultado en una evaluación de programas, ese error se propaga y puede sesgar las conclusiones.
 
 ::: {.callout-tip collapse="true"}
 ### Actividad

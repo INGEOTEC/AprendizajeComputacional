@@ -6,6 +6,8 @@ El **objetivo** de la unidad es conocer y aplicar diferentes procedimientos esta
 
 ```{python}
 #| echo: true
+from functools import partial
+from pprint import pprint
 from CompStats import StatisticSamples, CI
 from CompStats import performance, plot_performance
 from CompStats import difference, plot_difference
@@ -19,6 +21,7 @@ import seaborn as sns
 import pandas as pd
 URL_DATOS = ('https://github.com/INGEOTEC/AprendizajeComputacional/'
              'releases/download/datos-v1')
+pp = partial(pprint, compact=True, width=70, sort_dicts=False)
 np.random.seed(0)
 ```
 
@@ -268,14 +271,14 @@ recall = lambda y, hy: recall_score(y, hy,
     
 statistic = StatisticSamples(statistic=recall)
 samples = statistic(y, hy)
-np.std(samples)                               
+float(np.std(samples))
 ```
 
 Complementando el intervalo de confianza con el método de percentil se implementa en el siguiente código.
 ```{python} 
 #| echo: true
 
-CI(samples)
+pp(tuple(round(float(x), 4) for x in CI(samples)))
 ```
 :::
 
@@ -424,7 +427,7 @@ La variable `perf` contiene las muestras del rendimiento de cada algoritmo. Por 
 ```{python} 
 #| echo: true
 
-CI(perf)
+pp({k: tuple(round(float(x), 4) for x in v) for k, v in CI(perf).items()})
 ```
 
 Los intervalos de confianza se pueden visualizar en la @fig-intervalos-compstats. 
