@@ -1,7 +1,7 @@
 # Scripts de datos
 
 Cada script descarga una fuente oficial y escribe el archivo procesado que usa el
-apéndice «Conjunto de Datos» (`capitulos/20ConjuntosDatos.qmd`). Los archivos
+apéndice «Conjunto de Datos» (`capitulos/21ConjuntosDatos.qmd`). Los archivos
 procesados **no están en el repositorio**: se publican como assets del release
 [`datos-v1`](https://github.com/INGEOTEC/AprendizajeComputacional/releases/tag/datos-v1)
 y el apéndice los lee de ahí. Las fichas completas (variables, objetivo, tarea de
@@ -160,7 +160,7 @@ gh release create datos-v2 --target develop --title "Datos de política pública
 ```
 
 y se actualiza la constante con la URL base del release en
-`capitulos/20ConjuntosDatos.qmd`. Para corregir un asset de un release ya publicado
+`capitulos/21ConjuntosDatos.qmd`. Para corregir un asset de un release ya publicado
 se usa `gh release upload <tag> <archivo> --clobber`, sólo si las cifras del apéndice
 no cambian.
 

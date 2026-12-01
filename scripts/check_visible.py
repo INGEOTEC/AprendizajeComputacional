@@ -22,7 +22,7 @@ Uso, desde cualquier lugar del repositorio:
 Sin argumentos revisa los .qmd de `book.chapters` y `book.appendices` en
 _quarto.yml. Sale con código distinto de cero si algún capítulo falla; si pasa,
 imprime `ok capitulos/<nombre>.qmd`. Algunos capítulos (p. ej.
-20ConjuntosDatos.qmd) descargan datos, por lo que necesitan red.
+21ConjuntosDatos.qmd) descargan datos, por lo que necesitan red.
 
 Solo usa la biblioteca estándar para extraer el código; ejecutarlo requiere
 las dependencias de requirements.txt.

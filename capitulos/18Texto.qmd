@@ -1,0 +1,992 @@
+# Texto como Datos {#sec-texto-datos}
+
+El **objetivo** de la unidad es conocer cómo se transforma un texto en datos que los algoritmos de aprendizaje computacional pueden procesar, desde la segmentación y el modelo de lenguaje hasta las representaciones vectoriales, y aplicar esas representaciones para clasificar textos, reconocer entidades nombradas y usar un modelo de lenguaje como juez, midiendo la confiabilidad de sus etiquetas.
+
+```{python}
+#| echo: false
+import os
+os.environ['HF_HUB_DISABLE_PROGRESS_BARS'] = '1'
+os.environ['TRANSFORMERS_VERBOSITY'] = 'error'
+os.environ['TRANSFORMERS_NO_ADVISORY_WARNINGS'] = '1'
+os.environ['TQDM_DISABLE'] = '1'
+```
+
+## Paquetes usados {.unnumbered}
+
+```{python}
+#| echo: true
+from collections import Counter
+from dataclasses import dataclass
+from functools import partial
+from pprint import pprint
+from os.path import isfile, join
+from zipfile import ZipFile
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import spacy
+from sklearn.svm import LinearSVC
+from sklearn.pipeline import make_pipeline
+from microtc import TextModel
+from microtc.utils import tweet_iterator
+from EvoMSA import BoWT
+from transformers import AutoTokenizer
+from encexp.utils import load_dataset, MODELS, Download
+from CompStats.metrics import macro_recall
+URL_DATOS = ('https://github.com/INGEOTEC/AprendizajeComputacional/'
+             'releases/download/datos-v1')
+pp = partial(pprint, compact=True, width=70, sort_dicts=False)
+```
+
+```{python}
+#| echo: false
+from IPython.display import Markdown
+import transformers
+fmt = lambda x: Markdown(f'${x:0.4f}$')
+ent = lambda n: Markdown(f'${n:,}$'.replace(',', '{,}'))
+transformers.logging.set_verbosity_error()
+transformers.logging.disable_progress_bar()
+sns.set_style('whitegrid')
+```
+
+## Introducción {#sec-texto-intro}
+
+Una parte importante de la evidencia con la que se diseñan y evalúan las políticas públicas está escrita, como los reportes ciudadanos, las respuestas abiertas de las encuestas, las leyes y sus reformas o las publicaciones en redes sociales. Los algoritmos de los capítulos anteriores reciben vectores de números, de manera que para usar esa evidencia primero hay que decidir cómo convertir un texto en números, y esa decisión cambia lo que el algoritmo puede aprender.
+
+El problema que recorre el capítulo es identificar las publicaciones que reportan un delito, primero con clasificadores entrenados con ejemplos etiquetados y al final con un modelo de lenguaje que actúa como juez. Antes de llegar ahí hacen falta tres piezas que se presentan en este orden. La primera es la segmentación, que parte un texto en unidades, la segunda es la manera en que crece el número de unidades distintas conforme se lee más texto y la tercera es el modelo de lenguaje, que asigna una probabilidad a cada secuencia de unidades.
+
+Con esas piezas, @sec-texto-clasificacion construye clasificadores con tres representaciones del texto, @sec-texto-codificador agrega un modelo de lenguaje moderno como codificador, @sec-texto-entidades reconoce personas, lugares y organizaciones, y @sec-texto-juez usa un modelo de lenguaje como juez cuyas etiquetas son una medición que hay que validar.
+
+## Segmentación {#sec-texto-segmentacion}
+
+El primer paso de cualquier procesamiento de texto es partirlo en segmentos, que pueden ser palabras, secuencias de caracteres o fragmentos de palabras. Para ilustrar las alternativas se usa el siguiente texto:
+
+```{python}
+#| echo: true
+txt = 'buenos días, bienvenidos al curso de Procesamiento de Lenguaje Natural.'
+```
+
+La librería $\mu$TC [@microTC] segmenta con reglas y su clase `TextModel` recibe en el parámetro `token_list` el esquema de segmentación, en el que los números negativos indican gramas de palabras y los positivos gramas de caracteres. El valor $-1$ corresponde a las palabras, como se muestra a continuación:
+
+```{python}
+#| echo: true
+palabras = TextModel(token_list=[-1])
+pp(palabras.tokenize(txt))
+```
+
+```{python}
+#| echo: false
+n_palabras = len(palabras.tokenize(txt))
+n_palabras_f = Markdown(f'${n_palabras}$')
+```
+
+El resultado tiene `{python} n_palabras_f` segmentos y muestra las normalizaciones que `TextModel` aplica antes de segmentar, pues el texto pasa a minúsculas, pierde los diacríticos (`días` se convierte en `dias`) y pierde los signos de puntuación. Los gramas de caracteres se obtienen al recorrer el texto con una ventana de tamaño fijo, que en el siguiente código es de cuatro caracteres, y se muestran los primeros diez:
+
+```{python}
+#| echo: true
+qgramas = TextModel(token_list=[4])
+pp(qgramas.tokenize(txt)[:10])
+```
+
+```{python}
+#| echo: false
+n_qgramas = len(qgramas.tokenize(txt))
+n_qgramas_f = Markdown(f'${n_qgramas}$')
+```
+
+El texto produce `{python} n_qgramas_f` gramas de caracteres, todos con el prefijo `q:` que los distingue de las palabras, y el carácter `~` representa un espacio, de manera que `q:s~di` es el grama que une el final de `buenos` con el inicio de `dias`. Los gramas de caracteres hacen que dos palabras con la misma raíz o con un error de ortografía compartan buena parte de sus segmentos. Los gramas de palabras, en cambio, unen $n$ palabras consecutivas y conservan algo del orden del texto, por ejemplo los bigramas que se obtienen con $-2$:
+
+```{python}
+#| echo: true
+bigramas = TextModel(token_list=[-2])
+pp(bigramas.tokenize(txt))
+```
+
+En la práctica se combinan varios esquemas, por ejemplo bigramas, palabras y gramas de caracteres de tamaño cuatro, y la representación del texto es la unión de todos los segmentos:
+
+```{python}
+#| echo: true
+combinacion = TextModel(token_list=[-2, -1, 4])
+len(combinacion.tokenize(txt))
+```
+
+Estos segmentadores producen un vocabulario que no tiene límite, porque cada palabra nueva, cada nombre propio y cada error de ortografía agregan segmentos. En el otro extremo están los segmentadores de los modelos de lenguaje modernos, que tienen un vocabulario fijo de subpalabras y representan cualquier texto como una secuencia de elementos de ese vocabulario. El siguiente código carga el segmentador del modelo [bilmaLAT](https://huggingface.co/guillermoruiz/bilmaLAT), entrenado con publicaciones en español de América Latina, y lo aplica al texto:
+
+```{python}
+#| echo: true
+bilmaLAT = AutoTokenizer.from_pretrained('guillermoruiz/bilmaLAT')
+codigo = bilmaLAT(txt)['input_ids']
+pp(codigo)
+```
+
+```{python}
+#| echo: false
+voc_bilma_f = Markdown(f'${bilmaLAT.vocab_size:,}$'.replace(',', '{,}'))
+```
+
+Cada número es el índice de un segmento en un vocabulario de `{python} voc_bilma_f` elementos. Algunos segmentos son palabras completas y otros son partes de una palabra, y el método `decode` recupera el texto a partir de los índices:
+
+```{python}
+#| echo: true
+bilmaLAT.decode(codigo)
+```
+
+```{python}
+#| echo: false
+buenos = bilmaLAT('buenos días')['input_ids']
+buenox = bilmaLAT('buenox días')['input_ids']
+n_buenos_f = Markdown(f'${len(buenos)}$')
+n_buenox_f = Markdown(f'${len(buenox)}$')
+```
+
+El segmentador agregó la marca `[CLS]` al inicio y `[SEP]` al final, que los modelos de lenguaje usan para delimitar la secuencia. La ventaja del vocabulario fijo se ve con una palabra que no está en él, como `buenox`, porque en lugar de un segmento desconocido el segmentador la parte en piezas que sí conoce, de manera que `buenos días` produce `{python} n_buenos_f` índices y `buenox días` produce `{python} n_buenox_f`, como se muestra a continuación:
+
+```{python}
+#| echo: true
+bilmaLAT.convert_ids_to_tokens(bilmaLAT('buenox días')['input_ids'])
+```
+
+## Crecimiento del Vocabulario {#sec-texto-vocabulario}
+
+El tamaño del vocabulario determina el número de variables de la representación, así que conviene saber cómo crece con la cantidad de texto que se lee. Para medirlo se usa un conjunto de publicaciones en español del proyecto [dialectid](https://github.com/INGEOTEC/dialectid), que se descarga con la función `load_dataset`:
+
+```{python}
+#| echo: true
+dataset = load_dataset(lang='es', dataset='dev')
+```
+
+```{python}
+#| echo: false
+n_dataset_f = Markdown(f'${len(dataset):,}$'.replace(',', '{,}'))
+```
+
+El conjunto tiene `{python} n_dataset_f` publicaciones, cada una guardada en un diccionario con la llave `text`. Las publicaciones ya vienen anonimizadas, pues los usuarios mencionados se sustituyen por `_usr` y las ligas por `_url`. El siguiente código segmenta todo el conjunto con los tres segmentadores, de palabras, de gramas de caracteres y de bilmaLAT:
+
+```{python}
+#| echo: true
+seg_palabras = [palabras.tokenize(x) for x in dataset]
+seg_qgramas = [qgramas.tokenize(x) for x in dataset]
+seg_bilma = [bilmaLAT(x['text'])['input_ids'] for x in dataset]
+```
+
+La función `dinamica_vocabulario` recorre las publicaciones segmentadas, actualiza el vocabulario con los segmentos de cada una y guarda el número acumulado de segmentos leídos junto con el tamaño del vocabulario en ese momento:
+
+```{python}
+#| echo: true
+def dinamica_vocabulario(segmentos, tipo):
+    voc = set()
+    data = []
+    total = 0
+    for tokens in segmentos:
+        voc.update(tokens)
+        total += len(tokens)
+        data.append([total, len(voc)])
+    df = pd.DataFrame(data, columns=['Segmentos', 'Vocabulario'])
+    df['Tipo'] = tipo
+    return df
+
+vocabulario = pd.concat([dinamica_vocabulario(seg_palabras, 'Palabras'),
+                         dinamica_vocabulario(seg_qgramas, '4-gramas'),
+                         dinamica_vocabulario(seg_bilma, 'bilmaLAT')])
+```
+
+La @fig-texto-vocabulario muestra las tres curvas en escala logarítmica en ambos ejes, usando una de cada cien publicaciones para graficar. El vocabulario de palabras no tiene un límite, mientras que el de bilmaLAT no puede rebasar su vocabulario fijo, de manera que su curva termina por aplanarse y lo único que mide es cuánto texto hace falta leer para encontrar todos sus segmentos. El vocabulario de los gramas de caracteres también tiene un límite, porque hay un número finito de combinaciones de cuatro caracteres, aunque ese número sea muy grande.
+
+```{python}
+#| label: fig-texto-vocabulario
+#| fig-cap: "Tamaño del vocabulario contra el número de segmentos leídos, en escala logarítmica, para tres segmentadores."
+#| code-fold: true
+fig = sns.lineplot(data=vocabulario[vocabulario.index % 100 == 0], x='Segmentos',
+                   y='Vocabulario', hue='Tipo')
+_ = fig.set(xscale='log', yscale='log')
+```
+
+La ley de Herdan describe este crecimiento como $\mid V \mid = k N^{\beta}$, donde $\mid V \mid$ es el tamaño del vocabulario, $N$ el número de segmentos leídos, y $k$ y $\beta$ son parámetros. Al tomar logaritmos se obtiene $\log \mid V \mid = \log k + \beta \log N$, que es un modelo lineal, por lo que $\beta$ se estima con una regresión lineal de mínimos cuadrados como las de @sec-regresion-ols:
+
+```{python}
+#| echo: true
+herdan = {tipo: np.polyfit(np.log(d.Segmentos), np.log(d.Vocabulario), 1)[0]
+          for tipo, d in vocabulario.groupby('Tipo')}
+```
+
+```{python}
+#| echo: false
+b_pal = herdan['Palabras']
+b_q = herdan['4-gramas']
+b_bil = herdan['bilmaLAT']
+b_pal_f = Markdown(f'${b_pal:0.4f}$')
+b_q_f = Markdown(f'${b_q:0.4f}$')
+b_bil_f = Markdown(f'${b_bil:0.4f}$')
+mayor = max(herdan, key=herdan.get)
+menor = min(herdan, key=herdan.get)
+nombres = {'Palabras': 'las palabras', '4-gramas': 'los gramas de caracteres',
+           'bilmaLAT': 'bilmaLAT'}
+mayor_f = Markdown(nombres[mayor])
+menor_f = Markdown(nombres[menor])
+```
+
+El exponente es `{python} b_pal_f` para las palabras, `{python} b_q_f` para los gramas de caracteres y `{python} b_bil_f` para bilmaLAT. El crecimiento más rápido corresponde a `{python} mayor_f` y el más lento a `{python} menor_f`, lo que coincide con la @fig-texto-vocabulario. Un $\beta$ grande quiere decir que una representación por palabras sigue agregando variables, la mayoría de ellas de muy baja frecuencia, conforme llegan más textos, y esa es una de las razones por las que los modelos de lenguaje prefieren un vocabulario fijo.
+
+## Modelo de Lenguaje {#sec-texto-modelo-lenguaje}
+
+Un modelo de lenguaje asigna una probabilidad a cada secuencia de segmentos $w_1, w_2, \ldots, w_m$. Por la regla de la cadena esa probabilidad es el producto de la probabilidad de cada segmento dados todos los anteriores, y la suposición de Markov simplifica el cálculo al suponer que cada segmento depende solo de los $N-1$ segmentos previos. Con bigramas ($N=2$) la probabilidad de la secuencia es
+
+$$
+\mathbb P(w_1, \ldots, w_m) \approx \prod_{i=2}^{m} \mathbb P(w_i \mid w_{i-1}),
+$$
+
+y cada probabilidad condicional se estima con frecuencias, como en la estimación por máxima verosimilitud de @sec-verosimilitud, esto es,
+
+$$
+\mathbb P(w_i \mid w_{i-1}) = \frac{c(w_{i-1}, w_i)}{c(w_{i-1})},
+$$ {#eq-texto-bigrama}
+
+donde $c(w_{i-1}, w_i)$ es el número de veces que aparece la secuencia de los dos segmentos y $c(w_{i-1})$ el número de veces que aparece la historia. El siguiente código cuenta esas frecuencias en el conjunto segmentado con bilmaLAT, guarda el vocabulario en `voc` y une los índices de cada ventana con el carácter `|`:
+
+```{python}
+#| echo: true
+N = 2
+voc = Counter()
+sentence = Counter()
+history = Counter()
+for tokens in seg_bilma:
+    voc.update(tokens)
+    sentence.update(['|'.join(map(str, lst))
+                     for lst in zip(*[tokens[i:] for i in range(N)])])
+    history.update(['|'.join(map(str, lst))
+                    for lst in zip(*[tokens[i:] for i in range(N - 1)])])
+```
+
+Los diez bigramas más frecuentes muestran que el modelo aprende tanto las marcas propias de las publicaciones, como las menciones y ligas al principio o al final, como las combinaciones más comunes del español:
+
+```{python}
+#| echo: true
+pp([bilmaLAT.decode(list(map(int, k.split('|'))))
+    for k, v in sentence.most_common(10)])
+```
+
+```{python}
+#| echo: false
+def prob_sin_suavizado(texto):
+    code = bilmaLAT(texto)['input_ids'][1:-1]
+    num = sentence['|'.join(map(str, code))]
+    den = history['|'.join(map(str, code[:-1]))]
+    return num / den if den else 0.0
+
+p_buenos = prob_sin_suavizado('buenos días')
+p_buenox = prob_sin_suavizado('buenox')
+p_buenos_f = Markdown(f'${p_buenos:0.4f}$')
+p_buenox_f = Markdown(f'${p_buenox:0.4f}$')
+n_cod_buenos_f = Markdown(f"${len(bilmaLAT('buenos días')['input_ids'][1:-1])}$")
+n_cod_buenox_f = Markdown(f"${len(bilmaLAT('buenox')['input_ids'][1:-1])}$")
+```
+
+Sin las marcas `[CLS]` y `[SEP]`, la frase `buenos días` se codifica con `{python} n_cod_buenos_f` índices, de manera que su probabilidad según la @eq-texto-bigrama es la frecuencia de la pareja entre la frecuencia de `buenos`, y vale `{python} p_buenos_f`. La palabra `buenox` se codifica con `{python} n_cod_buenox_f` índices, pero como esa pareja nunca aparece en el conjunto su probabilidad es `{python} p_buenox_f`, y bastaría con un segmento así para que la probabilidad de cualquier texto que lo contenga fuera cero. El $k$-suavizado resuelve el problema al sumar una pequeña cantidad $k$ a todas las frecuencias, es decir,
+
+$$
+\mathbb P(w_i \mid w_{i-1}) = \frac{c(w_{i-1}, w_i) + k}{c(w_{i-1}) + k \mid V \mid},
+$$
+
+donde el término $k \mid V \mid$ del denominador hace que las probabilidades de todos los segmentos posibles sigan sumando uno. La función `prob` implementa esta ecuación para un texto de dos segmentos:
+
+```{python}
+#| echo: true
+def prob(txt, k=0.01):
+    code = bilmaLAT(txt)['input_ids'][1:-1]
+    num = sentence['|'.join(map(str, code))] + k
+    den = history['|'.join(map(str, code[:-1]))] + k * len(voc)
+    return num / den
+
+prob('buenos días'), prob('buenox')
+```
+
+```{python}
+#| echo: false
+ps_buenos = prob('buenos días')
+ps_buenox = prob('buenox')
+ps_buenos_f = Markdown(f'${ps_buenos:0.4f}$')
+mant, expo = f'{ps_buenox:0.2e}'.split('e')
+ps_buenox_f = Markdown(f'${mant} \\times 10^{{{int(expo)}}}$')
+compara = 'menor' if ps_buenos < p_buenos else 'mayor'
+```
+
+Con el suavizado la probabilidad de `buenos días` es `{python} ps_buenos_f`, `{python} compara` que sin suavizado porque una parte de la masa de probabilidad se reparte entre las parejas que no se observaron, y la de `buenox` es `{python} ps_buenox_f`, pequeña pero distinta de cero. Para una secuencia de cualquier longitud se recorre el texto con una ventana de tamaño $N$ y se multiplican las probabilidades. Como el producto de muchos números menores que uno se vuelve tan pequeño que la computadora lo redondea a cero, en su lugar se suma el logaritmo de cada probabilidad, y para comparar textos de distinta longitud se divide entre el número de segmentos. La función `log_prob` hace este cálculo:
+
+```{python}
+#| echo: true
+def log_prob(tokens, k=1, average=True):
+    acc = 0
+    for code in zip(*[tokens[i:] for i in range(N)]):
+        num = np.log(sentence['|'.join(map(str, code))] + k)
+        den = np.log(history['|'.join(map(str, code[:-1]))] + k * len(voc))
+        acc += num - den
+    if average:
+        return acc / len(tokens)
+    return acc
+
+log_probs = pd.DataFrame(dict(log_prob=[log_prob(t) for t in seg_bilma]))
+```
+
+```{python}
+#| echo: false
+mediana_lp_f = Markdown(f'${log_probs.log_prob.median():0.4f}$')
+```
+
+La @fig-texto-log-prob muestra la distribución del promedio del logaritmo de la probabilidad sobre las publicaciones con las que se estimaron las frecuencias, cuya mediana es `{python} mediana_lp_f`. Las publicaciones de la cola izquierda son las que el modelo encuentra menos probables porque combinan segmentos que casi nunca aparecen juntos en el conjunto, mientras que las de la cola derecha están formadas sobre todo por parejas de segmentos frecuentes.
+
+```{python}
+#| label: fig-texto-log-prob
+#| fig-cap: "Distribución del promedio del logaritmo de la probabilidad de cada publicación según el modelo de bigramas."
+#| code-fold: true
+fig = sns.kdeplot(data=log_probs, x='log_prob')
+_ = fig.set(xlabel='Promedio del logaritmo de la probabilidad',
+            ylabel='Densidad')
+```
+
+Este modelo de bigramas es el antecedente directo de los modelos de lenguaje grandes que se usan como codificador en @sec-texto-codificador y como juez en @sec-texto-juez. Esos modelos también asignan una probabilidad al siguiente segmento dados los anteriores, pero con una historia de miles de segmentos y con una red neuronal en lugar de una tabla de frecuencias, lo que les permite dar una probabilidad razonable a secuencias que nunca vieron. Además, el promedio del logaritmo de la probabilidad sirve para medir qué tan parecido es un texto nuevo a los textos con los que se construyó el modelo, y en @sec-texto-clasificador-lm se usa para construir un clasificador con un modelo de lenguaje por clase.
+
+::: {.callout-tip collapse="true"}
+### Actividad
+
+```{python}
+#| echo: false
+n_act = len(TextModel(token_list=[-1, -4, 2]).tokenize(txt))
+n_act_f = Markdown(f'${n_act}$')
+trigramas = Counter()
+for tokens in seg_bilma:
+    trigramas.update(['|'.join(map(str, lst))
+                      for lst in zip(*[tokens[i:] for i in range(3)])])
+tri_top = bilmaLAT.decode(list(map(int, trigramas.most_common(1)[0][0].split('|'))))
+tri_top_f = Markdown(f'`{tri_top}`')
+```
+
+Contar cuántos segmentos produce `TextModel(token_list=[-1, -4, 2])`, que combina palabras, 4-gramas de palabras y bigramas de caracteres, al procesar el texto `txt`. Después repetir el conteo de frecuencias con trigramas ($N=3$) sobre `seg_bilma` y encontrar el trigrama más frecuente. El resultado esperado es que `TextModel` produce `{python} n_act_f` segmentos y que el trigrama más frecuente es `{python} tri_top_f`.
+:::
+
+## Clasificación de Texto {#sec-texto-clasificacion}
+
+Identificar si una publicación reporta un delito es un problema de clasificación binaria cuya entrada es un texto, de manera que antes de entrenar hay que elegir una representación, y esta sección presenta tres.
+
+### El Corpus Delitos {#sec-texto-delitos}
+
+El corpus [Delitos](https://ingeotec.github.io/Delitos), cuya ficha está en @sec-datos-delitos, reúne publicaciones en español de una red social etiquetadas por tres personas. Una publicación es positiva cuando se puede contestar la pregunta "¿cuál es el delito?", describe un hecho, su objetivo es el delito y no se trata de un accidente, de manera que una opinión sobre la inseguridad es negativa. El siguiente código descarga el corpus a la carpeta de datos de `encexp`, lo descomprime con su clave y lee los conjuntos de entrenamiento y de prueba:
+
+```{python}
+#| echo: true
+archivo = join(MODELS, 'delitos.zip')
+if not isfile(archivo):
+    Download('https://github.com/INGEOTEC/Delitos/releases/download/Datos/delitos.zip',
+             archivo, use_tqdm=False)
+    with ZipFile(archivo) as fpt:
+        fpt.extractall(path=MODELS, pwd=b'ingeotec')
+D = list(tweet_iterator(join(MODELS, 'delitos', 'delitos_ingeotec_Es_train.json')))
+Dtest = list(tweet_iterator(join(MODELS, 'delitos', 'delitos_ingeotec_Es_test.json')))
+y = np.array([x['klass'] for x in D])
+y_test = np.array([x['klass'] for x in Dtest])
+```
+
+```{python}
+#| echo: false
+n_ent_f, n_pru_f = ent(len(D)), ent(len(Dtest))
+pos_ent_f, pos_pru_f = fmt(y.mean()), fmt(y_test.mean())
+unanime_ent_f, unanime_pru_f = [fmt(np.mean([len(set(x['annotations'])) == 1
+                                             for x in X])) for X in (D, Dtest)]
+```
+
+El conjunto de entrenamiento `D` tiene `{python} n_ent_f` publicaciones y el de prueba `Dtest` tiene `{python} n_pru_f`, cada una con el texto en `text`, la clase en `klass` y las etiquetas de las personas en `annotations`. La proporción de positivos es `{python} pos_ent_f` en entrenamiento y `{python} pos_pru_f` en prueba, por lo que el rendimiento se mide con el macro-recall (@sec-recall y @sec-macro), que da el mismo peso a las dos clases. Las tres personas coinciden en una proporción `{python} unanime_ent_f` de las publicaciones de entrenamiento y `{python} unanime_pru_f` de las de prueba, cifra que se retoma en @sec-texto-juez. El problema complementa la medición de la victimización por encuesta de @sec-datos-seguridad, porque busca reportes de delitos en lo que la gente publica.
+
+### Clasificador con Modelos de Lenguaje {#sec-texto-clasificador-lm}
+
+El modelo de lenguaje de @sec-texto-modelo-lenguaje da directamente un clasificador, porque basta con estimar un modelo con los textos de cada clase y asignar a un texto nuevo la clase cuyo modelo le da la mayor probabilidad, que es la regla de @sec-teoria-decision-bayesianas con probabilidades a priori iguales. La clase `Modelo` reúne el conteo de frecuencias y el logaritmo de la probabilidad, y recibe el segmentador como argumento:
+
+```{python}
+#| echo: true
+def ventanas(tokens, n):
+    return ['|'.join(map(str, lst)) for lst in zip(*[tokens[i:] for i in range(n)])]
+
+
+@dataclass
+class Modelo:
+    segmentador: object
+    N: int = 2
+    k: float = 1
+
+    def fit(self, X):
+        voc = set()
+        self.frase, self.hist = Counter(), Counter()
+        for x in X:
+            tokens = self.segmentador(x['text'])['input_ids']
+            voc.update(tokens)
+            self.frase.update(ventanas(tokens, self.N))
+            self.hist.update(ventanas(tokens, self.N - 1))
+        self.voc = len(voc)
+        return self
+
+    def log_prob(self, x):
+        tokens = self.segmentador(x['text'])['input_ids']
+        num = [self.frase[w] + self.k for w in ventanas(tokens, self.N)]
+        den = [self.hist[w] + self.k * self.voc for w in ventanas(tokens[:-1], self.N - 1)]
+        return np.sum(np.log(num)) - np.sum(np.log(den))
+```
+
+La clase `ClModelo` estima un `Modelo` por clase y predice la clase con el mayor logaritmo de la probabilidad. El siguiente código la entrena y mide su macro-recall en prueba con `macro_recall` de CompStats, que además estima el error estándar por bootstrap y guarda las predicciones para comparar con otros clasificadores:
+
+```{python}
+#| echo: true
+@dataclass
+class ClModelo:
+    segmentador: object
+    N: int = 2
+    k: float = 1
+
+    def fit(self, X, y):
+        self.clases = np.unique(y)
+        self.modelos = [Modelo(self.segmentador, self.N, self.k).fit(
+                        [x for x, c in zip(X, y) if c == clase])
+                        for clase in self.clases]
+        return self
+
+    def predict(self, X):
+        log_prob = np.array([[m.log_prob(x) for m in self.modelos] for x in X])
+        return self.clases[log_prob.argmax(axis=1)]
+
+
+cl_lm = ClModelo(bilmaLAT).fit(D, y)
+np.random.seed(0)
+perf = macro_recall(y_test, cl_lm.predict(Dtest), name='Modelos de lenguaje',
+                    use_tqdm=False, n_jobs=1)
+```
+
+```{python}
+#| echo: false
+rec_f = lambda nombre: fmt(perf.statistic[nombre])
+rec_lm_f = fmt(perf.statistic)
+misma_f = fmt(np.bincount(cl_lm.predict(Dtest)).max() / len(Dtest))
+```
+
+Este clasificador tiene un macro-recall de `{python} rec_lm_f` y le asigna la misma clase a una proporción `{python} misma_f` de las publicaciones de prueba. Cada decisión se explica con las frecuencias de los bigramas de cada clase, pero el modelo no aprende qué segmentos separan mejor a las dos clases.
+
+### Bolsa de Palabras {#sec-texto-bolsa-palabras}
+
+La bolsa de palabras representa un texto con un vector que tiene una componente por cada segmento del vocabulario, cuyo valor es distinto de cero solo cuando el segmento aparece en el texto. La clase `BoWT` de EvoMSA [@EvoMSA] implementa una bolsa de palabras ya estimada para español, que segmenta con `TextModel` de @sec-texto-segmentacion como se muestra con la palabra *casa*:
+
+```{python}
+#| echo: true
+bow = BoWT(lang='es')
+pp(bow.bow.tokenize('casa'))
+```
+
+```{python}
+#| echo: false
+dim_bow_f = ent(bow.transform(['casa']).shape[1])
+```
+
+La representación combina la palabra con gramas de caracteres, y el peso de cada componente es su TF-IDF, que crece con la frecuencia del segmento en el texto y decrece con el número de textos en que aparece. Cada vector tiene `{python} dim_bow_f` componentes y norma uno, así que el producto punto entre dos vectores es su similitud coseno:
+
+```{python}
+#| echo: true
+casa, hogar, manzana = [bow.transform([w]) for w in ['casa', 'hogar', 'manzana']]
+pp((round(float((casa @ hogar.T).toarray()[0, 0]), 4),
+    round(float((casa @ manzana.T).toarray()[0, 0]), 4)))
+```
+
+```{python}
+#| echo: false
+comunes = sorted(set(bow.bow.tokenize('casa')) & set(bow.bow.tokenize('manzana')))
+comunes_f = Markdown(', '.join(f'`{c}`' for c in comunes))
+```
+
+La similitud entre *casa* y *hogar* es cero porque no comparten ningún segmento, aunque signifiquen casi lo mismo, mientras que *casa* y *manzana* tienen una similitud distinta de cero porque comparten `{python} comunes_f`, de manera que la bolsa de palabras mide el parecido léxico. Para clasificar se encadena con una máquina de soporte vectorial lineal (@sec-svm), con pesos que compensan el desbalance de las clases:
+
+```{python}
+#| echo: true
+cl_bow = make_pipeline(BoWT(lang='es'),
+                       LinearSVC(class_weight='balanced', dual='auto')).fit(D, y)
+_ = perf(cl_bow.predict(Dtest), name='Bolsa de palabras')
+```
+
+```{python}
+#| echo: false
+rec_bow_f = rec_f('Bolsa de palabras')
+```
+
+El macro-recall de la bolsa de palabras es `{python} rec_bow_f`.
+
+### Vectores de Palabras {#sec-texto-vectores}
+
+Los vectores de palabras asignan a cada palabra un vector denso, aprendido de manera que las palabras que aparecen en contextos parecidos tengan vectores parecidos. El modelo `es_core_news_lg` de spaCy trae vectores de este tipo para español, y el siguiente código lo carga y calcula las similitudes de *casa* con *hogar* y *manzana*:
+
+```{python}
+#| echo: true
+pln = spacy.load('es_core_news_lg',
+                 disable=['tok2vec', 'morphologizer', 'parser',
+                          'attribute_ruler', 'lemmatizer', 'ner'])
+casa, hogar, manzana = [pln(w)[0] for w in ['casa', 'hogar', 'manzana']]
+casa.is_oov, casa.similarity(hogar), casa.similarity(manzana)
+```
+
+```{python}
+#| echo: false
+sim_ch_f, sim_cm_f = fmt(casa.similarity(hogar)), fmt(casa.similarity(manzana))
+comp_sim = 'mayor' if casa.similarity(hogar) > casa.similarity(manzana) else 'menor'
+```
+
+La similitud entre *casa* y *hogar* es `{python} sim_ch_f`, `{python} comp_sim` que la de *casa* y *manzana*, que es `{python} sim_cm_f`. Para representar un texto completo se suman los vectores normalizados de sus palabras que están en el vocabulario y el resultado se normaliza, lo que hace la clase `spaCyTransform`, que sigue la interfaz de scikit-learn para encadenarse con el mismo clasificador lineal:
+
+```{python}
+#| echo: true
+@dataclass
+class spaCyTransform:
+    pln: object
+
+    def fit(self, X, y=None):
+        return self
+
+    def transform(self, X):
+        salida = []
+        for doc in self.pln.pipe([x['text'] for x in X]):
+            v = [t.vector / t.vector_norm for t in doc if not t.is_oov]
+            salida.append(np.sum(v, axis=0) if len(v) else np.ones(300))
+        X = np.array(salida, dtype=np.float32)
+        return X / np.linalg.norm(X, axis=1, keepdims=True)
+
+
+cl_spacy = make_pipeline(spaCyTransform(pln),
+                         LinearSVC(class_weight='balanced', dual='auto')).fit(D, y)
+_ = perf(cl_spacy.predict(Dtest), name='Vectores de spaCy')
+```
+
+```{python}
+#| echo: false
+rec_spacy_f = rec_f('Vectores de spaCy')
+```
+
+El clasificador con los vectores de spaCy tiene un macro-recall de `{python} rec_spacy_f`. Su representación tiene dos limitaciones, pues *banco* tiene el mismo vector en "el banco del parque" y en "asaltaron el banco", y al sumar se pierde el orden, de manera que "la policía detuvo al ladrón" y "el ladrón detuvo a la policía" quedan iguales.
+
+## Un Modelo de Lenguaje como Codificador {#sec-texto-codificador}
+
+Un modelo de lenguaje moderno es una red neuronal (@sec-redes-neuronales) entrenada para predecir segmentos con enormes cantidades de texto, y usado como codificador recibe un texto completo y regresa un vector que depende del contexto y del orden de las palabras. El libro ya usó vectores de este tipo en la matriz de instrumentos jurídicos de @sec-datos-instrumentos, y aquí se usa el modelo más pequeño de la misma familia, [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) [@zhang2025qwen3embedding].
+
+Como calcular estos vectores es lento sin una tarjeta gráfica, se calcularon una sola vez en un equipo que la tiene con el script `scripts/datos/delitos_qwen.py`, cuya parte esencial es el siguiente código, que no se ejecuta al construir el libro:
+
+```{python}
+#| echo: true
+#| eval: false
+from transformers import pipeline
+
+pipe = pipeline('feature-extraction', model='Qwen/Qwen3-Embedding-0.6B',
+                dtype='auto', device_map='auto')
+pipe.tokenizer.padding_side = 'left'
+textos = [x['text'] for x in D + Dtest]
+salidas = pipe(textos, batch_size=64, return_tensors=True,
+               truncation=True, max_length=512)
+X = np.stack([s[0][-1].float().cpu().numpy() for s in salidas])
+```
+
+El vector de un texto es el estado del último segmento (`s[0][-1]`), porque el modelo procesa los segmentos de izquierda a derecha y solo el último ha visto el texto completo. En cada lote los textos cortos se rellenan hasta igualar al más largo, y el relleno va a la izquierda para que la última posición sea el último segmento real del texto. El archivo publicado tiene la partición, el índice y las componentes del vector de cada publicación:
+
+```{python}
+#| echo: true
+qwen = pd.read_csv(f'{URL_DATOS}/delitos_qwen3_embedding.csv.gz')
+columnas = [c for c in qwen.columns if c.startswith('v')]
+
+
+def vectores(particion):
+    datos = qwen[qwen.particion == particion].sort_values('indice')
+    X = datos[columnas].to_numpy()
+    return X / np.linalg.norm(X, axis=1, keepdims=True)
+
+
+X_qwen = vectores('entrenamiento')
+X_qwen_test = vectores('prueba')
+cl_qwen = LinearSVC(class_weight='balanced', dual='auto').fit(X_qwen, y)
+_ = perf(cl_qwen.predict(X_qwen_test), name='Qwen')
+```
+
+```{python}
+#| echo: false
+for part, n in [('entrenamiento', len(D)), ('prueba', len(Dtest))]:
+    assert sorted(qwen.indice[qwen.particion == part]) == list(range(n))
+dim_qwen_f, rec_qwen_f = ent(len(columnas)), rec_f('Qwen')
+```
+
+Cada vector tiene `{python} dim_qwen_f` componentes y, al ordenar por índice, los renglones quedan en el mismo orden que `D` y `Dtest`. El macro-recall del clasificador lineal con estos vectores es `{python} rec_qwen_f`. La diferencia entre parecido léxico y parecido de significado se ve al buscar, con cada representación, la publicación de `D` más parecida a una publicación de referencia:
+
+```{python}
+#| echo: true
+ref = 227
+X_bow = bow.transform(D)
+X_spacy = spaCyTransform(pln).transform(D)
+
+
+def mas_parecido(X):
+    sim = X @ X[ref].T
+    sim = sim.toarray().ravel() if hasattr(sim, 'toarray') else sim
+    sim[ref] = -np.inf
+    return int(np.argmax(sim))
+
+
+print(D[ref]['text'])
+for nombre, X in [('Bolsa de palabras', X_bow), ('spaCy', X_spacy),
+                  ('Qwen', X_qwen)]:
+    print(f"{nombre}: {D[mas_parecido(X)]['text']}")
+```
+
+La publicación de referencia reporta el asesinato de un policía para robarle su arma. La bolsa de palabras elige una que comparte "pistola" y "policía" pero habla de una sanción administrativa, mientras que los vectores densos eligen publicaciones que también describen una agresión.
+
+### Comparación de los Clasificadores {#sec-texto-comparacion}
+
+```{python}
+#| echo: false
+CLASIFICADORES = ['Modelos de lenguaje', 'Bolsa de palabras',
+                  'Vectores de spaCy', 'Qwen']
+orden = sorted(CLASIFICADORES, key=lambda k: -perf.statistic[k])
+mejor_cl_f, segundo_cl_f, peor_cl_f = [Markdown(orden[i]) for i in (0, 1, -1)]
+dif_seg = perf.statistic[orden[0]] - perf.statistic[orden[1]]
+dif_seg_f = fmt(dif_seg)
+signif = dif_seg > 2 * np.sqrt(perf.se[orden[0]] ** 2 + perf.se[orden[1]] ** 2)
+comp_seg = 'mayor' if signif else 'menor'
+evidencia = 'hay' if signif else 'no hay'
+```
+
+La @tbl-texto-delitos reúne el macro-recall de los cuatro clasificadores con el error estándar que CompStats estima por bootstrap (@sec-comparacion-algoritmos). El de mayor macro-recall es `{python} mejor_cl_f` y el de menor es `{python} peor_cl_f`. Su diferencia con el segundo, `{python} segundo_cl_f`, es `{python} dif_seg_f`, `{python} comp_seg` que dos veces el error estándar de la diferencia, de manera que con `{python} n_pru_f` publicaciones de prueba `{python} evidencia` evidencia de que el primero supere al segundo.
+
+```{python}
+#| echo: false
+#| label: tbl-texto-delitos
+#| tbl-cap: "Macro-recall y error estándar de los cuatro clasificadores en el conjunto de prueba de Delitos."
+txt = '| Clasificador | Macro-recall | Error estándar |\n|---|---|---|\n'
+for k in orden:
+    txt += f'| {k} | ${perf.statistic[k]:0.4f}$ | ${perf.se[k]:0.4f}$ |\n'
+Markdown(txt)
+```
+
+## Entidades Nombradas {#sec-texto-entidades}
+
+Una entidad nombrada es un segmento de texto que se refiere a algo identificable con un nombre propio, como una persona, un lugar o una organización, y reconocerlas permite saber, por ejemplo, en qué colonias se concentran los reportes ciudadanos sin leerlos uno por uno. El modelo `es_core_news_lg` incluye un reconocedor, que el siguiente código carga solo con ese componente:
+
+```{python}
+#| echo: true
+ner = spacy.load('es_core_news_lg',
+                 exclude=['tok2vec', 'morphologizer', 'parser', 'senter',
+                          'attribute_ruler', 'lemmatizer'])
+ner.pipe_names, ner.get_pipe('ner').labels
+```
+
+Los tipos son lugares (`LOC`), organizaciones (`ORG`), personas (`PER`) y otras entidades (`MISC`), y el atributo `ents` de un texto procesado tiene las entidades encontradas, con su texto en `text` y su tipo en `label_`:
+
+```{python}
+#| echo: true
+ejemplos = ['esperando el uber en la colonia Roma',
+            'estoy en el Angel de la Independencia buscando que comer',
+            'estoy en el angel de la independencia buscando que comer']
+pp([[(e.text, e.label_) for e in ner(t).ents] for t in ejemplos])
+```
+
+```{python}
+#| echo: false
+ents_ej = [dict((e.text, e.label_) for e in ner(t).ents) for t in ejemplos]
+uber_f = Markdown(ents_ej[0].get('uber', 'ninguna'))
+angel_f = Markdown(ents_ej[1].get('Angel de la Independencia', 'ninguna'))
+n_minus_f = ent(len(ents_ej[2]))
+```
+
+El reconocedor le asigna a "uber" la etiqueta `{python} uber_f` y al "Angel de la Independencia" la etiqueta `{python} angel_f`, aunque el primero es una empresa y el segundo un lugar, y en la frase en minúsculas encuentra `{python} n_minus_f` entidades. El modelo se entrenó con texto formal, en el que las mayúsculas marcan los nombres propios, y en las redes sociales esa pista falla con frecuencia. El siguiente código cuenta las entidades de cada tipo en las publicaciones de entrenamiento:
+
+```{python}
+#| echo: true
+entidades = Counter()
+lugares = Counter()
+for doc in ner.pipe([x['text'] for x in D]):
+    entidades.update(e.label_ for e in doc.ents)
+    lugares.update(e.text for e in doc.ents if e.label_ == 'LOC')
+lugares.most_common(5)
+```
+
+```{python}
+#| echo: false
+#| label: tbl-texto-entidades
+#| tbl-cap: "Número de entidades de cada tipo en las publicaciones de entrenamiento de Delitos."
+TIPOS = dict(LOC='Lugar', ORG='Organización', PER='Persona', MISC='Otra')
+txt = '| Tipo | Descripción | Entidades |\n|---|---|---|\n'
+for k, v in entidades.most_common():
+    txt += f'| `{k}` | {TIPOS[k]} | ${v:,}$ |\n'.replace(',', '{,}')
+Markdown(txt)
+```
+
+```{python}
+#| echo: false
+tipo_top = entidades.most_common(1)[0][0]
+tipo_top_f = Markdown(TIPOS[tipo_top].lower())
+lugar_top_f = Markdown(lugares.most_common(1)[0][0])
+```
+
+La @tbl-texto-entidades muestra que el tipo más frecuente es `{python} tipo_top_f` y el lugar más mencionado es `{python} lugar_top_f`. Una tabla así es un primer paso para saber de qué lugares e instituciones hablan unos reportes, pero conviene revisar a mano una muestra de las entidades antes de usar los conteos, porque los errores de los ejemplos anteriores también ocurren aquí.
+
+## Un Modelo de Lenguaje como Juez {#sec-texto-juez}
+
+Los clasificadores anteriores necesitan ejemplos etiquetados por personas, que son caros de conseguir. Un modelo de lenguaje generativo permite darle la regla de etiquetado y un texto en una instrucción, llamada *prompt*, y pedirle la etiqueta sin mostrarle ningún ejemplo. Este uso se llama modelo como juez (*LLM-as-a-Judge*), es común para evaluar las respuestas de otros modelos [@zheng2023judging] y se usa cada vez más para codificar texto, y para un análisis de política la pregunta es si sus etiquetas son una medición confiable.
+
+### El Juez y sus Prompts {#sec-texto-juez-prompts}
+
+Se usaron como jueces tres modelos de la familia Qwen3.5, de 0.8, 2 y 4 mil millones de parámetros, cada uno con tres prompts que aplican la misma regla con distinta redacción. La generación es determinista, de manera que las diferencias entre las respuestas de un juez vienen solo de la redacción del prompt. El cálculo se hizo en un equipo con tarjeta gráfica con `scripts/datos/delitos_juez.py`, y el siguiente código, que no se ejecuta al construir el libro, muestra los prompts, la llamada al modelo y la extracción del veredicto:
+
+```{python}
+#| echo: true
+#| eval: false
+import re
+from transformers import GenerationConfig, pipeline
+
+PROMPTS = (
+    # 1. Regla
+    "Vas a clasificar un mensaje de una red social según la siguiente regla. "
+    "Un mensaje reporta un delito cuando se cumplen las cuatro condiciones: "
+    "se puede contestar la pregunta \"¿cuál es el delito?\", el mensaje "
+    "describe un hecho, el objetivo del mensaje es el delito (no es una "
+    "opinión ni usa el delito para comunicar otro evento) y no se trata de "
+    "un accidente. Si falta cualquiera de ellas, el mensaje no reporta un "
+    "delito.\n\n"
+    "Aplica la regla al siguiente mensaje.\n\n"
+    "Mensaje: {mensaje}\n\n"
+    "Responde en dos líneas. En la primera, justifica tu decisión con una "
+    "oración breve. En la segunda, escribe exactamente \"Veredicto: delito\" "
+    "o \"Veredicto: no_delito\".",
+    # 2. Pregunta
+    "Lee el siguiente mensaje de una red social y contesta primero, en una "
+    "oración breve, la pregunta \"¿cuál es el delito que el mensaje reporta "
+    "como un hecho?\". El veredicto es no_delito cuando la pregunta no tiene "
+    "respuesta, cuando el mensaje es una opinión, cuando el delito sólo "
+    "acompaña a otra noticia o cuando lo ocurrido fue un accidente. En "
+    "cualquier otro caso el veredicto es delito.\n\n"
+    "Mensaje: {mensaje}\n\n"
+    "Responde en dos líneas. En la primera, contesta la pregunta con una "
+    "oración breve. En la segunda, escribe exactamente \"Veredicto: delito\" "
+    "o \"Veredicto: no_delito\".",
+    # 3. Rol
+    "Eres analista de una secretaría de seguridad pública y tu trabajo es "
+    "separar los mensajes de redes sociales que reportan un hecho delictivo "
+    "de los demás. Un mensaje es un reporte cuando se puede decir cuál es el "
+    "delito, cuenta un hecho, su propósito es informar sobre ese delito (no "
+    "es una opinión ni lo usa para hablar de otro evento) y no describe un "
+    "accidente. Si falta cualquiera de estas condiciones, el mensaje no es un "
+    "reporte.\n\n"
+    "Mensaje: {mensaje}\n\n"
+    "Responde en dos líneas. En la primera, explica tu decisión con una "
+    "oración breve. En la segunda, escribe exactamente \"Veredicto: delito\" "
+    "o \"Veredicto: no_delito\".",
+)
+
+PATRON_VEREDICTO = re.compile(
+    r"(?i)\bveredicto\s*\**\s*(?:es\b\s*)?:?\s*[\*\[\"'`\s]*"
+    r"(no[\s_-]*delito|delito)\b")
+
+pipe = pipeline('text-generation', model='Qwen/Qwen3.5-4B',
+                device_map='auto', dtype='auto')
+pipe.tokenizer.padding_side = 'left'
+cfg = GenerationConfig.from_pretrained('Qwen/Qwen3.5-4B')
+cfg.do_sample = False
+cfg.max_new_tokens = 64
+entradas = [[dict(role='user', content=PROMPTS[0].format(mensaje=x['text']))]
+            for x in D + Dtest]
+salidas = pipe(entradas, generation_config=cfg,
+               tokenizer_encode_kwargs=dict(enable_thinking=False))
+respuestas = [s[0]['generated_text'][-1]['content'] for s in salidas]
+veredictos = [PATRON_VEREDICTO.findall(r) for r in respuestas]
+```
+
+La expresión regular convierte la línea final de la respuesta en `delito` o `no_delito`, y cuando no hay un veredicto legible la etiqueta es `unk`. El archivo publicado tiene un renglón por publicación, modelo y prompt, y se reorganiza con una columna por prompt:
+
+```{python}
+#| echo: true
+juez = pd.read_csv(f'{URL_DATOS}/delitos_juez.csv.gz')
+etiquetas = juez.pivot_table(index=['modelo', 'particion', 'indice'],
+                             columns='prompt', values='etiqueta',
+                             aggfunc='first')
+etiquetas.loc['qwen3.5-4b'].head()
+```
+
+### Consistencia {#sec-texto-juez-consistencia}
+
+Si los tres prompts piden lo mismo, un juez confiable debería dar la misma etiqueta con los tres. La consistencia de un juez es la proporción de textos en los que sus tres etiquetas coinciden, esto es,
+
+$$
+C = \frac{1}{n} \sum_{i=1}^{n} \mathbb I\left(e_{i1} = e_{i2} = e_{i3}\right),
+$$ {#eq-texto-consistencia}
+
+donde $e_{ik}$ es la etiqueta que el juez le da al texto $i$ con el prompt $k$ y $\mathbb I$ vale uno cuando la condición se cumple. Una etiqueta `unk` cuenta como distinta, porque una respuesta ilegible también es una forma de inconsistencia. Como el juez no se entrena, la consistencia se mide en todo el corpus, con un intervalo de confianza por bootstrap (@sec-bootstrap-error-estandar), y se compara con la misma proporción calculada con las tres personas:
+
+```{python}
+#| echo: true
+consistente = etiquetas.nunique(axis=1) == 1
+anotaciones = np.array([x['annotations'] for x in D + Dtest])
+unanime = (anotaciones == anotaciones[:, :1]).all(axis=1)
+
+
+def intervalo(indicador, B=1000):
+    n = indicador.shape[0]
+    muestras = [indicador[np.random.randint(n, size=n)].mean()
+                for _ in range(B)]
+    return np.percentile(muestras, [2.5, 97.5])
+
+
+np.random.seed(0)
+consistencia = pd.DataFrame(
+    [dict(Juez=m, C=g.mean(), intervalo=intervalo(g.to_numpy()))
+     for m, g in consistente.groupby(level='modelo')])
+```
+
+```{python}
+#| echo: false
+#| label: tbl-texto-juez
+#| tbl-cap: "Proporción de etiquetas delito con cada prompt, proporción de etiquetas unk y consistencia con su intervalo de confianza al 95% de cada juez, sobre todas las publicaciones de Delitos. El último renglón corresponde a las tres personas."
+cons = consistencia.set_index('Juez')
+txt = ('| Juez | Delito, prompt 1 | Delito, prompt 2 | Delito, prompt 3 '
+       '| unk | Consistencia | Intervalo |\n|---|---|---|---|---|---|---|\n')
+for m, g in etiquetas.groupby(level='modelo'):
+    p = [f'${(g[k] == "delito").mean():0.4f}$' for k in (1, 2, 3)]
+    lo, hi = cons.loc[m, 'intervalo']
+    txt += (f'| {m} | {" | ".join(p)} | ${(g == "unk").to_numpy().mean():0.4f}$ '
+            f'| ${cons.loc[m, "C"]:0.4f}$ | $[{lo:0.4f}, {hi:0.4f}]$ |\n')
+np.random.seed(0)
+lo_h, hi_h = intervalo(unanime)
+txt += f'| Personas | | | | | ${unanime.mean():0.4f}$ | $[{lo_h:0.4f}, {hi_h:0.4f}]$ |\n'
+Markdown(txt)
+```
+
+```{python}
+#| echo: false
+JUECES = ['qwen3.5-0.8b', 'qwen3.5-2b', 'qwen3.5-4b']
+c = [cons.loc[m, 'C'] for m in JUECES]
+c_f = [fmt(v) for v in c]
+humano_f = fmt(unanime.mean())
+crece = 'crece' if c[0] < c[1] < c[2] else 'no crece de manera ordenada'
+n_debajo_f = ent(sum(cons.loc[m, 'intervalo'][1] < lo_h for m in JUECES))
+p4 = [(etiquetas.loc['qwen3.5-4b'][k] == 'delito').mean() for k in (1, 2, 3)]
+rango_4b_f = fmt(max(p4) - min(p4))
+unk_max_f = fmt(juez.etiqueta.eq('unk').groupby([juez.modelo, juez.prompt]).mean().max())
+```
+
+La @tbl-texto-juez y la @fig-texto-juez muestran que la consistencia es `{python} c_f[0]` para el juez de 0.8B, `{python} c_f[1]` para el de 2B y `{python} c_f[2]` para el de 4B, de manera que `{python} crece` con el tamaño del modelo. Con las tres personas la proporción es `{python} humano_f`, y el número de jueces cuyo intervalo queda por completo debajo de esa referencia es `{python} n_debajo_f`. La proporción de `unk` es a lo más `{python} unk_max_f` para cualquier juez y prompt, así que la inconsistencia viene de que la proporción de etiquetas `delito` cambia de un prompt a otro, y en el juez de 4B la diferencia entre el prompt que más dice `delito` y el que menos lo dice es `{python} rango_4b_f`.
+
+```{python}
+#| label: fig-texto-juez
+#| fig-cap: "Consistencia de cada juez con su intervalo de confianza al 95%. La línea punteada es la proporción de publicaciones en que las tres personas coinciden."
+#| code-fold: true
+fig = sns.pointplot(data=consistencia, x='Juez', y='C', linestyle='none')
+lo = consistencia.C - consistencia.intervalo.str[0]
+hi = consistencia.intervalo.str[1] - consistencia.C
+fig.errorbar(range(len(consistencia)), consistencia.C, yerr=[lo, hi],
+             fmt='none', capsize=5)
+fig.axhline(unanime.mean(), linestyle='--', color='gray')
+_ = fig.set(ylabel='Consistencia', ylim=(0, 1))
+```
+
+### Consistencia y Acierto {#sec-texto-juez-acierto}
+
+La consistencia no dice si la respuesta del juez es correcta, y para medir el acierto las etiquetas de cada juez se resumen con un voto de mayoría, en el que `unk` cuenta como `no_delito`, y el voto en el conjunto de prueba se agrega al objeto `perf` de los clasificadores:
+
+```{python}
+#| echo: true
+voto = ((etiquetas == 'delito').sum(axis=1) >= 2).astype(int)
+for m in ['qwen3.5-0.8b', 'qwen3.5-2b', 'qwen3.5-4b']:
+    _ = perf(voto.loc[m].loc['prueba'].to_numpy(), name=f'Juez {m}')
+```
+
+```{python}
+#| echo: false
+rec_j = {m: perf.statistic[f'Juez {m}'] for m in JUECES}
+mejor_juez = max(JUECES, key=rec_j.get)
+mejor_juez_f, rec_mj_f = Markdown(mejor_juez), fmt(rec_j[mejor_juez])
+n_supera_f = ent(sum(perf.statistic[k] > rec_j[mejor_juez] for k in CLASIFICADORES))
+klass = np.r_[y, y_test]
+base = 1 - klass.mean()
+base_f = fmt(base)
+exac = {m: (voto.loc[m].to_numpy() == klass).mean() for m in JUECES}
+exac_f = {m: fmt(v) for m, v in exac.items()}
+n_bajo_f = ent(sum(exac[m] < base for m in JUECES))
+```
+
+La @fig-texto-delitos compara los siete sistemas en el conjunto de prueba. El juez con mayor macro-recall es `{python} mejor_juez_f`, con `{python} rec_mj_f`, y el número de clasificadores entrenados que lo superan es `{python} n_supera_f`, aunque el juez no vio ningún ejemplo. Sobre todo el corpus, la exactitud del voto es `{python} exac_f['qwen3.5-0.8b']`, `{python} exac_f['qwen3.5-2b']` y `{python} exac_f['qwen3.5-4b']` para los jueces de 0.8B, 2B y 4B, contestar siempre `no_delito` da `{python} base_f` y el número de jueces por debajo de esa regla trivial es `{python} n_bajo_f`, porque los jueces dicen `delito` con más frecuencia de la que ocurre (@tbl-texto-juez).
+
+```{python}
+#| label: fig-texto-delitos
+#| fig-cap: "Macro-recall con su intervalo de confianza de los cuatro clasificadores y del voto de mayoría de los tres jueces en el conjunto de prueba de Delitos."
+#| code-fold: true
+_ = perf.plot()
+```
+
+```{python}
+#| echo: false
+acierto = {}
+for m in JUECES:
+    ok = voto.loc[m].to_numpy() == klass
+    cm = consistente.loc[m].to_numpy()
+    acierto[m] = (ok[cm].mean(), ok[~cm].mean(), (cm & ~ok).sum(), cm.sum())
+ac_c_f = {m: fmt(v[0]) for m, v in acierto.items()}
+ac_i_f = {m: fmt(v[1]) for m, v in acierto.items()}
+mal_4b_f, cons_4b_n_f = ent(acierto['qwen3.5-4b'][2]), ent(acierto['qwen3.5-4b'][3])
+n_mas_f = ent(sum(v[0] > v[1] for v in acierto.values()))
+```
+
+La consistencia y el acierto están relacionados, pero son propiedades distintas. El número de jueces cuya exactitud es mayor entre los textos en que fueron consistentes que entre los demás es `{python} n_mas_f`, con `{python} ac_c_f['qwen3.5-0.8b']` contra `{python} ac_i_f['qwen3.5-0.8b']` en el de 0.8B, `{python} ac_c_f['qwen3.5-2b']` contra `{python} ac_i_f['qwen3.5-2b']` en el de 2B y `{python} ac_c_f['qwen3.5-4b']` contra `{python} ac_i_f['qwen3.5-4b']` en el de 4B. Aun así, el juez de 4B fue consistente en `{python} cons_4b_n_f` textos y se equivocó en `{python} mal_4b_f` de ellos con los tres prompts.
+
+```{python}
+#| echo: false
+#| label: tbl-texto-juez-humanos
+#| tbl-cap: "Número de publicaciones según si el juez de 4B fue consistente y si las tres personas coincidieron, con la exactitud del voto de mayoría del juez en cada celda."
+c4 = consistente.loc['qwen3.5-4b'].to_numpy()
+ok4 = voto.loc['qwen3.5-4b'].to_numpy() == klass
+txt = '| Juez de 4B | Personas unánimes | Personas no unánimes |\n|---|---|---|\n'
+n_celda = {}
+for cj, nombre in [(True, 'Consistente'), (False, 'Inconsistente')]:
+    txt += f'| {nombre} '
+    for uh in (True, False):
+        mask = (c4 == cj) & (unanime == uh)
+        n_celda[cj, uh] = mask.sum()
+        txt += f'| ${mask.sum()}$ (exactitud ${ok4[mask].mean():0.4f}$) '
+    txt += '|\n'
+Markdown(txt)
+```
+
+```{python}
+#| echo: false
+p_div = n_celda[True, False] / (n_celda[True, False] + n_celda[False, False])
+p_un = n_celda[True, True] / (n_celda[True, True] + n_celda[False, True])
+p_div_f, p_un_f = fmt(p_div), fmt(p_un)
+comp_div = 'menor' if p_div < p_un else 'mayor'
+```
+
+La @tbl-texto-juez-humanos cruza la consistencia del juez de 4B con el acuerdo de las personas. Entre las publicaciones en que las personas no coincidieron, el juez fue consistente en una proporción `{python} p_div_f`, `{python} comp_div` que la proporción `{python} p_un_f` entre aquellas en que sí coincidieron. La consistencia es necesaria para confiar en una medición, porque un juez que cambia de respuesta con la redacción no mide algo estable, pero no es suficiente, porque no garantiza que la respuesta repetida sea correcta.
+
+### Qué Hacer con un Juez Inconsistente {#sec-texto-juez-recomendaciones}
+
+Antes de usar las etiquetas de un juez hay que medir su consistencia con varias redacciones de la misma regla, porque un solo prompt oculta la variación que muestra la @tbl-texto-juez. Conviene preferir el juez más pequeño que sea suficientemente consistente, resumir sus etiquetas con un voto de mayoría y revisar a mano los textos en que no coincide consigo mismo, que concentran buena parte de los casos difíciles.
+
+La consistencia no sustituye a la validación, por lo que siempre hace falta una muestra etiquetada por personas para medir el acierto del juez, y lo mismo vale para toda medición obtenida de texto. Una etiqueta producida por un juez tiene error de medición, y si entra a un análisis posterior, por ejemplo como resultado en una evaluación de programas, ese error se propaga y puede sesgar las conclusiones.
+
+::: {.callout-tip collapse="true"}
+### Actividad
+
+```{python}
+#| echo: false
+par_4b_f = {(a, b): fmt((etiquetas.loc['qwen3.5-4b'][a]
+                      == etiquetas.loc['qwen3.5-4b'][b]).mean())
+            for a, b in [(1, 2), (1, 3), (2, 3)]}
+```
+
+Repetir el cálculo de la consistencia de la @tbl-texto-juez con cada par de prompts y explicar por qué la consistencia con dos prompts nunca es menor que con tres. El resultado esperado para el juez de 4B es `{python} par_4b_f[1, 2]` con los prompts 1 y 2, `{python} par_4b_f[1, 3]` con los prompts 1 y 3 y `{python} par_4b_f[2, 3]` con los prompts 2 y 3.
+:::
+
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Elegir un conjunto de textos del tema de política pública del proyecto del curso, como respuestas abiertas de una encuesta o reportes ciudadanos, y escribir la regla con la que una persona decidiría su etiqueta. Redactar la regla de tres maneras que pidan lo mismo, como en @sec-texto-juez-prompts, y describir cómo se validarían las etiquetas de un juez, con el tamaño de la muestra etiquetada por personas y la medida de comparación.
+:::
+
+## Resumen {#sec-resumen-texto}
+
+En este capítulo se presentó cómo convertir un texto en datos para los algoritmos de aprendizaje computacional. La segmentación puede usar reglas sobre palabras y gramas de caracteres, con un vocabulario que crece sin límite según la ley de Herdan, o un vocabulario fijo de subpalabras, y un modelo de lenguaje asigna una probabilidad a cada secuencia de segmentos que, en su versión más simple, se estima con frecuencias y un suavizado.
+
+Las representaciones de un texto para clasificarlo van de un modelo de lenguaje por clase, que da un clasificador bayesiano fácil de interpretar, a la bolsa de palabras, que mide parecido léxico, los vectores de palabras, que capturan significado pero ignoran el contexto y el orden, y los vectores de un modelo de lenguaje usado como codificador, que dependen del texto completo. El reconocimiento de entidades nombradas indica de qué personas, lugares y organizaciones hablan los documentos, con más errores en el texto informal.
+
+Un modelo de lenguaje también puede actuar como juez y etiquetar textos sin ejemplos, pero sus etiquetas son una medición cuya confiabilidad hay que comprobar. La consistencia entre prompts que piden lo mismo es una condición necesaria, y el acierto solo se conoce con una muestra etiquetada por personas. Toda medida obtenida de texto hereda los sesgos de quién escribe, de quién etiqueta y del modelo que juzga, y antes de usarla en una decisión conviene revisar a quién afectan sus errores (@sec-interpretabilidad-equidad).
