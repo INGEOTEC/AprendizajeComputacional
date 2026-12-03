@@ -75,6 +75,7 @@ CHECK_MODULES = {
     "optax": "optax",
     "shap": "shap",
     "econml": "econml",
+    "statsmodels": "statsmodels",
     "microtc": "microtc",
     "encexp": "encexp",
     "spacy": "spacy",

@@ -1,0 +1,469 @@
+# Python para quienes usan R o Stata {#sec-python-r-stata}
+
+El **objetivo** de este apéndice es mostrar, a quien ya trabaja con R o con Stata, cómo se escriben en Python las operaciones de manejo de datos y de regresión que ya conoce, cómo se leen los archivos `.dta` y `.rds` y cómo se ejecuta el código del libro sin instalar nada en la computadora propia.
+
+Este apéndice no es un curso de Python, sino que cubre lo necesario para seguir los capítulos del libro a partir de lo que ya se sabe hacer en R o en Stata. Los ejemplos usan los conjuntos Territorio (@sec-datos-territorio) y Pobreza (@sec-datos-pobreza) que se describen en el apéndice de datos.
+
+## Paquetes usados {.unnumbered}
+
+```{python}
+#| echo: true
+from sklearn.linear_model import LinearRegression, LogisticRegression
+import statsmodels.formula.api as smf
+from pathlib import Path
+import tempfile
+import numpy as np
+import pandas as pd
+URL_DATOS = ('https://github.com/INGEOTEC/AprendizajeComputacional/'
+             'releases/download/datos-v1')
+```
+
+```{python}
+#| echo: false
+from IPython.display import Markdown
+
+
+def cientifica(x):
+    """Escribe x en notación científica para LaTeX."""
+    mantisa, exponente = f'{x:0.1e}'.split('e')
+    return Markdown(f'${mantisa} \\times 10^{{{int(exponente)}}}$')
+```
+
+## Entorno de Trabajo {#sec-python-entorno}
+
+El código del libro se puede ejecutar en [Google Colab](https://colab.research.google.com), un servicio de cuadernos (*notebooks*) que corre en el navegador, que solo pide una cuenta de Google y que guarda los cuadernos en Google Drive. Colab cumple el papel que RStudio tiene en R y que el editor de *do-files* tiene en Stata.
+
+Un cuaderno se compone de celdas, cada celda se ejecuta con `Shift+Enter` y las variables que crea quedan en memoria para las celdas siguientes, de manera parecida a ejecutar un *do-file* por partes. Para reproducir un capítulo se copian sus bloques de código en el orden en que aparecen, empezando por el de "Paquetes usados", porque todo el código que el libro muestra está escrito para ejecutarse por sí solo en ese orden.
+
+Colab ya trae instalados los paquetes más comunes, entre ellos pandas, NumPy, scikit-learn, statsmodels y seaborn. Cuando un `import` falla con `ModuleNotFoundError` el paquete se instala desde una celda, con el nombre que aparece en el archivo `requirements.txt` del [repositorio](https://github.com/INGEOTEC/AprendizajeComputacional) del libro, como en el siguiente ejemplo:
+
+```python
+%pip install compstats IngeoML
+```
+
+Los datos del libro se leen directamente de su dirección en internet, por lo que no hace falta subirlos a Colab (ver @sec-python-pandas-explorar). Para trabajar con un archivo propio hay dos caminos, que son subirlo a la sesión, donde se borra al cerrarla, o montar Google Drive, donde el archivo permanece, y ambos se hacen con el paquete `google.colab` de la siguiente manera:
+
+```python
+from google.colab import files, drive
+subidos = files.upload()          # abre un diálogo para elegir el archivo
+drive.mount('/content/drive')     # los archivos quedan en /content/drive/MyDrive
+```
+
+## Diferencias con R y Stata {#sec-python-diferencias}
+
+En Stata hay un solo conjunto de datos en memoria y los comandos actúan sobre él, mientras que en Python, como en R, los datos son objetos con nombre, puede haber varios a la vez y cada operación dice sobre cuál actúa. Las funciones viven en paquetes que se importan con un alias, como en `import pandas as pd`, por lo que `pd.read_csv` es la función `read_csv` del paquete pandas, y muchas operaciones son métodos que se escriben después del objeto y un punto, como en `datos.head()`.
+
+Python cuenta las posiciones desde cero y sus rangos no incluyen el extremo derecho, al contrario de R y de Stata, que cuentan desde uno. El siguiente código toma el primer elemento de una lista y el tramo que va de la posición $1$ a la $3$:
+
+```{python}
+#| echo: true
+valores = [10, 20, 30, 40]
+primero = valores[0]
+segundo_y_tercero = valores[1:3]
+```
+
+```{python}
+#| echo: false
+primero_f = Markdown(f'${primero}$')
+tramo_f = Markdown(f'${segundo_y_tercero}$')
+```
+
+El primer elemento es `{python} primero_f` y `valores[1:3]` regresa `{python} tramo_f`, es decir, los elementos en las posiciones $1$ y $2$.
+
+Los bloques de un programa, como el cuerpo de un `for`, de un `if` o de una función, se delimitan en Python con la sangría y no con llaves ni con `end`, de manera que la sangría es parte del programa y cambiarla cambia lo que el programa hace.
+
+Asignar un `DataFrame` a otro nombre no lo copia, porque ambos nombres se refieren a los mismos datos, y para tener una copia independiente se usa el método `copy`, como se ve en el siguiente código:
+
+```{python}
+#| echo: true
+a = pd.DataFrame(dict(x=[1, 2, 3]))
+b = a
+b['x'] = 0
+c = a.copy()
+c['x'] = 5
+```
+
+```{python}
+#| echo: false
+a_f = Markdown(f'${a["x"].tolist()}$')
+```
+
+Después de este código la columna `x` de `a` vale `{python} a_f`, porque `b` es otro nombre de `a`, mientras que modificar `c` no la cambió.
+
+Los valores faltantes se representan en pandas con `NaN`, que equivale al `.` de Stata y al `NA` de R, y a diferencia de Stata, donde un faltante numérico se comporta como un número muy grande en una comparación, en pandas toda comparación con `NaN` es falsa.
+
+## Manejo de Datos con pandas {#sec-python-pandas}
+
+La @tbl-python-equivalencias-datos-stata reúne las operaciones de manejo de datos más comunes escritas en Stata y en pandas, la @tbl-python-equivalencias-datos-r reúne las mismas operaciones escritas en R con dplyr y en pandas, y las subsecciones siguientes recorren esas mismas operaciones con el conjunto Territorio.
+
+| Operación | Stata | pandas |
+|---|---|---|
+| Leer un CSV | `import delimited "a.csv"` | `pd.read_csv('a.csv')` |
+| Primeros renglones | `list in 1/5` | `df.head(5)` |
+| Estructura | `describe` | `df.info()` |
+| Estadísticas | `summarize x` | `df['x'].describe()` |
+| Frecuencias | `tabulate g` | `df['g'].value_counts()` |
+| Tabla cruzada | `tabulate g h` | `pd.crosstab(df['g'], df['h'])` |
+| Filtrar renglones | `keep if x > 5` | `df[df['x'] > 5]` |
+| Elegir columnas | `keep x y` | `df[['x', 'y']]` |
+| Quitar columnas | `drop x` | `df.drop(columns='x')` |
+| Crear una variable | `generate z = x / y` | `df.assign(z=df['x'] / df['y'])` |
+| Renombrar | `rename x w` | `df.rename(columns={'x': 'w'})` |
+| Ordenar | `gsort -x` | `df.sort_values('x', ascending=False)` |
+| Agregar por grupo | `collapse (mean) x, by(g)` | `df.groupby('g')['x'].mean()` |
+| Unir dos tablas | `merge m:1 g using otra` | `df.merge(otra, on='g', how='left')` |
+| Apilar | `append using otra` | `pd.concat([df, otra])` |
+| De ancho a largo | `reshape long` | `df.melt()` |
+| De largo a ancho | `reshape wide` | `df.pivot()` |
+| Quitar faltantes | `drop if missing(x)` | `df.dropna(subset=['x'])` |
+| Cortar en intervalos | `egen c = cut(x), at(0 9 12 25)` | `pd.cut(df['x'], [0, 9, 12, 25])` |
+
+: Equivalencias de manejo de datos entre Stata y pandas {#tbl-python-equivalencias-datos-stata}
+
+| Operación | R (dplyr) | pandas |
+|---|---|---|
+| Leer un CSV | `read_csv("a.csv")` | `pd.read_csv('a.csv')` |
+| Primeros renglones | `head(df, 5)` | `df.head(5)` |
+| Estructura | `str(df)` | `df.info()` |
+| Estadísticas | `summary(df$x)` | `df['x'].describe()` |
+| Frecuencias | `count(df, g)` | `df['g'].value_counts()` |
+| Tabla cruzada | `table(df$g, df$h)` | `pd.crosstab(df['g'], df['h'])` |
+| Filtrar renglones | `filter(df, x > 5)` | `df[df['x'] > 5]` |
+| Elegir columnas | `select(df, x, y)` | `df[['x', 'y']]` |
+| Quitar columnas | `select(df, -x)` | `df.drop(columns='x')` |
+| Crear una variable | `mutate(df, z = x / y)` | `df.assign(z=df['x'] / df['y'])` |
+| Renombrar | `rename(df, w = x)` | `df.rename(columns={'x': 'w'})` |
+| Ordenar | `arrange(df, desc(x))` | `df.sort_values('x', ascending=False)` |
+| Agregar por grupo | `summarise(group_by(df, g), x = mean(x))` | `df.groupby('g')['x'].mean()` |
+| Unir dos tablas | `left_join(df, otra, by = "g")` | `df.merge(otra, on='g', how='left')` |
+| Apilar | `bind_rows(df, otra)` | `pd.concat([df, otra])` |
+| De ancho a largo | `pivot_longer()` | `df.melt()` |
+| De largo a ancho | `pivot_wider()` | `df.pivot()` |
+| Quitar faltantes | `drop_na(df, x)` | `df.dropna(subset=['x'])` |
+| Cortar en intervalos | `cut(df$x, c(0, 9, 12, 25))` | `pd.cut(df['x'], [0, 9, 12, 25])` |
+
+: Equivalencias de manejo de datos entre R (dplyr) y pandas {#tbl-python-equivalencias-datos-r}
+
+### Leer y explorar {#sec-python-pandas-explorar}
+
+La función `pd.read_csv` acepta una dirección de internet igual que la ruta de un archivo local, de manera que el conjunto Territorio se lee directamente del release del libro con el siguiente código:
+
+```{python}
+#| echo: true
+territorio = pd.read_csv(f'{URL_DATOS}/censo_denue_territorio.csv',
+                         dtype={'clave_ageb': str})
+territorio.head(3)[['clave_ageb', 'municipio', 'pob_total']]
+```
+
+```{python}
+#| echo: false
+n_f = Markdown(f'${territorio.shape[0]}$')
+d_f = Markdown(f'${territorio.shape[1]}$')
+```
+
+El argumento `dtype={'clave_ageb': str}` evita que una clave con ceros a la izquierda se lea como número, que es el mismo cuidado que se tiene en Stata con las claves geográficas. El resultado es un `DataFrame`, el equivalente del `data.frame` o del `tibble` de R y del conjunto en memoria de Stata, y su atributo `territorio.shape` indica que tiene `{python} n_f` renglones y `{python} d_f` columnas. Las estadísticas descriptivas de algunas columnas, que en Stata se obtienen con `summarize`, se calculan con el método `describe`, como se muestra a continuación:
+
+```{python}
+#| echo: true
+territorio[['pob_total', 'grado_promedio_escolaridad']].describe().round(2)
+```
+
+Las frecuencias de una variable, que en Stata se obtienen con `tabulate` y en R con `count`, se calculan con `value_counts`, que las ordena de mayor a menor, por lo que con `head` se ven las más frecuentes:
+
+```{python}
+#| echo: true
+territorio['municipio'].value_counts().head(3)
+```
+
+### Filtrar, seleccionar y crear variables {#sec-python-pandas-transformar}
+
+La condición `territorio['municipio'] == 'Aguascalientes'` produce una columna de verdaderos y falsos, y al ponerla entre corchetes se conservan solo los renglones verdaderos, como hacen `keep if` en Stata y `filter` en R. El método `query` escribe la misma clase de condición como texto, lo cual resulta cómodo cuando la condición combina varias columnas. En ambos casos la igualdad se escribe `==` mientras que la asignación se escribe `=`, como se ve en el siguiente código:
+
+```{python}
+#| echo: true
+capital = territorio[territorio['municipio'] == 'Aguascalientes']
+grandes = territorio.query('pob_total > 5000 and municipio != "Aguascalientes"')
+```
+
+```{python}
+#| echo: false
+capital_f = Markdown(f'${capital.shape[0]}$')
+grandes_f = Markdown(f'${grandes.shape[0]}$')
+```
+
+El conjunto `capital` tiene `{python} capital_f` AGEB y el conjunto `grandes` tiene `{python} grandes_f`, que son las AGEB de más de cinco mil habitantes fuera del municipio de Aguascalientes.
+
+Las variables nuevas se crean con `assign`, que hace lo que `generate` en Stata y `mutate` en R, pero que regresa un `DataFrame` nuevo en lugar de modificar el original, y por eso el resultado se vuelve a asignar a `territorio`. En el siguiente código se calculan las personas por vivienda habitada y los establecimientos por cada mil habitantes (`est_por_mil`), y después se ordenan las AGEB de mayor a menor según esta última variable:
+
+```{python}
+#| echo: true
+territorio = territorio.assign(
+    personas_por_vivienda=territorio['pob_total']
+                          / territorio['viviendas_habitadas'],
+    est_por_mil=1000 * territorio['est_total'] / territorio['pob_total'])
+orden = territorio.sort_values('est_por_mil', ascending=False)
+orden[['clave_ageb', 'municipio', 'est_por_mil']].head(3)
+```
+
+El método `isna` marca los valores faltantes y al sumar por columna se obtiene cuántos faltantes tiene cada variable, de manera que el siguiente código muestra solo las columnas que tienen alguno:
+
+```{python}
+#| echo: true
+faltantes = territorio.isna().sum()
+faltantes[faltantes > 0]
+```
+
+La función `pd.cut` corta una variable numérica en intervalos y crea una variable categórica, que en este caso usa los cortes de $9$ y $12$ años de escolaridad, que corresponden a la secundaria y al bachillerato terminados. La tabla cruzada de `pd.crosstab` compara después el nivel de las AGEB del municipio de Aguascalientes con el de las AGEB de los demás municipios:
+
+```{python}
+#| echo: true
+territorio['nivel'] = pd.cut(territorio['grado_promedio_escolaridad'],
+                             bins=[0, 9, 12, 25],
+                             labels=['básica', 'media', 'superior'])
+pd.crosstab(territorio['municipio'] == 'Aguascalientes', territorio['nivel'])
+```
+
+### Agregar, unir y cambiar de forma {#sec-python-pandas-agregar}
+
+El método `groupby` seguido de `agg` es el `collapse` de Stata y el `group_by` con `summarise` de dplyr, y cada argumento de `agg` tiene la forma `nombre_nuevo=(columna, función)`. El paréntesis exterior del siguiente código solo permite partir la expresión en varias líneas encadenando métodos, que es la manera de pandas de escribir lo que en R se escribe con el operador de tubería, y `reset_index` regresa `municipio` a una columna, porque `groupby` lo deja como índice de los renglones:
+
+```{python}
+#| echo: true
+resumen = (territorio.groupby('municipio')
+           .agg(agebs=('clave_ageb', 'size'),
+                poblacion=('pob_total', 'sum'),
+                escolaridad=('grado_promedio_escolaridad', 'mean'))
+           .reset_index())
+resumen.head(3)
+```
+
+El método `merge` con `how='left'` conserva todos los renglones de la tabla izquierda, igual que `merge m:1` en Stata seguido de quedarse con los renglones del conjunto maestro o que `left_join` en R. En el siguiente código se agrega a cada AGEB la población de su municipio y se calcula el porcentaje de esa población que vive en la AGEB:
+
+```{python}
+#| echo: true
+unido = territorio.merge(resumen[['municipio', 'poblacion']],
+                         on='municipio', how='left')
+unido['pct_municipio'] = 100 * unido['pob_total'] / unido['poblacion']
+```
+
+Los métodos `melt` y `pivot` son el `reshape long` y el `reshape wide` de Stata, o el `pivot_longer` y el `pivot_wider` de R, y en el siguiente código se pasa `resumen` a formato largo y se regresa después a formato ancho:
+
+```{python}
+#| echo: true
+largo = resumen.melt(id_vars='municipio', var_name='indicador',
+                     value_name='valor')
+ancho = largo.pivot(index='municipio', columns='indicador',
+                    values='valor').reset_index()
+```
+
+```{python}
+#| echo: false
+largo_r_f = Markdown(f'${largo.shape[0]}$')
+largo_c_f = Markdown(f'${largo.shape[1]}$')
+ancho_r_f = Markdown(f'${ancho.shape[0]}$')
+ancho_c_f = Markdown(f'${ancho.shape[1]}$')
+```
+
+El conjunto `largo` tiene `{python} largo_r_f` renglones y `{python} largo_c_f` columnas, uno por cada combinación de municipio e indicador, mientras que `ancho` vuelve a tener `{python} ancho_r_f` renglones, uno por municipio, y `{python} ancho_c_f` columnas.
+
+## Lectura de Archivos de Stata y de R {#sec-python-archivos}
+
+La biblioteca pandas lee directamente los archivos `.dta` de Stata con `pd.read_stata`, sin instalar ningún paquete adicional. Para mostrarlo sin depender de un archivo externo, en el siguiente código se guarda `resumen` en formato de Stata en una carpeta temporal, con etiquetas de variable, y después se vuelve a leer:
+
+```{python}
+#| echo: true
+carpeta = Path(tempfile.mkdtemp())
+archivo = carpeta / 'resumen.dta'
+resumen.to_stata(archivo, write_index=False,
+                 variable_labels={'agebs': 'Número de AGEB urbanas',
+                                  'poblacion': 'Población total',
+                                  'escolaridad': 'Grado promedio de escolaridad'})
+leido = pd.read_stata(archivo)
+with pd.io.stata.StataReader(archivo) as lector:
+    etiquetas = lector.variable_labels()
+etiquetas
+```
+
+Las etiquetas de variable no viajan dentro del `DataFrame` y se recuperan aparte con `variable_labels`, como se hizo en el código anterior. Las etiquetas de valores sí se usan, porque una variable con etiquetas de valores se lee como variable categórica con las etiquetas como categorías, y con `convert_categoricals=False` se obtienen los códigos numéricos originales, como se ve en el siguiente ejemplo con la variable `nivel`:
+
+```{python}
+#| echo: true
+archivo_nivel = carpeta / 'nivel.dta'
+territorio[['municipio', 'nivel', 'pob_total']].to_stata(archivo_nivel,
+                                                         write_index=False)
+con_etiquetas = pd.read_stata(archivo_nivel)
+con_codigos = pd.read_stata(archivo_nivel, convert_categoricals=False)
+```
+
+```{python}
+#| echo: false
+etq_f = Markdown(f'`{con_etiquetas["nivel"].iloc[0]}`')
+cod_f = Markdown(f'${con_codigos["nivel"].iloc[0]}$')
+```
+
+El primer renglón tiene la categoría `{python} etq_f` en la primera lectura y el código `{python} cod_f` en la segunda.
+
+Un archivo `.rds` o `.RData` guarda objetos de R y pandas no los puede leer. El camino más seguro es exportar los datos desde R a un formato común, como CSV o Parquet, que se leen en Python con `pd.read_csv` y `pd.read_parquet`, lo cual en R se hace con el siguiente código:
+
+```r
+datos <- readRDS("datos.rds")
+write.csv(datos, "datos.csv", row.names = FALSE)
+arrow::write_parquet(datos, "datos.parquet")
+```
+
+Cuando no se tiene R a la mano, el paquete `pyreadr` lee ambos formatos sin necesidad de R. Este paquete no forma parte de las dependencias del libro, por lo que se instala aparte con `%pip install pyreadr`. Su función `read_r` regresa un diccionario, con la llave `None` para un `.rds`, que guarda un solo objeto, y con el nombre de cada objeto para un `.RData`, como en el siguiente código:
+
+```python
+import pyreadr
+datos = pyreadr.read_r('datos.rds')[None]
+objetos = pyreadr.read_r('datos.RData')      # diccionario nombre -> DataFrame
+```
+
+## Modelos de Regresión {#sec-python-modelos}
+
+En Python hay dos paquetes para lo que en Stata hace `regress` y en R hace `lm`. El paquete statsmodels reproduce la tabla de coeficientes, errores estándar y valores $p$ de la econometría y se escribe con fórmulas como las de R, mientras que scikit-learn, que es el que usa el libro, está organizado alrededor de `fit` y `predict` porque su interés es la predicción $\hat y$ y no la estimación de $\hat\beta$ (@sec-prediccion-vs-causal). La @tbl-python-equivalencias-modelos-stata muestra las equivalencias entre Stata y statsmodels y la @tbl-python-equivalencias-modelos-r las equivalencias entre R y statsmodels.
+
+| Tarea | Stata | statsmodels |
+|---|---|---|
+| Mínimos cuadrados | `regress y x1 x2` | `smf.ols('y ~ x1 + x2', df).fit()` |
+| Errores estándar robustos | `regress y x1, robust` | `.fit(cov_type='HC1')` |
+| Errores por conglomerados | `regress y x1, vce(cluster g)` | `.fit(cov_type='cluster', cov_kwds={'groups': df['g']})` |
+| Logit | `logit y x1 x2` | `smf.logit('y ~ x1 + x2', df).fit()` |
+| Variable categórica | `i.g` | `C(g)` |
+| Interacción | `c.x1#c.x2` | `x1:x2` |
+| Efectos marginales | `margins, dydx(*)` | `m.get_margeff()` |
+| Tabla de resultados | salida de `regress` | `m.summary()` |
+| Predicción | `predict yhat` | `m.predict(nuevos)` |
+
+: Equivalencias de regresión entre Stata y statsmodels {#tbl-python-equivalencias-modelos-stata}
+
+| Tarea | R | statsmodels |
+|---|---|---|
+| Mínimos cuadrados | `lm(y ~ x1 + x2, df)` | `smf.ols('y ~ x1 + x2', df).fit()` |
+| Errores estándar robustos | `coeftest(m, vcovHC(m, "HC1"))` | `.fit(cov_type='HC1')` |
+| Errores por conglomerados | `feols(y ~ x1, df, cluster = ~g)` | `.fit(cov_type='cluster', cov_kwds={'groups': df['g']})` |
+| Logit | `glm(y ~ x1 + x2, binomial, df)` | `smf.logit('y ~ x1 + x2', df).fit()` |
+| Variable categórica | `factor(g)` | `C(g)` |
+| Interacción | `x1:x2` | `x1:x2` |
+| Efectos marginales | `avg_slopes(m)` | `m.get_margeff()` |
+| Tabla de resultados | `summary(m)` | `m.summary()` |
+| Predicción | `predict(m, nuevos)` | `m.predict(nuevos)` |
+
+: Equivalencias de regresión entre R y statsmodels {#tbl-python-equivalencias-modelos-r}
+
+Las funciones de R de la @tbl-python-equivalencias-modelos-r que no vienen con R base son de paquetes adicionales, ya que `coeftest` y `vcovHC` son de los paquetes `lmtest` y `sandwich`, `feols` es de `fixest` y `avg_slopes` es de `marginaleffects`.
+
+### Mínimos cuadrados ordinarios {#sec-python-ols}
+
+En statsmodels la fórmula se escribe como en R y el tipo de error estándar se elige al ajustar el modelo, donde `cov_type='HC1'` corresponde a la opción `robust` de Stata y `cov_type='cluster'` a `vce(cluster g)`. El siguiente código explica el grado promedio de escolaridad de cada AGEB con tres variables y ajusta el mismo modelo con los tres tipos de error estándar:
+
+```{python}
+#| echo: true
+formula = ('grado_promedio_escolaridad ~ est_por_mil'
+           ' + personas_por_vivienda + est_educacion')
+ols = smf.ols(formula, data=territorio).fit()
+robusto = smf.ols(formula, data=territorio).fit(cov_type='HC1')
+conglomerados = smf.ols(formula, data=territorio).fit(
+    cov_type='cluster', cov_kwds={'groups': territorio['municipio']})
+```
+
+La @tbl-python-ols muestra que los coeficientes no cambian con el tipo de error estándar y que solo cambia la incertidumbre con que se estiman. La tabla completa de resultados, como la que imprime `regress`, se obtiene con `ols.summary()`.
+
+```{python}
+#| echo: false
+#| label: tbl-python-ols
+#| tbl-cap: "Coeficientes de mínimos cuadrados con statsmodels y sus errores estándar clásicos, robustos (HC1) y por conglomerados de municipio."
+txt = '| Variable | Coeficiente | Clásico | Robusto | Conglomerados |\n|---|---|---|---|---|\n'
+for v in ols.params.index:
+    txt += (f'| `{v}` | ${ols.params[v]:0.4f}$ | ${ols.bse[v]:0.4f}$ '
+            f'| ${robusto.bse[v]:0.4f}$ | ${conglomerados.bse[v]:0.4f}$ |\n')
+Markdown(txt)
+```
+
+En scikit-learn no hay fórmula, sino que al método `fit` se le entrega la matriz `X` con las variables y el vector `y` con la respuesta. El intercepto queda en el atributo `intercept_` y los coeficientes en `coef_`, y scikit-learn no calcula errores estándar, como se ve en el siguiente código:
+
+```{python}
+#| echo: true
+variables = ['est_por_mil', 'personas_por_vivienda', 'est_educacion']
+X = territorio[variables]
+y = territorio['grado_promedio_escolaridad']
+m = LinearRegression().fit(X, y)
+m.intercept_, m.coef_
+```
+
+```{python}
+#| echo: false
+igual_f = cientifica(np.abs(m.coef_ - ols.params.iloc[1:].to_numpy()).max())
+```
+
+Los dos paquetes llegan a los mismos coeficientes, ya que la mayor diferencia absoluta entre los coeficientes de ambos es `{python} igual_f`. El @sec-regresion-regularizacion y el @sec-rendimiento-cap explican por qué en el libro un modelo se evalúa con datos que no usó para ajustarse y no con una tabla como la @tbl-python-ols.
+
+### Variables categóricas {#sec-python-categoricas}
+
+En una fórmula de statsmodels, `C(municipio)` hace lo que `i.municipio` en Stata y `factor(municipio)` en R, es decir, crea una variable indicadora por categoría y omite la primera. Como scikit-learn no interpreta fórmulas, las indicadoras se crean antes con `pd.get_dummies`, donde `drop_first=True` omite la primera categoría, como en el siguiente código:
+
+```{python}
+#| echo: true
+con_municipio = smf.ols(
+    'grado_promedio_escolaridad ~ est_por_mil + C(municipio)',
+    data=territorio).fit()
+X_d = pd.get_dummies(territorio[['est_por_mil', 'municipio']],
+                     drop_first=True, dtype=float)
+m_d = LinearRegression().fit(X_d, y)
+```
+
+```{python}
+#| echo: false
+cols_d_f = Markdown(f'${X_d.shape[1]}$')
+dif_d_f = cientifica(np.abs(m_d.predict(X_d) - con_municipio.predict(territorio)).max())
+```
+
+La matriz `X_d` tiene `{python} cols_d_f` columnas, que son `est_por_mil` y una indicadora por cada municipio salvo el primero, y las predicciones de los dos modelos coinciden, porque su mayor diferencia absoluta es `{python} dif_d_f`.
+
+### Regresión logística {#sec-python-logit}
+
+La regresión logística de statsmodels se escribe con `smf.logit` y la misma clase de fórmula, donde `disp=False` solo evita que se imprima el avance de la optimización. En el siguiente código se explica si un hogar del conjunto Pobreza es pobre por ingresos y se calculan con `get_margeff` los efectos marginales promedio, que son el `margins, dydx(*)` de Stata:
+
+```{python}
+#| echo: true
+pobreza = pd.read_csv(f'{URL_DATOS}/enigh_pobreza.csv.gz')
+logit = smf.logit('pobre_ingresos ~ integrantes + edad_jefe'
+                  ' + tiene_internet + C(ambito)',
+                  data=pobreza).fit(disp=False)
+marginales = logit.get_margeff().summary_frame()
+```
+
+Las razones de momios del modelo de statsmodels se obtienen exponenciando sus coeficientes con `np.exp(logit.params)`. En scikit-learn, `LogisticRegression` **regulariza por omisión** con una penalización $L_2$ y `C=1`, donde `C` es el inverso de la fuerza de la regularización (@sec-ridge), por lo que sus coeficientes no son los de máxima verosimilitud que reportan `logit` en Stata y `glm` en R, y para obtenerlos se usa `C=np.inf`, como en el siguiente código:
+
+```{python}
+#| echo: true
+X_p = pd.get_dummies(pobreza[['integrantes', 'edad_jefe',
+                              'tiene_internet', 'ambito']],
+                     drop_first=True, dtype=float)
+y_p = pobreza['pobre_ingresos']
+penalizado = LogisticRegression(max_iter=1000).fit(X_p, y_p)
+sin_penalizar = LogisticRegression(C=np.inf, max_iter=1000).fit(X_p, y_p)
+```
+
+Con tantas observaciones la diferencia entre los coeficientes penalizados y los de máxima verosimilitud es pequeña, como muestra la @tbl-python-logit, pero con pocas observaciones o con muchas variables puede ser grande.
+
+```{python}
+#| echo: false
+#| label: tbl-python-logit
+#| tbl-cap: "Coeficientes de la regresión logística con statsmodels y con scikit-learn, con la penalización por omisión y sin penalización."
+pares = {'integrantes': 'integrantes', 'edad_jefe': 'edad_jefe',
+         'tiene_internet': 'tiene_internet',
+         'ambito_urbano': 'C(ambito)[T.urbano]'}
+txt = ('| Variable | statsmodels | scikit-learn (por omisión) '
+       '| scikit-learn (`C=np.inf`) |\n|---|---|---|---|\n')
+txt += (f'| `Intercept` | ${logit.params["Intercept"]:0.4f}$ '
+        f'| ${penalizado.intercept_[0]:0.4f}$ '
+        f'| ${sin_penalizar.intercept_[0]:0.4f}$ |\n')
+for i, col in enumerate(X_p.columns):
+    txt += (f'| `{pares[col]}` | ${logit.params[pares[col]]:0.4f}$ '
+            f'| ${penalizado.coef_[0, i]:0.4f}$ '
+            f'| ${sin_penalizar.coef_[0, i]:0.4f}$ |\n')
+Markdown(txt)
+```
+
+El método `predict_proba` de scikit-learn regresa una columna por clase y la probabilidad de la clase positiva es la segunda, `penalizado.predict_proba(X_p)[:, 1]`, mientras que `predict` regresa la clase que resulta de usar el umbral $0.5$ sobre esa probabilidad, y el uso de otros umbrales se discute en @sec-costos-inclusion-exclusion.
