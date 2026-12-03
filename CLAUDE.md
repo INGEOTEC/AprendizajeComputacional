@@ -37,7 +37,7 @@ quarto render --profile borrador --to html --output-dir "$TMPDIR/borrador"  # pr
 - Los perfiles se prueban con `--output-dir` fuera del repositorio (p. ej. `$TMPDIR`), nunca sobre `_book/`, que está versionado y no debe llevar el aviso de borrador. Para la histórica: `git worktree add $TMPDIR/mcdi mcdi`, copiar el perfil, `quarto render --profile historico --to html --output-dir ...` y `git worktree remove --force`.
 - Therefore: after editing any chapter that has code chunks, re-render it with `scripts/render.py` and commit the chapter **together with** its `_freeze/` changes. Never touch a `.qmd` after rendering without rendering again (even whitespace changes the hash). `scripts/render.py` prints exactly which paths to commit.
 - Renderizar un capítulo suelto (`quarto render capitulos/X.qmd` o `scripts/render.py capitulos/X.qmd`) siempre ejecuta su código aunque exista resultado congelado; `freeze: auto` solo se respeta en el render del libro completo. Además `quarto render` acepta un solo archivo: para varios capítulos, una llamada por capítulo.
-- `_freeze/` and `_book/` are both tracked in git (despite the docstring in `render.py` saying `_book/` is ignored); `.quarto/`, `capitulos/*_files` and `*.quarto_ipynb` are ignored.
+- `_freeze/` and `_book/` are both tracked in git; `.quarto/`, `capitulos/*_files` and `*.quarto_ipynb` are ignored.
 - The mermaid diagram in `01Intro.qmd` is the reason for the headless-Chrome setup in both the workflow and `postCreate.sh`; keep those apt lists in sync if either changes.
 
 ## Data (release `datos-v1`)
@@ -57,9 +57,9 @@ Every chapter in `capitulos/` follows the same skeleton; new sections or chapter
 3. A YouTube embed wrapped in `::: {.content-visible when-format="html"}` (PDF output has `echo: false`, HTML has `echo: true` and `code-tools`).
 4. Figures: labeled chunks `#| label: fig-...`, `#| fig-cap: "..."`, `#| code-fold: true`, referenced in prose as `@fig-...`. Tables use `tbl-` labels / `#| tbl-cap`.
 5. Numbers quoted in prose are never hard-coded: compute them in a hidden chunk as `x_f = Markdown(f'${x:0.4f}$')` and reference with inline `` `{python} x_f` `` so the text stays consistent with the executed code.
-6. Pedagogical blocks: `::: {.callout-tip collapse="true"}` with `### Actividad` for exercises, `::: {.callout-note}` for asides.
+6. Pedagogical blocks: `::: {.callout-tip collapse="true"}` with `### Actividad` for exercises (always `###`, never `####`), `::: {.callout-note}` for asides.
 7. Todo lo que el lector ve debe poder ejecutarse por sí solo: toda variable usada en un chunk mostrado se define en un chunk mostrado anterior (los imports y constantes como `PALETTE` van en el chunk visible de `## Paquetes usados`). Los chunks `echo: false` son solo para `Markdown(...)`, estilos y cálculos que alimentan texto en línea. `scripts/check_visible.py` lo comprueba: extrae los chunks visibles, los concatena y los ejecuta (no forma parte de `test_command` ni de CI; correrlo a mano al editar un capítulo).
-8. Cross-references use `@sec-...` across chapters (58 distinct anchors exist, so renaming a `{#sec-...}` id requires grepping all of `capitulos/`). Citations are `@bibkey` from `references.bib`; the bibliography renders in `19Referencias.qmd`.
+8. Cross-references use `@sec-...` across chapters (many distinct anchors exist, so renaming a `{#sec-...}` id requires grepping all of `capitulos/`). Citations are `@bibkey` from `references.bib`; the bibliography renders in `19Referencias.qmd`.
 9. El apéndice `22Python.qmd` muestra código de Stata y de R en bloques estáticos (` ```stata `, ` ```r `) que no se ejecutan, y sus tablas de equivalencias no pueden llevar `|` dentro de una celda (por eso el código de R no usa el operador de tubería).
 10. La prosa sigue las reglas de la sección «Redacción» de este archivo; `scripts/check_redaccion.py` las mide.
 

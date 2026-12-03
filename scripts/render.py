@@ -34,10 +34,10 @@ devcontainer in .devcontainer/ (the rocker-org quarto-cli feature), so run
 this inside that container, or install quarto some other way first.
 
 Rendering the whole book executes every chapter's code (model fits, plots,
-UMAP embeddings, etc.), so expect several minutes. Both _book/ and the
-downloaded datasets sklearn/nltk cache locally are gitignored; the
-artifacts to commit are _freeze plus any chapter whose stored figures
-changed, and the script prints them at the end.
+UMAP embeddings, etc.), so expect several minutes. The datasets sklearn/nltk
+cache locally are gitignored, but _book/ and _freeze/ are tracked: the
+artifacts to commit are _book, _freeze and any chapter whose stored
+figures changed, and the script prints the latter two at the end.
 """
 
 import argparse
