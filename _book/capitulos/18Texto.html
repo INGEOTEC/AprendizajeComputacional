@@ -432,10 +432,10 @@ window.Quarto = {
 </header>
 
 
-<p>El <strong>objetivo</strong> de la unidad es conocer cómo se transforma un texto en datos que los algoritmos de aprendizaje computacional pueden procesar, desde la segmentación y el modelo de lenguaje hasta las representaciones vectoriales, y aplicar esas representaciones para clasificar textos, reconocer entidades nombradas y usar un modelo de lenguaje como juez, midiendo la confiabilidad de sus etiquetas.</p>
+<p>El <strong>objetivo</strong> del capítulo es conocer cómo se transforma un texto en datos que los algoritmos de aprendizaje computacional pueden procesar, desde la segmentación y el modelo de lenguaje hasta las representaciones vectoriales, y aplicar esas representaciones para clasificar textos, reconocer entidades nombradas y usar un modelo de lenguaje como juez, midiendo la confiabilidad de sus etiquetas.</p>
 <section id="paquetes-usados" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="paquetes-usados">Paquetes usados</h2>
-<div id="05606266" class="cell" data-execution_count="2">
+<div id="aef474a2" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> Counter</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dataclasses <span class="im">import</span> dataclass</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> partial</span>
@@ -468,11 +468,11 @@ window.Quarto = {
 <section id="sec-texto-segmentacion" class="level2" data-number="18.2">
 <h2 data-number="18.2" class="anchored" data-anchor-id="sec-texto-segmentacion"><span class="header-section-number">18.2</span> Segmentación</h2>
 <p>El primer paso de cualquier procesamiento de texto es partirlo en segmentos, que pueden ser palabras, secuencias de caracteres o fragmentos de palabras. Para ilustrar las alternativas se usa el siguiente texto:</p>
-<div id="1b3f5330" class="cell" data-execution_count="4">
+<div id="74207c5b" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>txt <span class="op">=</span> <span class="st">'buenos días, bienvenidos al curso de Procesamiento de Lenguaje Natural.'</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La librería <span class="math inline">\(\mu\)</span>TC <span class="citation" data-cites="microTC">(<a href="19Referencias.html#ref-microTC" role="doc-biblioref">Tellez et&nbsp;al. 2018</a>)</span> segmenta con reglas y su clase <code>TextModel</code> recibe en el parámetro <code>token_list</code> el esquema de segmentación, en el que los números negativos indican gramas de palabras y los positivos gramas de caracteres. El valor <span class="math inline">\(-1\)</span> corresponde a las palabras, como se muestra a continuación:</p>
-<div id="c8f354da" class="cell" data-execution_count="5">
+<div id="fc37d0af" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>palabras <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>])</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pp(palabras.tokenize(txt))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -481,7 +481,7 @@ window.Quarto = {
 </div>
 </div>
 <p>El resultado tiene <span class="math inline">\(10\)</span> segmentos y muestra las normalizaciones que <code>TextModel</code> aplica antes de segmentar, pues el texto pasa a minúsculas, pierde los diacríticos (<code>días</code> se convierte en <code>dias</code>) y pierde los signos de puntuación. Los gramas de caracteres se obtienen al recorrer el texto con una ventana de tamaño fijo, que en el siguiente código es de cuatro caracteres, y se muestran los primeros diez:</p>
-<div id="5fe57d6d" class="cell" data-execution_count="7">
+<div id="7660e974" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>qgramas <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="dv">4</span>])</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>pp(qgramas.tokenize(txt)[:<span class="dv">10</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -490,7 +490,7 @@ window.Quarto = {
 </div>
 </div>
 <p>El texto produce <span class="math inline">\(68\)</span> gramas de caracteres, todos con el prefijo <code>q:</code> que los distingue de las palabras, y el carácter <code>~</code> representa un espacio, de manera que <code>q:s~di</code> es el grama que une el final de <code>buenos</code> con el inicio de <code>dias</code>. Los gramas de caracteres hacen que dos palabras con la misma raíz o con un error de ortografía compartan buena parte de sus segmentos. Los gramas de palabras, en cambio, unen <span class="math inline">\(n\)</span> palabras consecutivas y conservan algo del orden del texto, por ejemplo los bigramas que se obtienen con <span class="math inline">\(-2\)</span>:</p>
-<div id="a6ab9ddd" class="cell" data-execution_count="9">
+<div id="c46d2a26" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>bigramas <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">2</span>])</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>pp(bigramas.tokenize(txt))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -500,7 +500,7 @@ window.Quarto = {
 </div>
 </div>
 <p>En la práctica se combinan varios esquemas, por ejemplo bigramas, palabras y gramas de caracteres de tamaño cuatro, y la representación del texto es la unión de todos los segmentos:</p>
-<div id="5eda021d" class="cell" data-execution_count="10">
+<div id="078ada32" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>combinacion <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">4</span>])</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(combinacion.tokenize(txt))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="10">
@@ -508,7 +508,7 @@ window.Quarto = {
 </div>
 </div>
 <p>Estos segmentadores producen un vocabulario que no tiene límite, porque cada palabra nueva, cada nombre propio y cada error de ortografía agregan segmentos. En el otro extremo están los segmentadores de los modelos de lenguaje modernos, que tienen un vocabulario fijo de subpalabras y representan cualquier texto como una secuencia de elementos de ese vocabulario. El siguiente código carga el segmentador del modelo <a href="https://huggingface.co/guillermoruiz/bilmaLAT">bilmaLAT</a>, entrenado con publicaciones en español de América Latina, y lo aplica al texto:</p>
-<div id="09b40296" class="cell" data-execution_count="11">
+<div id="de88fa7f" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>bilmaLAT <span class="op">=</span> AutoTokenizer.from_pretrained(<span class="st">'guillermoruiz/bilmaLAT'</span>)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>codigo <span class="op">=</span> bilmaLAT(txt)[<span class="st">'input_ids'</span>]</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>pp(codigo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -518,14 +518,14 @@ window.Quarto = {
 </div>
 </div>
 <p>Cada número es el índice de un segmento en un vocabulario de <span class="math inline">\(30{,}000\)</span> elementos. Algunos segmentos son palabras completas y otros son partes de una palabra, y el método <code>decode</code> recupera el texto a partir de los índices:</p>
-<div id="1288cf46" class="cell" data-execution_count="13">
+<div id="614b7062" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>bilmaLAT.decode(codigo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="13">
 <pre><code>'[CLS] buenos días, bienvenidos al curso de Procesamiento de Lenguaje Natural. [SEP]'</code></pre>
 </div>
 </div>
 <p>El segmentador agregó la marca <code>[CLS]</code> al inicio y <code>[SEP]</code> al final, que los modelos de lenguaje usan para delimitar la secuencia. La ventaja del vocabulario fijo se ve con una palabra que no está en él, como <code>buenox</code>, porque en lugar de un segmento desconocido el segmentador la parte en piezas que sí conoce, de manera que <code>buenos días</code> produce <span class="math inline">\(4\)</span> índices y <code>buenox días</code> produce <span class="math inline">\(5\)</span>, como se muestra a continuación:</p>
-<div id="c6176125" class="cell" data-execution_count="15">
+<div id="6b3b2838" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>bilmaLAT.convert_ids_to_tokens(bilmaLAT(<span class="st">'buenox días'</span>)[<span class="st">'input_ids'</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="15">
 <pre><code>['[CLS]', 'bueno', '##x', 'días', '[SEP]']</code></pre>
@@ -535,17 +535,17 @@ window.Quarto = {
 <section id="sec-texto-vocabulario" class="level2" data-number="18.3">
 <h2 data-number="18.3" class="anchored" data-anchor-id="sec-texto-vocabulario"><span class="header-section-number">18.3</span> Crecimiento del Vocabulario</h2>
 <p>El tamaño del vocabulario determina el número de variables de la representación, así que conviene saber cómo crece con la cantidad de texto que se lee. Para medirlo se usa un conjunto de publicaciones en español del proyecto <a href="https://github.com/INGEOTEC/dialectid">dialectid</a>, que se descarga con la función <code>load_dataset</code>:</p>
-<div id="02ba7078" class="cell" data-execution_count="16">
+<div id="971a53a1" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>dataset <span class="op">=</span> load_dataset(lang<span class="op">=</span><span class="st">'es'</span>, dataset<span class="op">=</span><span class="st">'dev'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>El conjunto tiene <span class="math inline">\(101{,}409\)</span> publicaciones, cada una guardada en un diccionario con la llave <code>text</code>. Las publicaciones ya vienen anonimizadas, pues los usuarios mencionados se sustituyen por <code>_usr</code> y las ligas por <code>_url</code>. El siguiente código segmenta todo el conjunto con los tres segmentadores, de palabras, de gramas de caracteres y de bilmaLAT:</p>
-<div id="748d6fc2" class="cell" data-execution_count="18">
+<div id="ec5e3055" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>seg_palabras <span class="op">=</span> [palabras.tokenize(x) <span class="cf">for</span> x <span class="kw">in</span> dataset]</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>seg_qgramas <span class="op">=</span> [qgramas.tokenize(x) <span class="cf">for</span> x <span class="kw">in</span> dataset]</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>seg_bilma <span class="op">=</span> [bilmaLAT(x[<span class="st">'text'</span>])[<span class="st">'input_ids'</span>] <span class="cf">for</span> x <span class="kw">in</span> dataset]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La función <code>dinamica_vocabulario</code> recorre las publicaciones segmentadas, actualiza el vocabulario con los segmentos de cada una y guarda el número acumulado de segmentos leídos junto con el tamaño del vocabulario en ese momento:</p>
-<div id="3a4b5751" class="cell" data-execution_count="19">
+<div id="668a4610" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dinamica_vocabulario(segmentos, tipo):</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    voc <span class="op">=</span> <span class="bu">set</span>()</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> []</span>
@@ -574,7 +574,7 @@ window.Quarto = {
 <div id="fig-texto-vocabulario" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-texto-vocabulario-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="18Texto_files/figure-html/fig-texto-vocabulario-output-1.png" width="588" height="432" class="figure-img">
+<img src="18Texto_files/figure-html/fig-texto-vocabulario-output-1.png" width="592" height="433" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-texto-vocabulario-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos, en escala logarítmica, para tres segmentadores.
@@ -584,7 +584,7 @@ Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos
 </div>
 </div>
 <p>La ley de Herdan describe este crecimiento como <span class="math inline">\(\mid V \mid = k N^{\beta}\)</span>, donde <span class="math inline">\(\mid V \mid\)</span> es el tamaño del vocabulario, <span class="math inline">\(N\)</span> el número de segmentos leídos, y <span class="math inline">\(k\)</span> y <span class="math inline">\(\beta\)</span> son parámetros. Al tomar logaritmos se obtiene <span class="math inline">\(\log \mid V \mid = \log k + \beta \log N\)</span>, que es un modelo lineal, por lo que <span class="math inline">\(\beta\)</span> se estima con una regresión lineal de mínimos cuadrados como las de <a href="03Regresion.html#sec-regresion-ols" class="quarto-xref"><span>Sección 3.3</span></a>:</p>
-<div id="c03fa6c8" class="cell" data-execution_count="21">
+<div id="db61f6b1" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>herdan <span class="op">=</span> {tipo: np.polyfit(np.log(d.Segmentos), np.log(d.Vocabulario), <span class="dv">1</span>)[<span class="dv">0</span>]</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>          <span class="cf">for</span> tipo, d <span class="kw">in</span> vocabulario.groupby(<span class="st">'Tipo'</span>)}</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -601,7 +601,7 @@ Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos
 \mathbb P(w_i \mid w_{i-1}) = \frac{c(w_{i-1}, w_i)}{c(w_{i-1})},
 \tag{18.1}\]</span></span></p>
 <p>donde <span class="math inline">\(c(w_{i-1}, w_i)\)</span> es el número de veces que aparece la secuencia de los dos segmentos y <span class="math inline">\(c(w_{i-1})\)</span> el número de veces que aparece la historia. El siguiente código cuenta esas frecuencias en el conjunto segmentado con bilmaLAT, guarda el vocabulario en <code>voc</code> y une los índices de cada ventana con el carácter <code>|</code>:</p>
-<div id="2298713d" class="cell" data-execution_count="23">
+<div id="e637d876" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">2</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>voc <span class="op">=</span> Counter()</span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>sentence <span class="op">=</span> Counter()</span>
@@ -614,7 +614,7 @@ Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos
 <span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> lst <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N <span class="op">-</span> <span class="dv">1</span>)])])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Los diez bigramas más frecuentes muestran que el modelo aprende tanto las marcas propias de las publicaciones, como las menciones y ligas al principio o al final, como las combinaciones más comunes del español:</p>
-<div id="5a6aa991" class="cell" data-execution_count="24">
+<div id="c7819a86" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>pp([bilmaLAT.decode(<span class="bu">list</span>(<span class="bu">map</span>(<span class="bu">int</span>, k.split(<span class="st">'|'</span>))))</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k, v <span class="kw">in</span> sentence.most_common(<span class="dv">10</span>)])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -627,7 +627,7 @@ Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos
 \mathbb P(w_i \mid w_{i-1}) = \frac{c(w_{i-1}, w_i) + k}{c(w_{i-1}) + k \mid V \mid},
 \]</span></p>
 <p>donde el término <span class="math inline">\(k \mid V \mid\)</span> del denominador hace que las probabilidades de todos los segmentos posibles sigan sumando uno. La función <code>prob</code> implementa esta ecuación para un texto de dos segmentos:</p>
-<div id="925cc678" class="cell" data-execution_count="26">
+<div id="c3aab666" class="cell" data-execution_count="26">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> prob(txt, k<span class="op">=</span><span class="fl">0.01</span>):</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    code <span class="op">=</span> bilmaLAT(txt)[<span class="st">'input_ids'</span>][<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    num <span class="op">=</span> sentence[<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, code))] <span class="op">+</span> k</span>
@@ -640,7 +640,7 @@ Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos
 </div>
 </div>
 <p>Con el suavizado la probabilidad de <code>buenos días</code> es <span class="math inline">\(0.1708\)</span>, menor que sin suavizado porque una parte de la masa de probabilidad se reparte entre las parejas que no se observaron, y la de <code>buenox</code> es <span class="math inline">\(7.77 \times 10^{-6}\)</span>, pequeña pero distinta de cero. Para una secuencia de cualquier longitud se recorre el texto con una ventana de tamaño <span class="math inline">\(N\)</span> y se multiplican las probabilidades. Como el producto de muchos números menores que uno se vuelve tan pequeño que la computadora lo redondea a cero, en su lugar se suma el logaritmo de cada probabilidad, y para comparar textos de distinta longitud se divide entre el número de segmentos. La función <code>log_prob</code> hace este cálculo:</p>
-<div id="50e8c9e7" class="cell" data-execution_count="28">
+<div id="b83b2237" class="cell" data-execution_count="28">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> log_prob(tokens, k<span class="op">=</span><span class="dv">1</span>, average<span class="op">=</span><span class="va">True</span>):</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    acc <span class="op">=</span> <span class="dv">0</span></span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> code <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N)]):</span>
@@ -665,7 +665,7 @@ Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos
 <div id="fig-texto-log-prob" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-texto-log-prob-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="18Texto_files/figure-html/fig-texto-log-prob-output-1.png" width="586" height="429" class="figure-img">
+<img src="18Texto_files/figure-html/fig-texto-log-prob-output-1.png" width="590" height="431" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-texto-log-prob-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de cada publicación según el modelo de bigramas.
@@ -698,7 +698,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <section id="sec-texto-delitos" class="level3" data-number="18.5.1">
 <h3 data-number="18.5.1" class="anchored" data-anchor-id="sec-texto-delitos"><span class="header-section-number">18.5.1</span> El Corpus Delitos</h3>
 <p>El corpus <a href="https://ingeotec.github.io/Delitos">Delitos</a>, cuya ficha está en <a href="21ConjuntosDatos.html#sec-datos-delitos" class="quarto-xref"><span>Sección B.3.1</span></a>, reúne publicaciones en español de una red social etiquetadas por tres personas. Una publicación es positiva cuando se puede contestar la pregunta “¿cuál es el delito?”, describe un hecho, su objetivo es el delito y no se trata de un accidente, de manera que una opinión sobre la inseguridad es negativa. El siguiente código descarga el corpus a la carpeta de datos de <code>encexp</code>, lo descomprime con su clave y lee los conjuntos de entrenamiento y de prueba:</p>
-<div id="aca25e4a" class="cell" data-execution_count="32">
+<div id="2ee5ac4d" class="cell" data-execution_count="32">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>archivo <span class="op">=</span> join(MODELS, <span class="st">'delitos.zip'</span>)</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> isfile(archivo):</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    Download(<span class="st">'https://github.com/INGEOTEC/Delitos/releases/download/Datos/delitos.zip'</span>,</span>
@@ -715,7 +715,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <section id="sec-texto-clasificador-lm" class="level3" data-number="18.5.2">
 <h3 data-number="18.5.2" class="anchored" data-anchor-id="sec-texto-clasificador-lm"><span class="header-section-number">18.5.2</span> Clasificador con Modelos de Lenguaje</h3>
 <p>El modelo de lenguaje de <a href="#sec-texto-modelo-lenguaje" class="quarto-xref"><span>Sección 18.4</span></a> da directamente un clasificador, porque basta con estimar un modelo con los textos de cada clase y asignar a un texto nuevo la clase cuyo modelo le da la mayor probabilidad, que es la regla de <a href="05Teoria_Decision.html" class="quarto-xref"><span>Capítulo 5</span></a> con probabilidades a priori iguales. La clase <code>Modelo</code> reúne el conteo de frecuencias y el logaritmo de la probabilidad, y recibe el segmentador como argumento:</p>
-<div id="f95d2781" class="cell" data-execution_count="34">
+<div id="934033fc" class="cell" data-execution_count="34">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ventanas(tokens, n):</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, lst)) <span class="cf">for</span> lst <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n)])]</span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -744,7 +744,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <span id="cb30-26"><a href="#cb30-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> np.<span class="bu">sum</span>(np.log(num)) <span class="op">-</span> np.<span class="bu">sum</span>(np.log(den))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La clase <code>ClModelo</code> estima un <code>Modelo</code> por clase y predice la clase con el mayor logaritmo de la probabilidad. El siguiente código la entrena y mide su macro-recall en prueba con <code>macro_recall</code> de CompStats, que además estima el error estándar por bootstrap y guarda las predicciones para comparar con otros clasificadores:</p>
-<div id="8cc9a314" class="cell" data-execution_count="35">
+<div id="32b65b71" class="cell" data-execution_count="35">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span></span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ClModelo:</span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    segmentador: <span class="bu">object</span></span>
@@ -773,7 +773,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <section id="sec-texto-bolsa-palabras" class="level3" data-number="18.5.3">
 <h3 data-number="18.5.3" class="anchored" data-anchor-id="sec-texto-bolsa-palabras"><span class="header-section-number">18.5.3</span> Bolsa de Palabras</h3>
 <p>La bolsa de palabras representa un texto con un vector que tiene una componente por cada segmento del vocabulario, cuyo valor es distinto de cero solo cuando el segmento aparece en el texto. La clase <code>BoWT</code> de EvoMSA <span class="citation" data-cites="EvoMSA">(<a href="19Referencias.html#ref-EvoMSA" role="doc-biblioref">Graff et&nbsp;al. 2020</a>)</span> implementa una bolsa de palabras ya estimada para español, que segmenta con <code>TextModel</code> de <a href="#sec-texto-segmentacion" class="quarto-xref"><span>Sección 18.2</span></a> como se muestra con la palabra <em>casa</em>:</p>
-<div id="893f9fd0" class="cell" data-execution_count="37">
+<div id="462fa30c" class="cell" data-execution_count="37">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>bow <span class="op">=</span> BoWT(lang<span class="op">=</span><span class="st">'es'</span>)</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>pp(bow.bow.tokenize(<span class="st">'casa'</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -782,7 +782,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 </div>
 </div>
 <p>La representación combina la palabra con gramas de caracteres, y el peso de cada componente es su TF-IDF, que crece con la frecuencia del segmento en el texto y decrece con el número de textos en que aparece. Cada vector tiene <span class="math inline">\(131{,}072\)</span> componentes y norma uno, así que el producto punto entre dos vectores es su similitud coseno:</p>
-<div id="5c02c68c" class="cell" data-execution_count="39">
+<div id="be976c9e" class="cell" data-execution_count="39">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>casa, hogar, manzana <span class="op">=</span> [bow.transform([w]) <span class="cf">for</span> w <span class="kw">in</span> [<span class="st">'casa'</span>, <span class="st">'hogar'</span>, <span class="st">'manzana'</span>]]</span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>pp((<span class="bu">round</span>(<span class="bu">float</span>((casa <span class="op">@</span> hogar.T).toarray()[<span class="dv">0</span>, <span class="dv">0</span>]), <span class="dv">4</span>),</span>
 <span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">round</span>(<span class="bu">float</span>((casa <span class="op">@</span> manzana.T).toarray()[<span class="dv">0</span>, <span class="dv">0</span>]), <span class="dv">4</span>)))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -791,7 +791,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 </div>
 </div>
 <p>La similitud entre <em>casa</em> y <em>hogar</em> es cero porque no comparten ningún segmento, aunque signifiquen casi lo mismo, mientras que <em>casa</em> y <em>manzana</em> tienen una similitud distinta de cero porque comparten <code>q:a~</code>, de manera que la bolsa de palabras mide el parecido léxico. Para clasificar se encadena con una máquina de soporte vectorial lineal (<a href="08Lineal.html#sec-svm" class="quarto-xref"><span>Sección 8.3</span></a>), con pesos que compensan el desbalance de las clases:</p>
-<div id="dbe88271" class="cell" data-execution_count="41">
+<div id="c892ddcf" class="cell" data-execution_count="41">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>cl_bow <span class="op">=</span> make_pipeline(BoWT(lang<span class="op">=</span><span class="st">'es'</span>),</span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>                       LinearSVC(class_weight<span class="op">=</span><span class="st">'balanced'</span>, dual<span class="op">=</span><span class="st">'auto'</span>)).fit(D, y)</span>
 <span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> perf(cl_bow.predict(Dtest), name<span class="op">=</span><span class="st">'Bolsa de palabras'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -801,18 +801,18 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <section id="sec-texto-vectores" class="level3" data-number="18.5.4">
 <h3 data-number="18.5.4" class="anchored" data-anchor-id="sec-texto-vectores"><span class="header-section-number">18.5.4</span> Vectores de Palabras</h3>
 <p>Los vectores de palabras asignan a cada palabra un vector denso, aprendido de manera que las palabras que aparecen en contextos parecidos tengan vectores parecidos. El modelo <code>es_core_news_lg</code> de spaCy trae vectores de este tipo para español, y el siguiente código lo carga y calcula las similitudes de <em>casa</em> con <em>hogar</em> y <em>manzana</em>:</p>
-<div id="82e372c0" class="cell" data-execution_count="43">
+<div id="513e2d82" class="cell" data-execution_count="43">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>pln <span class="op">=</span> spacy.load(<span class="st">'es_core_news_lg'</span>,</span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>                 disable<span class="op">=</span>[<span class="st">'tok2vec'</span>, <span class="st">'morphologizer'</span>, <span class="st">'parser'</span>,</span>
 <span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>                          <span class="st">'attribute_ruler'</span>, <span class="st">'lemmatizer'</span>, <span class="st">'ner'</span>])</span>
 <span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>casa, hogar, manzana <span class="op">=</span> [pln(w)[<span class="dv">0</span>] <span class="cf">for</span> w <span class="kw">in</span> [<span class="st">'casa'</span>, <span class="st">'hogar'</span>, <span class="st">'manzana'</span>]]</span>
 <span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>casa.is_oov, casa.similarity(hogar), casa.similarity(manzana)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="43">
-<pre><code>(False, 0.6238420605659485, 0.3444497585296631)</code></pre>
+<pre><code>(False, 0.6238419413566589, 0.34444981813430786)</code></pre>
 </div>
 </div>
 <p>La similitud entre <em>casa</em> y <em>hogar</em> es <span class="math inline">\(0.6238\)</span>, mayor que la de <em>casa</em> y <em>manzana</em>, que es <span class="math inline">\(0.3444\)</span>. Para representar un texto completo se suman los vectores normalizados de sus palabras que están en el vocabulario y el resultado se normaliza, lo que hace la clase <code>spaCyTransform</code>, que sigue la interfaz de scikit-learn para encadenarse con el mismo clasificador lineal:</p>
-<div id="714744b9" class="cell" data-execution_count="45">
+<div id="b43196c6" class="cell" data-execution_count="45">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span></span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> spaCyTransform:</span>
 <span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>    pln: <span class="bu">object</span></span>
@@ -840,7 +840,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <h2 data-number="18.6" class="anchored" data-anchor-id="sec-texto-codificador"><span class="header-section-number">18.6</span> Un Modelo de Lenguaje como Codificador</h2>
 <p>Un modelo de lenguaje moderno es una red neuronal (<a href="12Redes.html" class="quarto-xref"><span>Capítulo 12</span></a>) entrenada para predecir segmentos con enormes cantidades de texto, y usado como codificador recibe un texto completo y regresa un vector que depende del contexto y del orden de las palabras. El libro ya usó vectores de este tipo en la matriz de instrumentos jurídicos de <a href="21ConjuntosDatos.html#sec-datos-instrumentos" class="quarto-xref"><span>Sección B.2</span></a>, y aquí se usa el modelo más pequeño de la misma familia, <a href="https://huggingface.co/Qwen/Qwen3-Embedding-0.6B">Qwen3-Embedding-0.6B</a> <span class="citation" data-cites="zhang2025qwen3embedding">(<a href="19Referencias.html#ref-zhang2025qwen3embedding" role="doc-biblioref">Zhang et&nbsp;al. 2025</a>)</span>.</p>
 <p>Como calcular estos vectores es lento sin una tarjeta gráfica, se calcularon una sola vez en un equipo que la tiene con el script <code>scripts/datos/delitos_qwen.py</code>, cuya parte esencial es el siguiente código, que no se ejecuta al construir el libro:</p>
-<div id="9c01d829" class="cell" data-execution_count="47">
+<div id="52d38d5b" class="cell" data-execution_count="47">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> pipeline</span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>pipe <span class="op">=</span> pipeline(<span class="st">'feature-extraction'</span>, model<span class="op">=</span><span class="st">'Qwen/Qwen3-Embedding-0.6B'</span>,</span>
@@ -852,7 +852,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.stack([s[<span class="dv">0</span>][<span class="op">-</span><span class="dv">1</span>].<span class="bu">float</span>().cpu().numpy() <span class="cf">for</span> s <span class="kw">in</span> salidas])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>El vector de un texto es el estado del último segmento (<code>s[0][-1]</code>), porque el modelo procesa los segmentos de izquierda a derecha y solo el último ha visto el texto completo. En cada lote los textos cortos se rellenan hasta igualar al más largo, y el relleno va a la izquierda para que la última posición sea el último segmento real del texto. El archivo publicado tiene la partición, el índice y las componentes del vector de cada publicación:</p>
-<div id="afdc4b3b" class="cell" data-execution_count="48">
+<div id="d5940bda" class="cell" data-execution_count="48">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>qwen <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/delitos_qwen3_embedding.csv.gz'</span>)</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>columnas <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> qwen.columns <span class="cf">if</span> c.startswith(<span class="st">'v'</span>)]</span>
 <span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -869,7 +869,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> perf(cl_qwen.predict(X_qwen_test), name<span class="op">=</span><span class="st">'Qwen'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Cada vector tiene <span class="math inline">\(1{,}024\)</span> componentes y, al ordenar por índice, los renglones quedan en el mismo orden que <code>D</code> y <code>Dtest</code>. El macro-recall del clasificador lineal con estos vectores es <span class="math inline">\(0.8621\)</span>. La diferencia entre parecido léxico y parecido de significado se ve al buscar, con cada representación, la publicación de <code>D</code> más parecida a una publicación de referencia:</p>
-<div id="158e6d93" class="cell" data-execution_count="50">
+<div id="73413091" class="cell" data-execution_count="50">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>ref <span class="op">=</span> <span class="dv">227</span></span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>X_bow <span class="op">=</span> bow.transform(D)</span>
 <span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>X_spacy <span class="op">=</span> spaCyTransform(pln).transform(D)</span>
@@ -947,7 +947,7 @@ Tabla&nbsp;18.1: Macro-recall y error estándar de los cuatro clasificadores en 
 <section id="sec-texto-entidades" class="level2" data-number="18.7">
 <h2 data-number="18.7" class="anchored" data-anchor-id="sec-texto-entidades"><span class="header-section-number">18.7</span> Entidades Nombradas</h2>
 <p>Una entidad nombrada es un segmento de texto que se refiere a algo identificable con un nombre propio, como una persona, un lugar o una organización, y reconocerlas permite saber, por ejemplo, en qué colonias se concentran los reportes ciudadanos sin leerlos uno por uno. El modelo <code>es_core_news_lg</code> incluye un reconocedor, que el siguiente código carga solo con ese componente:</p>
-<div id="58865076" class="cell" data-execution_count="53">
+<div id="f037c0c9" class="cell" data-execution_count="53">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>ner <span class="op">=</span> spacy.load(<span class="st">'es_core_news_lg'</span>,</span>
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>                 exclude<span class="op">=</span>[<span class="st">'tok2vec'</span>, <span class="st">'morphologizer'</span>, <span class="st">'parser'</span>, <span class="st">'senter'</span>,</span>
 <span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>                          <span class="st">'attribute_ruler'</span>, <span class="st">'lemmatizer'</span>])</span>
@@ -957,7 +957,7 @@ Tabla&nbsp;18.1: Macro-recall y error estándar de los cuatro clasificadores en 
 </div>
 </div>
 <p>Los tipos son lugares (<code>LOC</code>), organizaciones (<code>ORG</code>), personas (<code>PER</code>) y otras entidades (<code>MISC</code>), y el atributo <code>ents</code> de un texto procesado tiene las entidades encontradas, con su texto en <code>text</code> y su tipo en <code>label_</code>:</p>
-<div id="9deacafb" class="cell" data-execution_count="54">
+<div id="af2dc51a" class="cell" data-execution_count="54">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>ejemplos <span class="op">=</span> [<span class="st">'esperando el uber en la colonia Roma'</span>,</span>
 <span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>            <span class="st">'estoy en el Angel de la Independencia buscando que comer'</span>,</span>
 <span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">'estoy en el angel de la independencia buscando que comer'</span>]</span>
@@ -968,7 +968,7 @@ Tabla&nbsp;18.1: Macro-recall y error estándar de los cuatro clasificadores en 
 </div>
 </div>
 <p>El reconocedor le asigna a “uber” la etiqueta PER y al “Angel de la Independencia” la etiqueta MISC, aunque el primero es una empresa y el segundo un lugar, y en la frase en minúsculas encuentra <span class="math inline">\(0\)</span> entidades. El modelo se entrenó con texto formal, en el que las mayúsculas marcan los nombres propios, y en las redes sociales esa pista falla con frecuencia. El siguiente código cuenta las entidades de cada tipo en las publicaciones de entrenamiento:</p>
-<div id="a288b3d0" class="cell" data-execution_count="56">
+<div id="008c4294" class="cell" data-execution_count="56">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>entidades <span class="op">=</span> Counter()</span>
 <span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>lugares <span class="op">=</span> Counter()</span>
 <span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> doc <span class="kw">in</span> ner.pipe([x[<span class="st">'text'</span>] <span class="cf">for</span> x <span class="kw">in</span> D]):</span>
@@ -1031,7 +1031,7 @@ Tabla&nbsp;18.2: Número de entidades de cada tipo en las publicaciones de entre
 <section id="sec-texto-juez-prompts" class="level3" data-number="18.8.1">
 <h3 data-number="18.8.1" class="anchored" data-anchor-id="sec-texto-juez-prompts"><span class="header-section-number">18.8.1</span> El Juez y sus Prompts</h3>
 <p>Se usaron como jueces tres modelos de la familia Qwen3.5, de 0.8, 2 y 4 mil millones de parámetros, cada uno con tres prompts que aplican la misma regla con distinta redacción. La generación es determinista, de manera que las diferencias entre las respuestas de un juez vienen solo de la redacción del prompt. El cálculo se hizo en un equipo con tarjeta gráfica con <code>scripts/datos/delitos_juez.py</code>, y el siguiente código, que no se ejecuta al construir el libro, muestra los prompts, la llamada al modelo y la extracción del veredicto:</p>
-<div id="d6601fd9" class="cell" data-execution_count="59">
+<div id="19585954" class="cell" data-execution_count="59">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
 <span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> GenerationConfig, pipeline</span>
 <span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1092,7 +1092,7 @@ Tabla&nbsp;18.2: Número de entidades de cada tipo en las publicaciones de entre
 <span id="cb50-58"><a href="#cb50-58" aria-hidden="true" tabindex="-1"></a>veredictos <span class="op">=</span> [PATRON_VEREDICTO.findall(r) <span class="cf">for</span> r <span class="kw">in</span> respuestas]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La expresión regular convierte la línea final de la respuesta en <code>delito</code> o <code>no_delito</code>, y cuando no hay un veredicto legible la etiqueta es <code>unk</code>. El archivo publicado tiene un renglón por publicación, modelo y prompt, y se reorganiza con una columna por prompt:</p>
-<div id="e9d2cf87" class="cell" data-execution_count="60">
+<div id="815eb064" class="cell" data-execution_count="60">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>juez <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/delitos_juez.csv.gz'</span>)</span>
 <span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>etiquetas <span class="op">=</span> juez.pivot_table(index<span class="op">=</span>[<span class="st">'modelo'</span>, <span class="st">'particion'</span>, <span class="st">'indice'</span>],</span>
 <span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>                             columns<span class="op">=</span><span class="st">'prompt'</span>, values<span class="op">=</span><span class="st">'etiqueta'</span>,</span>
@@ -1165,7 +1165,7 @@ Tabla&nbsp;18.2: Número de entidades de cada tipo en las publicaciones de entre
 C = \frac{1}{n} \sum_{i=1}^{n} \mathbb I\left(e_{i1} = e_{i2} = e_{i3}\right),
 \tag{18.2}\]</span></span></p>
 <p>donde <span class="math inline">\(e_{ik}\)</span> es la etiqueta que el juez le da al texto <span class="math inline">\(i\)</span> con el prompt <span class="math inline">\(k\)</span> y <span class="math inline">\(\mathbb I\)</span> vale uno cuando la condición se cumple. Una etiqueta <code>unk</code> cuenta como distinta, porque una respuesta ilegible también es una forma de inconsistencia. Como el juez no se entrena, la consistencia se mide en todo el corpus, con un intervalo de confianza por bootstrap (<a href="15Comparacion.html#sec-bootstrap-error-estandar" class="quarto-xref"><span>Sección 15.2.3</span></a>), y se compara con la misma proporción calculada con las tres personas:</p>
-<div id="33e17bd9" class="cell" data-execution_count="61">
+<div id="770ab6e6" class="cell" data-execution_count="61">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>consistente <span class="op">=</span> etiquetas.nunique(axis<span class="op">=</span><span class="dv">1</span>) <span class="op">==</span> <span class="dv">1</span></span>
 <span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>anotaciones <span class="op">=</span> np.array([x[<span class="st">'annotations'</span>] <span class="cf">for</span> x <span class="kw">in</span> D <span class="op">+</span> Dtest])</span>
 <span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>unanime <span class="op">=</span> (anotaciones <span class="op">==</span> anotaciones[:, :<span class="dv">1</span>]).<span class="bu">all</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
@@ -1272,7 +1272,7 @@ Tabla&nbsp;18.3: Proporción de etiquetas delito con cada prompt, proporción de
 <div id="fig-texto-juez" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-texto-juez-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="18Texto_files/figure-html/fig-texto-juez-output-1.png" width="598" height="434" class="figure-img">
+<img src="18Texto_files/figure-html/fig-texto-juez-output-1.png" width="606" height="436" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-texto-juez-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;18.3: Consistencia de cada juez con su intervalo de confianza al 95%. La línea punteada es la proporción de publicaciones en que las tres personas coinciden.
@@ -1285,7 +1285,7 @@ Figura&nbsp;18.3: Consistencia de cada juez con su intervalo de confianza al 95%
 <section id="sec-texto-juez-acierto" class="level3" data-number="18.8.3">
 <h3 data-number="18.8.3" class="anchored" data-anchor-id="sec-texto-juez-acierto"><span class="header-section-number">18.8.3</span> Consistencia y Acierto</h3>
 <p>La consistencia no dice si la respuesta del juez es correcta, y para medir el acierto las etiquetas de cada juez se resumen con un voto de mayoría, en el que <code>unk</code> cuenta como <code>no_delito</code>, y el voto en el conjunto de prueba se agrega al objeto <code>perf</code> de los clasificadores:</p>
-<div id="1362d5be" class="cell" data-execution_count="65">
+<div id="595026b7" class="cell" data-execution_count="65">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>voto <span class="op">=</span> ((etiquetas <span class="op">==</span> <span class="st">'delito'</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>) <span class="op">&gt;=</span> <span class="dv">2</span>).astype(<span class="bu">int</span>)</span>
 <span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> [<span class="st">'qwen3.5-0.8b'</span>, <span class="st">'qwen3.5-2b'</span>, <span class="st">'qwen3.5-4b'</span>]:</span>
 <span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>    _ <span class="op">=</span> perf(voto.loc[m].loc[<span class="st">'prueba'</span>].to_numpy(), name<span class="op">=</span><span class="ss">f'Juez </span><span class="sc">{</span>m<span class="sc">}</span><span class="ss">'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1300,7 +1300,7 @@ Figura&nbsp;18.3: Consistencia de cada juez con su intervalo de confianza al 95%
 <div id="fig-texto-delitos" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-texto-delitos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="18Texto_files/figure-html/fig-texto-delitos-output-1.png" width="556" height="470" class="figure-img">
+<img src="18Texto_files/figure-html/fig-texto-delitos-output-1.png" width="559" height="470" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-texto-delitos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;18.4: Macro-recall con su intervalo de confianza de los cuatro clasificadores y del voto de mayoría de los tres jueces en el conjunto de prueba de Delitos.
@@ -1880,7 +1880,7 @@ Zheng, Lianmin, Wei-Lin Chiang, Ying Sheng, et&nbsp;al. 2023. <span>«Judging <s
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Ejecutar el código</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Texto como Datos {#sec-texto-datos}</span></span>
 <span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>El **objetivo** de la unidad es conocer cómo se transforma un texto en datos que los algoritmos de aprendizaje computacional pueden procesar, desde la segmentación y el modelo de lenguaje hasta las representaciones vectoriales, y aplicar esas representaciones para clasificar textos, reconocer entidades nombradas y usar un modelo de lenguaje como juez, midiendo la confiabilidad de sus etiquetas.</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>El **objetivo** del capítulo es conocer cómo se transforma un texto en datos que los algoritmos de aprendizaje computacional pueden procesar, desde la segmentación y el modelo de lenguaje hasta las representaciones vectoriales, y aplicar esas representaciones para clasificar textos, reconocer entidades nombradas y usar un modelo de lenguaje como juez, midiendo la confiabilidad de sus etiquetas.</span>
 <span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
 <span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
