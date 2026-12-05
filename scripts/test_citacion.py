@@ -5,7 +5,9 @@ El libro se cita con ``CITATION.cff`` (lo lee GitHub para el botón "Cite
 this repository") y con la entrada de BibTeX de la sección "Cómo citar" de
 ``index.qmd``. Las pruebas comprueban que el archivo tiene los campos
 necesarios y que su versión y su año aparecen en esa sección, de manera que
-una edición nueva no actualice uno y olvide el otro. Sin red ni Quarto::
+una edición nueva no actualice uno y olvide el otro. También comprueban que
+la página legal del PDF (``latex/portada.tex``) repite esos datos. Sin red
+ni Quarto::
 
     python3 scripts/test_citacion.py
 """
@@ -68,6 +70,18 @@ class PruebasCitacion(unittest.TestCase):
     def test_anio_coherente(self):
         self.assertEqual(anio(self.cff),
                          str(self.cff["date-released"])[:4])
+
+    def test_pagina_legal_del_pdf(self):
+        # La página legal del PDF (latex/portada.tex) repite la edición, la
+        # versión y el año de CITATION.cff.
+        legal = (RAIZ / "latex" / "portada.tex").read_text(encoding="utf-8")
+        pref = self.cff["preferred-citation"]
+        self.assertIn(f"Edición {pref['edition']}, {anio(self.cff)}", legal)
+        self.assertIn(str(self.cff["version"]), legal)
+        self.assertIn(f"({anio(self.cff)})", legal)
+        self.assertIn(str(self.cff["url"]), legal)
+        self.assertIn(str(self.cff["repository-code"]), legal)
+        self.assertIn("CC BY-SA 4.0", legal)
 
     def test_seccion_ausente(self):
         self.assertIsNone(seccion("## Licencia\n\ntexto\n", "Cómo citar"))

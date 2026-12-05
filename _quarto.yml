@@ -4,6 +4,9 @@ project:
   type: book
 book:
   title: "Aprendizaje Computacional"
+  date: "2026-12-05"
+  date-format: "YYYY"
+  cover-image: cover.png
   author:     
     - name: "Mario Graff"
       url: https://mgraffg.github.io
@@ -65,10 +68,31 @@ format:
     echo: false
     warning: false
     latex-clean: true
+    toc: true
+    toc-depth: 2
+    number-sections: true
     include-in-header:
-      text: |
-        \usepackage{cancel}
-        \providecommand{\OriginalPictureCmds}{}
+      - text: |
+          \usepackage{cancel}
+          \providecommand{\OriginalPictureCmds}{}
+          % Las líneas largas de código y de salidas se parten en lugar de
+          % salirse del margen.
+          \usepackage{fvextra}
+          \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,breaknonspaceingroup,commandchars=\\\{\}}
+          % verbatim.sty se carga después del preámbulo y redefine verbatim.
+          \AtBeginDocument{%
+            \let\verbatim\relax
+            \let\endverbatim\relax
+            \DefineVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere}}
+          % Los nombres de variables con guion bajo en \texttt se pueden partir
+          % después de cada guion bajo.
+          \NewCommandCopy{\textttOriginal}{\texttt}
+          \DeclareRobustCommand{\texttt}[1]{\textttOriginal{\renewcommand{\_}{\textunderscore\allowbreak}#1}}
+          % Las tablas largas van en letra pequeña para que quepan en el margen.
+          \AddToHook{env/longtable/begin}{\small}
+          % Más holgura entre palabras antes de dejar una línea fuera del margen.
+          \setlength{\emergencystretch}{5em}
+      - file: latex/portada.tex
 
 execute:
   freeze: auto

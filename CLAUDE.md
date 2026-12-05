@@ -22,7 +22,9 @@ quarto preview                                         # live preview while edit
 python3 scripts/test_sitio.py                          # pruebas de scripts/sitio.py (unittest, sin red ni Quarto)
 python3 scripts/test_nombres.py                        # ningún capítulo se llama como uno del MCDI (unittest, sin red ni Quarto)
 python3 scripts/test_glosario.py                       # la tabla de capitulos/23Glosario.qmd: ≥60 filas, orden alfabético sin acentos, sin repetidos ni celdas vacías, y cada @sec- existe (unittest, sin red ni Quarto)
-python3 scripts/test_citacion.py                       # CITATION.cff y la sección "Cómo citar" de index.qmd coinciden en versión y año (unittest, sin red ni Quarto)
+python3 scripts/test_citacion.py                       # CITATION.cff y la sección "Cómo citar" de index.qmd y la página legal del PDF (latex/portada.tex) coinciden en versión y año (unittest, sin red ni Quarto)
+python3 scripts/check_pdf.py "$TMPDIR/index.log"     # lista los Overfull \hbox de más de 15 pt de una bitácora de LaTeX; sale con 1 si hay (manual, no es parte de test_command ni de CI)
+python3 scripts/test_pdf.py                            # pruebas de scripts/check_pdf.py (unittest, sin red, Quarto ni LaTeX)
 python3 scripts/sitio.py <render> <checkout_gh_pages> <raiz|dev|mcdi>  # despliega una edición en su carpeta de gh-pages (lo usa el flujo)
 quarto render --profile borrador --to html --output-dir "$TMPDIR/borrador"  # probar el perfil del borrador fuera de _book/
 ```
@@ -40,6 +42,7 @@ quarto render --profile borrador --to html --output-dir "$TMPDIR/borrador"  # pr
 - Therefore: after editing any chapter that has code chunks, re-render it with `scripts/render.py` and commit the chapter **together with** its `_freeze/` changes. Never touch a `.qmd` after rendering without rendering again (even whitespace changes the hash). `scripts/render.py` prints exactly which paths to commit.
 - Renderizar un capítulo suelto (`quarto render capitulos/X.qmd` o `scripts/render.py capitulos/X.qmd`) siempre ejecuta su código aunque exista resultado congelado; `freeze: auto` solo se respeta en el render del libro completo. Además `quarto render` acepta un solo archivo: para varios capítulos, una llamada por capítulo.
 - `_freeze/` and `_book/` are both tracked in git; `.quarto/`, `capitulos/*_files` and `*.quarto_ipynb` are ignored.
+- PDF: `format.pdf` keeps `documentclass: scrreprt`, `toc-depth: 2` and an `include-in-header` whose `text` holds `\usepackage{cancel}` and `\providecommand{\OriginalPictureCmds}{}` (cancel 2.4 compatibility, do not remove) and whose `file` is `latex/portada.tex`: the KOMA cover (`\titlehead` with `cover.png`, affiliation and "Edición 3.0 (METPOL), 2026" in `\publishers`) and the legal page (`\lowertitleback`: license, URLs, edition and how to cite). A new edition changes `CITATION.cff`, "Cómo citar" in `index.qmd` and `latex/portada.tex` together; `scripts/test_citacion.py` checks them. `book.cover-image: cover.png` shows the cover on the HTML home page. To measure margin overflows, render the PDF outside `_book/` keeping the log (`quarto render --to pdf --output-dir "$TMPDIR/pdf" -M latex-clean:false -M keep-tex:true`, which leaves `index.log`, `index.tex` and other intermediates in the project root; move or delete them afterwards) and run `scripts/check_pdf.py` on the log.
 - The mermaid diagram in `01Intro.qmd` is the reason for the headless-Chrome setup in both the workflow and `postCreate.sh`; keep those apt lists in sync if either changes.
 
 ## Data (release `datos-v1`)
