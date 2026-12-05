@@ -21,6 +21,7 @@ python3 scripts/test_redaccion.py                      # pruebas de scripts/chec
 quarto preview                                         # live preview while editing
 python3 scripts/test_sitio.py                          # pruebas de scripts/sitio.py (unittest, sin red ni Quarto)
 python3 scripts/test_nombres.py                        # ningún capítulo se llama como uno del MCDI (unittest, sin red ni Quarto)
+python3 scripts/test_citacion.py                       # CITATION.cff y la sección "Cómo citar" de index.qmd coinciden en versión y año (unittest, sin red ni Quarto)
 python3 scripts/sitio.py <render> <checkout_gh_pages> <raiz|dev|mcdi>  # despliega una edición en su carpeta de gh-pages (lo usa el flujo)
 quarto render --profile borrador --to html --output-dir "$TMPDIR/borrador"  # probar el perfil del borrador fuera de _book/
 ```
