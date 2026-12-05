@@ -421,7 +421,7 @@ window.Quarto = {
 <p>El <strong>objetivo</strong> del capítulo es conocer y aplicar árboles de decisión a problemas de clasificación y regresión.</p>
 <section id="paquetes-usados" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="paquetes-usados">Paquetes usados</h2>
-<div id="c186a491" class="cell" data-execution_count="1">
+<div id="9b3da61d" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> partial</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pprint <span class="im">import</span> pprint</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn <span class="im">import</span> tree</span>
@@ -543,14 +543,14 @@ Figura&nbsp;10.3: Árbol de decisión y función
 L(x_i, a) = \sum_h \frac{\mid \mathcal D_h \mid}{\mid \mathcal D_m \mid}  H(\mathcal D_h),
 \]</span></p>
 <p>donde <span class="math inline">\(H(\mathcal D_h)\)</span> es la entropía de las etiquetas del conjunto <span class="math inline">\(\mathcal D_h\)</span>, la entropía se puede calcular con la siguiente función. La función recibe un arreglo con las clases, está protegida para calcular <span class="math inline">\(0 \log 0 = 0\)</span> y finalmente regresa la entropía de <code>arr</code>.</p>
-<div id="ec6f49cf" class="cell" data-execution_count="9">
+<div id="aaedb688" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> H(arr):</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    a, b <span class="op">=</span> np.unique(arr, return_counts<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> b <span class="op">/</span> b.<span class="bu">sum</span>()</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span> (b <span class="op">*</span> np.log2(b, where<span class="op">=</span>b <span class="op">!=</span> <span class="dv">0</span>)).<span class="bu">sum</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La función que optimiza <span class="math inline">\(L(x_i, a),\)</span> para encontrar <span class="math inline">\(a\)</span> se implementa en el procedimiento <code>corte_var</code>. Este procedimiento asume que las etiquetas (<code>labels</code>) están ordenadas por la variable <span class="math inline">\(x_i\)</span>, es decir la primera etiqueta corresponde al valor mínimo de <span class="math inline">\(x_i\)</span> y la última al valor máximo. Considerando esto, el valor de <span class="math inline">\(a\)</span> es el índice con el menor costo. En la primera línea se inicializa la variable <code>mejor</code> para guardar el valor de <span class="math inline">\(a\)</span> con mejor costo. La segunda línea corresponde a <span class="math inline">\(\mid \mathcal D_m \mid\)</span>, en la tercera línea se identifican los diferentes valores de <span class="math inline">\(a\)</span> que se tiene que probar, solo se tienen que probar aquellos puntos donde cuando la clase cambia con respecto al elemento adyacente, esto se calcula con la función <code>np.diff</code>, y dado que esta quita el primer elemento entonces es necesario incrementar <span class="math inline">\(1.\)</span> El ciclo es por todos los puntos de corte, se calcula el costo para los elementos que están a la izquierda y derecha del corte y se compara el resultado con el costo con menor valor encontrado hasta el momento. La última línea regresa el costo mejor así como el índice donde se encontró.</p>
-<div id="9ab6f640" class="cell" data-execution_count="10">
+<div id="2be9bb42" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> corte_var(labels):</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    mejor <span class="op">=</span> (np.inf, <span class="va">None</span>)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    D_m <span class="op">=</span> labels.shape[<span class="dv">0</span>]</span>
@@ -566,11 +566,11 @@ L(x_i, a) = \sum_h \frac{\mid \mathcal D_h \mid}{\mid \mathcal D_m \mid}  H(\mat
 <span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mejor</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>En el siguiente ejemplo se usa la función <code>corte_var</code>, la cual regresa un costo de <span class="math inline">\(0.4591\)</span> y el punto de corte es el elemento <span class="math inline">\(3\)</span>, se puede observar que es el mejor punto de corte en el arreglo dado.</p>
-<div id="0f69bf72" class="cell" data-execution_count="12">
+<div id="17ac70e8" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>costo, indice <span class="op">=</span> corte_var(np.array([<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Con la función <code>corte_var</code> se optimiza el valor <span class="math inline">\(a\)</span> de <span class="math inline">\(L(x_i, a)\)</span>, ahora es el turno de optimizar <span class="math inline">\(x_i\)</span> con respecto a la función de costo. El procedimiento <code>corte</code> encuentra el mínimo con respecto de <span class="math inline">\(x_i\)</span>, esta función recibe los índices (<code>idx</code>) donde se buscará estos valores, en un inicio <code>idx</code> es un arreglo de <span class="math inline">\(0\)</span> al número de elementos del conjunto <span class="math inline">\(\mathcal D\)</span> menos uno. La primera línea define la variable donde se guarda el menor costo, en la segunda línea se ordenan las variables, la tercera línea se obtienen las etiquetas involucradas. El ciclo va por todas las variables <span class="math inline">\(x_i\)</span>. Dentro del ciclo se llama a la función <code>corte_var</code> donde se observa cómo las etiquetas van ordenadas de acuerdo a la variable que se está analizando. La función regresa el corte con menor costo y se compara con el menor costo obtenido hasta el momento, si es menor se guarda en <code>mejor</code>. Finalmente, se regresa <code>mejor</code> y los índices ordenados para poder identificar los elementos del hijo izquierdo y derecho.</p>
-<div id="001e669e" class="cell" data-execution_count="13">
+<div id="187e2358" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> corte(idx):</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    mejor <span class="op">=</span> (np.inf, <span class="va">None</span>, <span class="va">None</span>)</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    orden <span class="op">=</span> np.argsort(X[idx], axis<span class="op">=</span><span class="dv">0</span>)</span>
@@ -582,7 +582,7 @@ L(x_i, a) = \sum_h \frac{\mid \mathcal D_h \mid}{\mid \mathcal D_m \mid}  H(\mat
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mejor, idx[orden[:, mejor[<span class="dv">1</span>]]]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Con la función <code>corte</code> se puede encontrar los parámetros de la función de corte <span class="math inline">\(f_m(\mathbf x) = x_i \leq a\)</span> para cada nodo del árbol completo del ejemplo anterior. Por ejemplo, los parámetros de la función de decisión para la raíz (#0) que se observa en la <a href="#fig-arboles-arbol-decision-funcion" class="quarto-xref">Figura&nbsp;<span>10.3</span></a> se puede obtener con el siguiente código.</p>
-<div id="41560974" class="cell" data-execution_count="14">
+<div id="a6f21bae" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>best, orden <span class="op">=</span> corte(np.arange(X.shape[<span class="dv">0</span>]))</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>perf, i, j <span class="op">=</span> best</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">float</span>((X[orden[j], i] <span class="op">+</span> X[orden[j<span class="op">-</span><span class="dv">1</span>], i]) <span class="op">/</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -591,12 +591,12 @@ L(x_i, a) = \sum_h \frac{\mid \mathcal D_h \mid}{\mid \mathcal D_m \mid}  H(\mat
 </div>
 </div>
 <p>La variable <code>orden</code> tiene la información para dividir el conjunto dado, lo cual se realiza en las siguientes instrucciones, donde <code>idx_i</code> corresponde a los elementos a la izquierda y <code>idx_d</code> son los de la derecha.</p>
-<div id="a37c4c75" class="cell" data-execution_count="15">
+<div id="83602f42" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>idx_i <span class="op">=</span> orden[:j]</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>idx_d <span class="op">=</span> orden[j:]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Teniendo los elementos a la izquierda y derecha, se puede calcular los parámetros de la función de corte del nodo #1 los cuales se pueden calcular con las siguientes instrucciones.</p>
-<div id="21ddbb27" class="cell" data-execution_count="16">
+<div id="d663175e" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>best, orden <span class="op">=</span> corte(idx_i)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>perf, i, j <span class="op">=</span> best</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">float</span>((X[orden[j], i] <span class="op">+</span> X[orden[j<span class="op">-</span><span class="dv">1</span>], i]) <span class="op">/</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -621,7 +621,7 @@ Nota
 <section id="ejemplo-tamizaje-de-diabetes" class="level3" data-number="10.2.3">
 <h3 data-number="10.2.3" class="anchored" data-anchor-id="ejemplo-tamizaje-de-diabetes"><span class="header-section-number">10.2.3</span> Ejemplo: Tamizaje de Diabetes</h3>
 <p>Se utiliza el problema de tamizaje de diabetes con los datos de Salud (<a href="21ConjuntosDatos.html#sec-datos-salud" class="quarto-xref"><span>Sección B.1.3</span></a>) para ejemplificar el algoritmo de Árboles de Decisión. La tarea es clasificar si una persona adulta tiene un diagnóstico previo de diabetes para decidir a quién se le ofrece una prueba de glucosa. Con las siguientes instrucciones se descargan los datos, las variables de texto se convierten en indicadoras (<a href="03Regresion.html#sec-regresion-datos" class="quarto-xref"><span>Sección 3.2</span></a>) y se dividen en los conjuntos de entrenamiento y prueba. A diferencia de los algoritmos basados en distancias, los árboles no necesitan estandarizar las variables, pues cada corte compara una sola variable contra un umbral y no cambia con la escala de la variable.</p>
-<div id="1ce503dc" class="cell" data-execution_count="17">
+<div id="f1b05145" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>salud <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/ensanut_salud.csv.gz'</span>)</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> pd.get_dummies(salud.drop(columns<span class="op">=</span>[<span class="st">'diabetes'</span>, <span class="st">'factor'</span>]),</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>                   drop_first<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="bu">float</span>)</span>
@@ -630,23 +630,39 @@ Nota
 <span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>                                  random_state<span class="op">=</span><span class="dv">0</span>, stratify<span class="op">=</span>y)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La siguiente instrucción entrena un árbol de decisión utilizando como función de costo la entropía. En la librería se encuentran implementadas otras funciones como el coeficiente Gini y Entropía Cruzada <a href="02Rendimiento.html#sec-entropia-cruzada" class="quarto-xref"><span>Sección 2.3.7</span></a> (<em>Log-loss</em>).</p>
-<div id="b8bcf51b" class="cell" data-execution_count="18">
+<div id="d80d697a" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>arbol <span class="op">=</span> tree.DecisionTreeClassifier(criterion<span class="op">=</span><span class="st">'entropy'</span>,</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>                                    random_state<span class="op">=</span><span class="dv">0</span>).fit(T, y_t)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Como es de esperarse la predicción se realiza con el método <code>predict</code> como se ve a continuación.</p>
-<div id="7b18bb11" class="cell" data-execution_count="19">
+<div id="4c9cf57b" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>hy <span class="op">=</span> arbol.predict(G)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>El error en el conjunto de prueba <span class="math inline">\(\mathcal G\)</span> es <span class="math inline">\(0.1530\)</span>, mientras que un clasificador que siempre responde que la persona no tiene diabetes tiene un error de <span class="math inline">\(0.0911\)</span>. Se puede comparar este error con otros algoritmos utilizados en este problema como clasificadores paramétricos basados en distribuciones Gaussianas (<a href="06Parametricos.html#sec-gaussiana-perf-salud" class="quarto-xref"><span>Sección 6.7.3</span></a>). La siguiente instrucción muestra el cálculo del error.</p>
-<div id="5b381b38" class="cell" data-execution_count="21">
+<div id="74a547f6" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>error <span class="op">=</span> (y_g <span class="op">!=</span> hy).mean()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Un dato interesante, considerando los parámetros con los que se inicializó el árbol, entonces este hizo que todas las hojas fueran puras, es decir, con entropía cero. Por lo tanto el error de clasificación en el conjunto de entrenamiento <span class="math inline">\(\mathcal T\)</span> es cero, como se puede verificar con el siguiente código.</p>
-<div id="5e65d837" class="cell" data-execution_count="22">
+<div id="f275bcd0" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">float</span>((y_t <span class="op">!=</span> arbol.predict(T)).mean())</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="22">
 <pre><code>0.0</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Actividad
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Con el problema de focalización (<a href="21ConjuntosDatos.html#sec-datos-pobreza" class="quarto-xref"><span>Sección B.1.1</span></a>), que se encuentra en el archivo <code>enigh_pobreza.csv.gz</code> del release <code>datos-v1</code>, entrene árboles de decisión para predecir si un hogar es pobre por ingresos (<code>pobre_ingresos</code>). Quite la columna <code>factor</code>, convierta las variables de texto en indicadoras con <code>pd.get_dummies</code> y haga una partición estratificada como la de esta sección. Varíe <code>max_depth</code> de <span class="math inline">\(1\)</span> a <span class="math inline">\(25\)</span> y dibuje el error en <span class="math inline">\(\mathcal T\)</span> y en <span class="math inline">\(\mathcal G\)</span> contra la profundidad, para observar a partir de qué profundidad el error de entrenamiento sigue bajando mientras el de prueba ya no mejora. Dibuje con <code>tree.plot_tree</code> el árbol de profundidad <span class="math inline">\(3\)</span> y lea sus reglas. Discuta si un árbol de esa profundidad podría servir como la prueba de medios sustituta de la <a href="03Regresion.html#sec-regresion-focalizacion" class="quarto-xref"><span>Sección 3.9</span></a>, que un encuestador aplica en campo, cuánto error se sacrifica respecto al árbol con la mejor profundidad y qué variables tendría que verificar el programa.</p>
+</div>
 </div>
 </div>
 </section>
@@ -654,12 +670,12 @@ Nota
 <section id="sec-arboles-regresion" class="level2" data-number="10.3">
 <h2 data-number="10.3" class="anchored" data-anchor-id="sec-arboles-regresion"><span class="header-section-number">10.3</span> Regresión</h2>
 <p>Los árboles de decisión aplicados a problemas de regresión siguen una idea equivalente a los desarrollados en problemas de clasificación. Para ejemplificar las diferencias se utiliza el siguiente problema sintético, el cual corresponde a la suma de un seno y un coseno como se muestra a continuación.</p>
-<div id="c1ce353a" class="cell" data-execution_count="23">
+<div id="6b6fdcfa" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">100</span>)</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.sin(X) <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> np.cos(X <span class="op">*</span> <span class="fl">3.</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Con este problema se genera un árbol de decisión utilizando la siguiente instrucción. El método <code>fit</code> espera recibir un arreglo en dos dimensiones por eso se usa la función <code>np.atleast_2d</code> y se calcula la transpuesta siguiendo el formato esperado. Se observa el uso del parámetro <code>max_depth</code> para limitar la profundidad del árbol de decisión.</p>
-<div id="c6919545" class="cell" data-execution_count="24">
+<div id="c291c4d1" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>arbol <span class="op">=</span> tree.DecisionTreeRegressor(max_depth<span class="op">=</span><span class="dv">3</span>).fit(np.atleast_2d(X).T, y)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>El árbol de decisión obtenido se muestra en la <a href="#fig-arboles-regresion" class="quarto-xref">Figura&nbsp;<span>10.4</span></a>. La información que se muestra en cada nodo interno es equivalente a la mostrada en los árboles de clasificación. La diferencia es que en los árboles de regresión se muestra el promedio (<code>value</code>) de las salidas que llegan a ese nodo y en regresión es la frecuencia de clases. Se observa que si la entrada es <span class="math inline">\(x=-4.5\)</span> entonces la respuesta la da el nodo #4 con un valor de <span class="math inline">\(1.088.\)</span></p>
@@ -710,7 +726,7 @@ Figura&nbsp;10.5: Problema de regresión
 <section id="entrenamiento" class="level3" data-number="10.3.2">
 <h3 data-number="10.3.2" class="anchored" data-anchor-id="entrenamiento"><span class="header-section-number">10.3.2</span> Entrenamiento</h3>
 <p>Con respecto al proceso de entrenamiento la diferencia entre clasificación y regresión se encuentra en la función de costo que guía el proceso de optimización. En el caso de clasificación la función de costo era la esperanza de la entropía. Por otro lado, en regresión una función de costo utilizada es la varianza que es el error cuadrático que se muestra en los nodos. Para ejemplificar el uso de esta función de costo se utilizan los datos de Territorio (<a href="21ConjuntosDatos.html#sec-datos-territorio" class="quarto-xref"><span>Sección B.1.5</span></a>) para aproximar el grado promedio de escolaridad de una AGEB de Aguascalientes con la composición de establecimientos del DENUE, tal y como se muestra en las siguientes instrucciones.</p>
-<div id="795e4fdc" class="cell" data-execution_count="27">
+<div id="54a3d160" class="cell" data-execution_count="27">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>territorio <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/censo_denue_territorio.csv'</span>)</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> territorio.drop(columns<span class="op">=</span>[<span class="st">'clave_ageb'</span>, <span class="st">'municipio'</span>,</span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>                             <span class="st">'grado_promedio_escolaridad'</span>,</span>
@@ -723,7 +739,7 @@ Figura&nbsp;10.5: Problema de regresión
 <span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>                                  random_state<span class="op">=</span><span class="dv">0</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Con los datos de entrenamiento se genera el siguiente árbol de decisión para regresión. Solamente se muestra la información de la raíz y sus dos hijos.</p>
-<div id="34399b2e" class="cell" data-execution_count="28">
+<div id="1b5e99b1" class="cell" data-execution_count="28">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>arbol <span class="op">=</span> tree.DecisionTreeRegressor(random_state<span class="op">=</span><span class="dv">0</span>).fit(T, y_t)</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> tree.plot_tree(arbol, max_depth<span class="op">=</span><span class="dv">1</span>, feature_names<span class="op">=</span>columnas)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
@@ -736,7 +752,7 @@ Figura&nbsp;10.5: Problema de regresión
 </div>
 <p>En la raíz se observa los parámetros de la función de corte. Se selecciona la variable <code>est_servicios_profesionales</code> y se envían <span class="math inline">\(243\)</span> elementos al hijo izquierdo y los otros <span class="math inline">\(50\)</span> al hijo derecho.</p>
 <p>El siguiente método implementa la función de corte para regresión se puede observar que la única diferencia con la función <code>corte_var</code> definida en clasificación (<a href="#sec-arboles-clasificacion" class="quarto-xref"><span>Sección 10.2</span></a>) es que la entropía <code>H</code> se cambia por la varianza <code>np.var</code>.</p>
-<div id="2ec8f6fe" class="cell" data-execution_count="30">
+<div id="49bb34f8" class="cell" data-execution_count="30">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> corte_var(response):</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    mejor <span class="op">=</span> (np.inf, <span class="va">None</span>)</span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    D_m <span class="op">=</span> response.shape[<span class="dv">0</span>]</span>
@@ -752,7 +768,7 @@ Figura&nbsp;10.5: Problema de regresión
 <span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mejor    </span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La función <code>corte_var</code> de regresión se utiliza para encontrar el punto de corte en los datos del conjunto de entrenamiento de la siguiente manera. En la primera línea se ordenan las variables independientes y en la segunda línea se itera por todas las variables independientes para calcular el corte con costo mínimo.</p>
-<div id="0d40ed98" class="cell" data-execution_count="31">
+<div id="463c4a37" class="cell" data-execution_count="31">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>orden <span class="op">=</span> T.argsort(axis<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> [corte_var(y_t[orden[:, x]]) <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(T.shape[<span class="dv">1</span>])]</span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>pp([(<span class="bu">round</span>(<span class="bu">float</span>(c), <span class="dv">4</span>), <span class="bu">int</span>(j)) <span class="cf">for</span> c, j <span class="kw">in</span> res])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -768,6 +784,22 @@ Figura&nbsp;10.5: Problema de regresión
 </div>
 </div>
 <p>El resultado de ejecutar el código anterior se muestra a continuación, donde se observa que el costo mínimo corresponde a la variable con índice 21, es decir, <code>est_servicios_profesionales</code>, tal y como se muestra en la raíz de la figura anterior.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Actividad
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Use el conjunto Territorio (<a href="21ConjuntosDatos.html#sec-datos-territorio" class="quarto-xref"><span>Sección B.1.5</span></a>), que se encuentra en el archivo <code>censo_denue_territorio.csv</code> del release <code>datos-v1</code>, para predecir el porcentaje de población sin servicio de salud (<code>pct_sin_servicio_salud</code>) de cada AGEB con un <code>DecisionTreeRegressor</code> de profundidad <span class="math inline">\(3\)</span>. Descarte los AGEB que tienen vacío ese porcentaje y use como variables predictoras las mismas columnas que en esta sección. Repita la partición en entrenamiento y prueba con cinco valores distintos de <code>random_state</code> y, para cada árbol, anote la variable y el umbral de la raíz y de sus dos hijos, el error en prueba y la predicción para un mismo AGEB, por ejemplo el primero del archivo. Observe cuántas veces cambia la variable de la raíz y cuánto cambia la predicción del mismo AGEB aunque el error en prueba sea parecido. Discuta qué implica esta inestabilidad si una dependencia de salud quisiera usar las reglas del árbol para justificar a qué AGEB lleva primero sus servicios.</p>
+</div>
+</div>
+</div>
 </section>
 </section>
 <section id="sec-resumen-arboles" class="level2" data-number="10.4">
@@ -1532,124 +1564,136 @@ Quinlan, J. R. 1986. <span>«Induction of decision trees»</span>. <em>Machine L
 <span id="cb29-325"><a href="#cb29-325" aria-hidden="true" tabindex="-1"></a><span class="bu">float</span>((y_t <span class="op">!=</span> arbol.predict(T)).mean())</span>
 <span id="cb29-326"><a href="#cb29-326" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb29-327"><a href="#cb29-327" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-328"><a href="#cb29-328" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-329"><a href="#cb29-329" aria-hidden="true" tabindex="-1"></a><span class="fu">## Regresión {#sec-arboles-regresion}</span></span>
+<span id="cb29-328"><a href="#cb29-328" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb29-329"><a href="#cb29-329" aria-hidden="true" tabindex="-1"></a><span class="fu">### Actividad</span></span>
 <span id="cb29-330"><a href="#cb29-330" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-331"><a href="#cb29-331" aria-hidden="true" tabindex="-1"></a>Los árboles de decisión aplicados a problemas de regresión siguen una idea equivalente a los desarrollados en problemas de clasificación. Para ejemplificar las diferencias se utiliza el siguiente problema sintético, el cual corresponde a la suma de un seno y un coseno como se muestra a continuación. </span>
-<span id="cb29-332"><a href="#cb29-332" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-335"><a href="#cb29-335" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb29-336"><a href="#cb29-336" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
-<span id="cb29-337"><a href="#cb29-337" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">100</span>)</span>
-<span id="cb29-338"><a href="#cb29-338" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.sin(X) <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> np.cos(X <span class="op">*</span> <span class="fl">3.</span>)</span>
-<span id="cb29-339"><a href="#cb29-339" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb29-340"><a href="#cb29-340" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-341"><a href="#cb29-341" aria-hidden="true" tabindex="-1"></a>Con este problema se genera un árbol de decisión utilizando la siguiente instrucción. El método <span class="in">`fit`</span> espera recibir un arreglo en dos dimensiones por eso se usa la función <span class="in">`np.atleast_2d`</span> y se calcula la transpuesta siguiendo el formato esperado. Se observa el uso del parámetro <span class="in">`max_depth`</span> para limitar la profundidad del árbol de decisión. </span>
-<span id="cb29-342"><a href="#cb29-342" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-345"><a href="#cb29-345" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb29-346"><a href="#cb29-346" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
-<span id="cb29-347"><a href="#cb29-347" aria-hidden="true" tabindex="-1"></a>arbol <span class="op">=</span> tree.DecisionTreeRegressor(max_depth<span class="op">=</span><span class="dv">3</span>).fit(np.atleast_2d(X).T, y)</span>
-<span id="cb29-348"><a href="#cb29-348" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb29-349"><a href="#cb29-349" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-350"><a href="#cb29-350" aria-hidden="true" tabindex="-1"></a>El árbol de decisión obtenido se muestra en la @fig-arboles-regresion. La información que se muestra en cada nodo interno es equivalente a la mostrada en los árboles de clasificación. La diferencia es que en los árboles de regresión se muestra el promedio (<span class="in">`value`</span>) de las salidas que llegan a ese nodo y en regresión es la frecuencia de clases. Se observa que si la entrada es $x=-4.5$ entonces la respuesta la da el nodo #4 con un valor de $1.088.$</span>
-<span id="cb29-351"><a href="#cb29-351" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-354"><a href="#cb29-354" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb29-355"><a href="#cb29-355" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
-<span id="cb29-356"><a href="#cb29-356" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: Árbol de Regresión</span></span>
-<span id="cb29-357"><a href="#cb29-357" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-arboles-regresion</span></span>
-<span id="cb29-358"><a href="#cb29-358" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> tree.plot_tree(arbol, node_ids<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb29-359"><a href="#cb29-359" aria-hidden="true" tabindex="-1"></a>                   feature_names<span class="op">=</span>[<span class="st">'x'</span>], label<span class="op">=</span><span class="st">'root'</span>)</span>
-<span id="cb29-360"><a href="#cb29-360" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb29-361"><a href="#cb29-361" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-362"><a href="#cb29-362" aria-hidden="true" tabindex="-1"></a><span class="fu">### Predicción</span></span>
-<span id="cb29-363"><a href="#cb29-363" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-364"><a href="#cb29-364" aria-hidden="true" tabindex="-1"></a>El árbol anterior se usa para predecir todos los puntos del conjunto de entrenamiento, el resultado se muestra en la @fig-arboles-regresion-func. Se observa que la predicción es discreta, son escalones y esto es porque las hojas predicen el promedio de los valores que llegaron hasta ahí, en este caso el árbol tiene 8 hojas entonces a lo más ese árbol puede predecir 8 valores distintos. </span>
-<span id="cb29-365"><a href="#cb29-365" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-368"><a href="#cb29-368" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb29-369"><a href="#cb29-369" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
-<span id="cb29-370"><a href="#cb29-370" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: Problema de regresión</span></span>
-<span id="cb29-371"><a href="#cb29-371" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-arboles-regresion-func</span></span>
-<span id="cb29-372"><a href="#cb29-372" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(<span class="bu">dict</span>(X<span class="op">=</span>X, y<span class="op">=</span>y, </span>
-<span id="cb29-373"><a href="#cb29-373" aria-hidden="true" tabindex="-1"></a>                       predicción<span class="op">=</span>arbol.predict(np.atleast_2d(X).T)))</span>
-<span id="cb29-374"><a href="#cb29-374" aria-hidden="true" tabindex="-1"></a>df.set_index(<span class="st">'X'</span>, inplace<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb29-375"><a href="#cb29-375" aria-hidden="true" tabindex="-1"></a>sns.relplot(df, kind<span class="op">=</span><span class="st">'line'</span>)</span>
-<span id="cb29-376"><a href="#cb29-376" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb29-377"><a href="#cb29-377" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-378"><a href="#cb29-378" aria-hidden="true" tabindex="-1"></a><span class="fu">### Entrenamiento</span></span>
-<span id="cb29-379"><a href="#cb29-379" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-380"><a href="#cb29-380" aria-hidden="true" tabindex="-1"></a>Con respecto al proceso de entrenamiento la diferencia entre clasificación y regresión se encuentra en la función de costo que guía el proceso de optimización. En el caso de clasificación la función de costo era la esperanza de la entropía. Por otro lado, en regresión una función de costo utilizada es la varianza que es el error cuadrático que se muestra en los nodos. Para ejemplificar el uso de esta función de costo se utilizan los datos de Territorio (@sec-datos-territorio) para aproximar el grado promedio de escolaridad de una AGEB de Aguascalientes con la composición de establecimientos del DENUE, tal y como se muestra en las siguientes instrucciones. </span>
-<span id="cb29-381"><a href="#cb29-381" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-384"><a href="#cb29-384" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb29-385"><a href="#cb29-385" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
-<span id="cb29-386"><a href="#cb29-386" aria-hidden="true" tabindex="-1"></a>territorio <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/censo_denue_territorio.csv'</span>)</span>
-<span id="cb29-387"><a href="#cb29-387" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> territorio.drop(columns<span class="op">=</span>[<span class="st">'clave_ageb'</span>, <span class="st">'municipio'</span>,</span>
-<span id="cb29-388"><a href="#cb29-388" aria-hidden="true" tabindex="-1"></a>                             <span class="st">'grado_promedio_escolaridad'</span>,</span>
-<span id="cb29-389"><a href="#cb29-389" aria-hidden="true" tabindex="-1"></a>                             <span class="st">'pct_viv_internet'</span>,</span>
-<span id="cb29-390"><a href="#cb29-390" aria-hidden="true" tabindex="-1"></a>                             <span class="st">'pct_sin_servicio_salud'</span>,</span>
-<span id="cb29-391"><a href="#cb29-391" aria-hidden="true" tabindex="-1"></a>                             <span class="st">'pct_jefatura_femenina'</span>])</span>
-<span id="cb29-392"><a href="#cb29-392" aria-hidden="true" tabindex="-1"></a>columnas <span class="op">=</span> X.columns</span>
-<span id="cb29-393"><a href="#cb29-393" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> territorio[<span class="st">'grado_promedio_escolaridad'</span>].to_numpy()</span>
-<span id="cb29-394"><a href="#cb29-394" aria-hidden="true" tabindex="-1"></a>T, G, y_t, y_g <span class="op">=</span> train_test_split(X.to_numpy(), y, test_size<span class="op">=</span><span class="fl">0.2</span>,</span>
-<span id="cb29-395"><a href="#cb29-395" aria-hidden="true" tabindex="-1"></a>                                  random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb29-396"><a href="#cb29-396" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb29-397"><a href="#cb29-397" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-398"><a href="#cb29-398" aria-hidden="true" tabindex="-1"></a>Con los datos de entrenamiento se genera el siguiente árbol de decisión para regresión. Solamente se muestra la información de la raíz y sus dos hijos. </span>
-<span id="cb29-399"><a href="#cb29-399" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-402"><a href="#cb29-402" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb29-403"><a href="#cb29-403" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
-<span id="cb29-404"><a href="#cb29-404" aria-hidden="true" tabindex="-1"></a>arbol <span class="op">=</span> tree.DecisionTreeRegressor(random_state<span class="op">=</span><span class="dv">0</span>).fit(T, y_t)</span>
-<span id="cb29-405"><a href="#cb29-405" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> tree.plot_tree(arbol, max_depth<span class="op">=</span><span class="dv">1</span>, feature_names<span class="op">=</span>columnas)</span>
-<span id="cb29-406"><a href="#cb29-406" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb29-407"><a href="#cb29-407" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-410"><a href="#cb29-410" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb29-411"><a href="#cb29-411" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb29-412"><a href="#cb29-412" aria-hidden="true" tabindex="-1"></a>var_raiz_f <span class="op">=</span> Markdown(<span class="ss">f'`</span><span class="sc">{</span>columnas[arbol.tree_.feature[<span class="dv">0</span>]]<span class="sc">}</span><span class="ss">`'</span>)</span>
-<span id="cb29-413"><a href="#cb29-413" aria-hidden="true" tabindex="-1"></a>n_izq_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>arbol<span class="sc">.</span>tree_<span class="sc">.</span>n_node_samples[<span class="dv">1</span>]<span class="sc">}</span><span class="ss">$'</span>)</span>
-<span id="cb29-414"><a href="#cb29-414" aria-hidden="true" tabindex="-1"></a>n_der_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>arbol<span class="sc">.</span>tree_<span class="sc">.</span>n_node_samples[<span class="dv">2</span>]<span class="sc">}</span><span class="ss">$'</span>)</span>
-<span id="cb29-415"><a href="#cb29-415" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb29-416"><a href="#cb29-416" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-417"><a href="#cb29-417" aria-hidden="true" tabindex="-1"></a>En la raíz se observa los parámetros de la función de corte. Se selecciona la variable <span class="in">`{python} var_raiz_f`</span> y se envían <span class="in">`{python} n_izq_f`</span> elementos al hijo izquierdo y los otros <span class="in">`{python} n_der_f`</span> al hijo derecho. </span>
-<span id="cb29-418"><a href="#cb29-418" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-419"><a href="#cb29-419" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-420"><a href="#cb29-420" aria-hidden="true" tabindex="-1"></a>El siguiente método implementa la función de corte para regresión se puede observar que la única diferencia con la función <span class="in">`corte_var`</span> definida en clasificación (@sec-arboles-clasificacion) es que la entropía <span class="in">`H`</span> se cambia por la varianza <span class="in">`np.var`</span>. </span>
-<span id="cb29-421"><a href="#cb29-421" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-424"><a href="#cb29-424" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb29-425"><a href="#cb29-425" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
-<span id="cb29-426"><a href="#cb29-426" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> corte_var(response):</span>
-<span id="cb29-427"><a href="#cb29-427" aria-hidden="true" tabindex="-1"></a>    mejor <span class="op">=</span> (np.inf, <span class="va">None</span>)</span>
-<span id="cb29-428"><a href="#cb29-428" aria-hidden="true" tabindex="-1"></a>    D_m <span class="op">=</span> response.shape[<span class="dv">0</span>]</span>
-<span id="cb29-429"><a href="#cb29-429" aria-hidden="true" tabindex="-1"></a>    corte <span class="op">=</span> np.where(np.diff(response))[<span class="dv">0</span>] <span class="op">+</span> <span class="dv">1</span></span>
-<span id="cb29-430"><a href="#cb29-430" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> corte:</span>
-<span id="cb29-431"><a href="#cb29-431" aria-hidden="true" tabindex="-1"></a>        izq <span class="op">=</span> response[:j]</span>
-<span id="cb29-432"><a href="#cb29-432" aria-hidden="true" tabindex="-1"></a>        der <span class="op">=</span> response[j:]</span>
-<span id="cb29-433"><a href="#cb29-433" aria-hidden="true" tabindex="-1"></a>        a <span class="op">=</span> (izq.shape[<span class="dv">0</span>] <span class="op">/</span> D_m) <span class="op">*</span> np.var(izq)</span>
-<span id="cb29-434"><a href="#cb29-434" aria-hidden="true" tabindex="-1"></a>        b <span class="op">=</span> (der.shape[<span class="dv">0</span>] <span class="op">/</span> D_m) <span class="op">*</span> np.var(der)</span>
-<span id="cb29-435"><a href="#cb29-435" aria-hidden="true" tabindex="-1"></a>        perf <span class="op">=</span> a <span class="op">+</span> b</span>
-<span id="cb29-436"><a href="#cb29-436" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> perf <span class="op">&lt;</span> mejor[<span class="dv">0</span>]:</span>
-<span id="cb29-437"><a href="#cb29-437" aria-hidden="true" tabindex="-1"></a>          mejor <span class="op">=</span> (perf, j)</span>
-<span id="cb29-438"><a href="#cb29-438" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mejor    </span>
-<span id="cb29-439"><a href="#cb29-439" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb29-440"><a href="#cb29-440" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-441"><a href="#cb29-441" aria-hidden="true" tabindex="-1"></a>La función <span class="in">`corte_var`</span> de regresión se utiliza para encontrar el punto de corte en los datos del conjunto de entrenamiento de la siguiente manera. En la primera línea se ordenan las variables independientes y en la segunda línea se itera por todas las variables independientes para calcular el corte con costo mínimo. </span>
-<span id="cb29-442"><a href="#cb29-442" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-445"><a href="#cb29-445" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb29-446"><a href="#cb29-446" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
-<span id="cb29-447"><a href="#cb29-447" aria-hidden="true" tabindex="-1"></a>orden <span class="op">=</span> T.argsort(axis<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb29-448"><a href="#cb29-448" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> [corte_var(y_t[orden[:, x]]) <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(T.shape[<span class="dv">1</span>])]</span>
-<span id="cb29-449"><a href="#cb29-449" aria-hidden="true" tabindex="-1"></a>pp([(<span class="bu">round</span>(<span class="bu">float</span>(c), <span class="dv">4</span>), <span class="bu">int</span>(j)) <span class="cf">for</span> c, j <span class="kw">in</span> res])</span>
-<span id="cb29-450"><a href="#cb29-450" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb29-451"><a href="#cb29-451" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-454"><a href="#cb29-454" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb29-455"><a href="#cb29-455" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb29-456"><a href="#cb29-456" aria-hidden="true" tabindex="-1"></a>var_min_f <span class="op">=</span> Markdown(<span class="ss">f'`</span><span class="sc">{</span>columnas[np.argmin(res, axis<span class="op">=</span><span class="dv">0</span>)[<span class="dv">0</span>]]<span class="sc">}</span><span class="ss">`'</span>)</span>
-<span id="cb29-457"><a href="#cb29-457" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb29-458"><a href="#cb29-458" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-459"><a href="#cb29-459" aria-hidden="true" tabindex="-1"></a>El resultado de ejecutar el código anterior se muestra a continuación, donde se observa que el costo mínimo corresponde a la variable con índice <span class="in">`{python} int(np.argmin(res, axis=0)[0])`</span>, es decir, <span class="in">`{python} var_min_f`</span>, tal y como se muestra en la raíz de la figura anterior. </span>
-<span id="cb29-460"><a href="#cb29-460" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-461"><a href="#cb29-461" aria-hidden="true" tabindex="-1"></a><span class="fu">## Resumen {#sec-resumen-arboles}</span></span>
-<span id="cb29-462"><a href="#cb29-462" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-463"><a href="#cb29-463" aria-hidden="true" tabindex="-1"></a>Un árbol de decisión divide el espacio de las variables mediante particiones recursivas y asigna una predicción a cada región. En clasificación (@sec-arboles-clasificacion) cada partición se elige para reducir una medida de impureza como la entropía o Gini (@sec-clasificacion-entrenamiento), y la predicción se obtiene recorriendo el árbol desde la raíz (@sec-arboles-prediccion). En regresión la idea es la misma, pero cada región predice un valor numérico (@fig-arboles-regresion). La profundidad máxima controla la complejidad del modelo, de modo que un árbol muy profundo se ajusta a los datos de entrenamiento y generaliza mal, mientras que uno muy somero no captura la estructura del problema. Además, los árboles son inestables, pues un cambio pequeño en los datos puede producir un árbol distinto.</span>
+<span id="cb29-331"><a href="#cb29-331" aria-hidden="true" tabindex="-1"></a>Con el problema de focalización (@sec-datos-pobreza), que se encuentra en el archivo <span class="in">`enigh_pobreza.csv.gz`</span> del release <span class="in">`datos-v1`</span>, entrene árboles de decisión para predecir si un hogar es pobre por ingresos (<span class="in">`pobre_ingresos`</span>). Quite la columna <span class="in">`factor`</span>, convierta las variables de texto en indicadoras con <span class="in">`pd.get_dummies`</span> y haga una partición estratificada como la de esta sección. Varíe <span class="in">`max_depth`</span> de $1$ a $25$ y dibuje el error en $\mathcal T$ y en $\mathcal G$ contra la profundidad, para observar a partir de qué profundidad el error de entrenamiento sigue bajando mientras el de prueba ya no mejora. Dibuje con <span class="in">`tree.plot_tree`</span> el árbol de profundidad $3$ y lea sus reglas. Discuta si un árbol de esa profundidad podría servir como la prueba de medios sustituta de la @sec-regresion-focalizacion, que un encuestador aplica en campo, cuánto error se sacrifica respecto al árbol con la mejor profundidad y qué variables tendría que verificar el programa.</span>
+<span id="cb29-332"><a href="#cb29-332" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb29-333"><a href="#cb29-333" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-334"><a href="#cb29-334" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-335"><a href="#cb29-335" aria-hidden="true" tabindex="-1"></a><span class="fu">## Regresión {#sec-arboles-regresion}</span></span>
+<span id="cb29-336"><a href="#cb29-336" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-337"><a href="#cb29-337" aria-hidden="true" tabindex="-1"></a>Los árboles de decisión aplicados a problemas de regresión siguen una idea equivalente a los desarrollados en problemas de clasificación. Para ejemplificar las diferencias se utiliza el siguiente problema sintético, el cual corresponde a la suma de un seno y un coseno como se muestra a continuación. </span>
+<span id="cb29-338"><a href="#cb29-338" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-341"><a href="#cb29-341" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-342"><a href="#cb29-342" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-343"><a href="#cb29-343" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">100</span>)</span>
+<span id="cb29-344"><a href="#cb29-344" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.sin(X) <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> np.cos(X <span class="op">*</span> <span class="fl">3.</span>)</span>
+<span id="cb29-345"><a href="#cb29-345" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-346"><a href="#cb29-346" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-347"><a href="#cb29-347" aria-hidden="true" tabindex="-1"></a>Con este problema se genera un árbol de decisión utilizando la siguiente instrucción. El método <span class="in">`fit`</span> espera recibir un arreglo en dos dimensiones por eso se usa la función <span class="in">`np.atleast_2d`</span> y se calcula la transpuesta siguiendo el formato esperado. Se observa el uso del parámetro <span class="in">`max_depth`</span> para limitar la profundidad del árbol de decisión. </span>
+<span id="cb29-348"><a href="#cb29-348" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-351"><a href="#cb29-351" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-352"><a href="#cb29-352" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-353"><a href="#cb29-353" aria-hidden="true" tabindex="-1"></a>arbol <span class="op">=</span> tree.DecisionTreeRegressor(max_depth<span class="op">=</span><span class="dv">3</span>).fit(np.atleast_2d(X).T, y)</span>
+<span id="cb29-354"><a href="#cb29-354" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-355"><a href="#cb29-355" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-356"><a href="#cb29-356" aria-hidden="true" tabindex="-1"></a>El árbol de decisión obtenido se muestra en la @fig-arboles-regresion. La información que se muestra en cada nodo interno es equivalente a la mostrada en los árboles de clasificación. La diferencia es que en los árboles de regresión se muestra el promedio (<span class="in">`value`</span>) de las salidas que llegan a ese nodo y en regresión es la frecuencia de clases. Se observa que si la entrada es $x=-4.5$ entonces la respuesta la da el nodo #4 con un valor de $1.088.$</span>
+<span id="cb29-357"><a href="#cb29-357" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-360"><a href="#cb29-360" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-361"><a href="#cb29-361" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb29-362"><a href="#cb29-362" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: Árbol de Regresión</span></span>
+<span id="cb29-363"><a href="#cb29-363" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-arboles-regresion</span></span>
+<span id="cb29-364"><a href="#cb29-364" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> tree.plot_tree(arbol, node_ids<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb29-365"><a href="#cb29-365" aria-hidden="true" tabindex="-1"></a>                   feature_names<span class="op">=</span>[<span class="st">'x'</span>], label<span class="op">=</span><span class="st">'root'</span>)</span>
+<span id="cb29-366"><a href="#cb29-366" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-367"><a href="#cb29-367" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-368"><a href="#cb29-368" aria-hidden="true" tabindex="-1"></a><span class="fu">### Predicción</span></span>
+<span id="cb29-369"><a href="#cb29-369" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-370"><a href="#cb29-370" aria-hidden="true" tabindex="-1"></a>El árbol anterior se usa para predecir todos los puntos del conjunto de entrenamiento, el resultado se muestra en la @fig-arboles-regresion-func. Se observa que la predicción es discreta, son escalones y esto es porque las hojas predicen el promedio de los valores que llegaron hasta ahí, en este caso el árbol tiene 8 hojas entonces a lo más ese árbol puede predecir 8 valores distintos. </span>
+<span id="cb29-371"><a href="#cb29-371" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-374"><a href="#cb29-374" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-375"><a href="#cb29-375" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb29-376"><a href="#cb29-376" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: Problema de regresión</span></span>
+<span id="cb29-377"><a href="#cb29-377" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-arboles-regresion-func</span></span>
+<span id="cb29-378"><a href="#cb29-378" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(<span class="bu">dict</span>(X<span class="op">=</span>X, y<span class="op">=</span>y, </span>
+<span id="cb29-379"><a href="#cb29-379" aria-hidden="true" tabindex="-1"></a>                       predicción<span class="op">=</span>arbol.predict(np.atleast_2d(X).T)))</span>
+<span id="cb29-380"><a href="#cb29-380" aria-hidden="true" tabindex="-1"></a>df.set_index(<span class="st">'X'</span>, inplace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb29-381"><a href="#cb29-381" aria-hidden="true" tabindex="-1"></a>sns.relplot(df, kind<span class="op">=</span><span class="st">'line'</span>)</span>
+<span id="cb29-382"><a href="#cb29-382" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-383"><a href="#cb29-383" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-384"><a href="#cb29-384" aria-hidden="true" tabindex="-1"></a><span class="fu">### Entrenamiento</span></span>
+<span id="cb29-385"><a href="#cb29-385" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-386"><a href="#cb29-386" aria-hidden="true" tabindex="-1"></a>Con respecto al proceso de entrenamiento la diferencia entre clasificación y regresión se encuentra en la función de costo que guía el proceso de optimización. En el caso de clasificación la función de costo era la esperanza de la entropía. Por otro lado, en regresión una función de costo utilizada es la varianza que es el error cuadrático que se muestra en los nodos. Para ejemplificar el uso de esta función de costo se utilizan los datos de Territorio (@sec-datos-territorio) para aproximar el grado promedio de escolaridad de una AGEB de Aguascalientes con la composición de establecimientos del DENUE, tal y como se muestra en las siguientes instrucciones. </span>
+<span id="cb29-387"><a href="#cb29-387" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-390"><a href="#cb29-390" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-391"><a href="#cb29-391" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-392"><a href="#cb29-392" aria-hidden="true" tabindex="-1"></a>territorio <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/censo_denue_territorio.csv'</span>)</span>
+<span id="cb29-393"><a href="#cb29-393" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> territorio.drop(columns<span class="op">=</span>[<span class="st">'clave_ageb'</span>, <span class="st">'municipio'</span>,</span>
+<span id="cb29-394"><a href="#cb29-394" aria-hidden="true" tabindex="-1"></a>                             <span class="st">'grado_promedio_escolaridad'</span>,</span>
+<span id="cb29-395"><a href="#cb29-395" aria-hidden="true" tabindex="-1"></a>                             <span class="st">'pct_viv_internet'</span>,</span>
+<span id="cb29-396"><a href="#cb29-396" aria-hidden="true" tabindex="-1"></a>                             <span class="st">'pct_sin_servicio_salud'</span>,</span>
+<span id="cb29-397"><a href="#cb29-397" aria-hidden="true" tabindex="-1"></a>                             <span class="st">'pct_jefatura_femenina'</span>])</span>
+<span id="cb29-398"><a href="#cb29-398" aria-hidden="true" tabindex="-1"></a>columnas <span class="op">=</span> X.columns</span>
+<span id="cb29-399"><a href="#cb29-399" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> territorio[<span class="st">'grado_promedio_escolaridad'</span>].to_numpy()</span>
+<span id="cb29-400"><a href="#cb29-400" aria-hidden="true" tabindex="-1"></a>T, G, y_t, y_g <span class="op">=</span> train_test_split(X.to_numpy(), y, test_size<span class="op">=</span><span class="fl">0.2</span>,</span>
+<span id="cb29-401"><a href="#cb29-401" aria-hidden="true" tabindex="-1"></a>                                  random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb29-402"><a href="#cb29-402" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-403"><a href="#cb29-403" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-404"><a href="#cb29-404" aria-hidden="true" tabindex="-1"></a>Con los datos de entrenamiento se genera el siguiente árbol de decisión para regresión. Solamente se muestra la información de la raíz y sus dos hijos. </span>
+<span id="cb29-405"><a href="#cb29-405" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-408"><a href="#cb29-408" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-409"><a href="#cb29-409" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-410"><a href="#cb29-410" aria-hidden="true" tabindex="-1"></a>arbol <span class="op">=</span> tree.DecisionTreeRegressor(random_state<span class="op">=</span><span class="dv">0</span>).fit(T, y_t)</span>
+<span id="cb29-411"><a href="#cb29-411" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> tree.plot_tree(arbol, max_depth<span class="op">=</span><span class="dv">1</span>, feature_names<span class="op">=</span>columnas)</span>
+<span id="cb29-412"><a href="#cb29-412" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-413"><a href="#cb29-413" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-416"><a href="#cb29-416" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-417"><a href="#cb29-417" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-418"><a href="#cb29-418" aria-hidden="true" tabindex="-1"></a>var_raiz_f <span class="op">=</span> Markdown(<span class="ss">f'`</span><span class="sc">{</span>columnas[arbol.tree_.feature[<span class="dv">0</span>]]<span class="sc">}</span><span class="ss">`'</span>)</span>
+<span id="cb29-419"><a href="#cb29-419" aria-hidden="true" tabindex="-1"></a>n_izq_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>arbol<span class="sc">.</span>tree_<span class="sc">.</span>n_node_samples[<span class="dv">1</span>]<span class="sc">}</span><span class="ss">$'</span>)</span>
+<span id="cb29-420"><a href="#cb29-420" aria-hidden="true" tabindex="-1"></a>n_der_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>arbol<span class="sc">.</span>tree_<span class="sc">.</span>n_node_samples[<span class="dv">2</span>]<span class="sc">}</span><span class="ss">$'</span>)</span>
+<span id="cb29-421"><a href="#cb29-421" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-422"><a href="#cb29-422" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-423"><a href="#cb29-423" aria-hidden="true" tabindex="-1"></a>En la raíz se observa los parámetros de la función de corte. Se selecciona la variable <span class="in">`{python} var_raiz_f`</span> y se envían <span class="in">`{python} n_izq_f`</span> elementos al hijo izquierdo y los otros <span class="in">`{python} n_der_f`</span> al hijo derecho. </span>
+<span id="cb29-424"><a href="#cb29-424" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-425"><a href="#cb29-425" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-426"><a href="#cb29-426" aria-hidden="true" tabindex="-1"></a>El siguiente método implementa la función de corte para regresión se puede observar que la única diferencia con la función <span class="in">`corte_var`</span> definida en clasificación (@sec-arboles-clasificacion) es que la entropía <span class="in">`H`</span> se cambia por la varianza <span class="in">`np.var`</span>. </span>
+<span id="cb29-427"><a href="#cb29-427" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-430"><a href="#cb29-430" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-431"><a href="#cb29-431" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-432"><a href="#cb29-432" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> corte_var(response):</span>
+<span id="cb29-433"><a href="#cb29-433" aria-hidden="true" tabindex="-1"></a>    mejor <span class="op">=</span> (np.inf, <span class="va">None</span>)</span>
+<span id="cb29-434"><a href="#cb29-434" aria-hidden="true" tabindex="-1"></a>    D_m <span class="op">=</span> response.shape[<span class="dv">0</span>]</span>
+<span id="cb29-435"><a href="#cb29-435" aria-hidden="true" tabindex="-1"></a>    corte <span class="op">=</span> np.where(np.diff(response))[<span class="dv">0</span>] <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb29-436"><a href="#cb29-436" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> corte:</span>
+<span id="cb29-437"><a href="#cb29-437" aria-hidden="true" tabindex="-1"></a>        izq <span class="op">=</span> response[:j]</span>
+<span id="cb29-438"><a href="#cb29-438" aria-hidden="true" tabindex="-1"></a>        der <span class="op">=</span> response[j:]</span>
+<span id="cb29-439"><a href="#cb29-439" aria-hidden="true" tabindex="-1"></a>        a <span class="op">=</span> (izq.shape[<span class="dv">0</span>] <span class="op">/</span> D_m) <span class="op">*</span> np.var(izq)</span>
+<span id="cb29-440"><a href="#cb29-440" aria-hidden="true" tabindex="-1"></a>        b <span class="op">=</span> (der.shape[<span class="dv">0</span>] <span class="op">/</span> D_m) <span class="op">*</span> np.var(der)</span>
+<span id="cb29-441"><a href="#cb29-441" aria-hidden="true" tabindex="-1"></a>        perf <span class="op">=</span> a <span class="op">+</span> b</span>
+<span id="cb29-442"><a href="#cb29-442" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> perf <span class="op">&lt;</span> mejor[<span class="dv">0</span>]:</span>
+<span id="cb29-443"><a href="#cb29-443" aria-hidden="true" tabindex="-1"></a>          mejor <span class="op">=</span> (perf, j)</span>
+<span id="cb29-444"><a href="#cb29-444" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mejor    </span>
+<span id="cb29-445"><a href="#cb29-445" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-446"><a href="#cb29-446" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-447"><a href="#cb29-447" aria-hidden="true" tabindex="-1"></a>La función <span class="in">`corte_var`</span> de regresión se utiliza para encontrar el punto de corte en los datos del conjunto de entrenamiento de la siguiente manera. En la primera línea se ordenan las variables independientes y en la segunda línea se itera por todas las variables independientes para calcular el corte con costo mínimo. </span>
+<span id="cb29-448"><a href="#cb29-448" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-451"><a href="#cb29-451" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-452"><a href="#cb29-452" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb29-453"><a href="#cb29-453" aria-hidden="true" tabindex="-1"></a>orden <span class="op">=</span> T.argsort(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb29-454"><a href="#cb29-454" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> [corte_var(y_t[orden[:, x]]) <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(T.shape[<span class="dv">1</span>])]</span>
+<span id="cb29-455"><a href="#cb29-455" aria-hidden="true" tabindex="-1"></a>pp([(<span class="bu">round</span>(<span class="bu">float</span>(c), <span class="dv">4</span>), <span class="bu">int</span>(j)) <span class="cf">for</span> c, j <span class="kw">in</span> res])</span>
+<span id="cb29-456"><a href="#cb29-456" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb29-457"><a href="#cb29-457" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-460"><a href="#cb29-460" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb29-461"><a href="#cb29-461" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb29-462"><a href="#cb29-462" aria-hidden="true" tabindex="-1"></a>var_min_f <span class="op">=</span> Markdown(<span class="ss">f'`</span><span class="sc">{</span>columnas[np.argmin(res, axis<span class="op">=</span><span class="dv">0</span>)[<span class="dv">0</span>]]<span class="sc">}</span><span class="ss">`'</span>)</span>
+<span id="cb29-463"><a href="#cb29-463" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb29-464"><a href="#cb29-464" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-465"><a href="#cb29-465" aria-hidden="true" tabindex="-1"></a>Esa inestabilidad es un problema, pero también se puede aprovechar. Combinar muchos árboles reduce la varianza de la predicción, y es la idea de los ensambles que se presentan en @sec-ensambles.</span>
+<span id="cb29-465"><a href="#cb29-465" aria-hidden="true" tabindex="-1"></a>El resultado de ejecutar el código anterior se muestra a continuación, donde se observa que el costo mínimo corresponde a la variable con índice <span class="in">`{python} int(np.argmin(res, axis=0)[0])`</span>, es decir, <span class="in">`{python} var_min_f`</span>, tal y como se muestra en la raíz de la figura anterior. </span>
+<span id="cb29-466"><a href="#cb29-466" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-467"><a href="#cb29-467" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb29-468"><a href="#cb29-468" aria-hidden="true" tabindex="-1"></a><span class="fu">### Actividad</span></span>
+<span id="cb29-469"><a href="#cb29-469" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-470"><a href="#cb29-470" aria-hidden="true" tabindex="-1"></a>Use el conjunto Territorio (@sec-datos-territorio), que se encuentra en el archivo <span class="in">`censo_denue_territorio.csv`</span> del release <span class="in">`datos-v1`</span>, para predecir el porcentaje de población sin servicio de salud (<span class="in">`pct_sin_servicio_salud`</span>) de cada AGEB con un <span class="in">`DecisionTreeRegressor`</span> de profundidad $3$. Descarte los AGEB que tienen vacío ese porcentaje y use como variables predictoras las mismas columnas que en esta sección. Repita la partición en entrenamiento y prueba con cinco valores distintos de <span class="in">`random_state`</span> y, para cada árbol, anote la variable y el umbral de la raíz y de sus dos hijos, el error en prueba y la predicción para un mismo AGEB, por ejemplo el primero del archivo. Observe cuántas veces cambia la variable de la raíz y cuánto cambia la predicción del mismo AGEB aunque el error en prueba sea parecido. Discuta qué implica esta inestabilidad si una dependencia de salud quisiera usar las reglas del árbol para justificar a qué AGEB lleva primero sus servicios.</span>
+<span id="cb29-471"><a href="#cb29-471" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb29-472"><a href="#cb29-472" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-473"><a href="#cb29-473" aria-hidden="true" tabindex="-1"></a><span class="fu">## Resumen {#sec-resumen-arboles}</span></span>
+<span id="cb29-474"><a href="#cb29-474" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-475"><a href="#cb29-475" aria-hidden="true" tabindex="-1"></a>Un árbol de decisión divide el espacio de las variables mediante particiones recursivas y asigna una predicción a cada región. En clasificación (@sec-arboles-clasificacion) cada partición se elige para reducir una medida de impureza como la entropía o Gini (@sec-clasificacion-entrenamiento), y la predicción se obtiene recorriendo el árbol desde la raíz (@sec-arboles-prediccion). En regresión la idea es la misma, pero cada región predice un valor numérico (@fig-arboles-regresion). La profundidad máxima controla la complejidad del modelo, de modo que un árbol muy profundo se ajusta a los datos de entrenamiento y generaliza mal, mientras que uno muy somero no captura la estructura del problema. Además, los árboles son inestables, pues un cambio pequeño en los datos puede producir un árbol distinto.</span>
+<span id="cb29-476"><a href="#cb29-476" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-477"><a href="#cb29-477" aria-hidden="true" tabindex="-1"></a>Esa inestabilidad es un problema, pero también se puede aprovechar. Combinar muchos árboles reduce la varianza de la predicción, y es la idea de los ensambles que se presentan en @sec-ensambles.</span>
 </code></pre></div><button title="Copiar al portapapeles" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

@@ -233,6 +233,12 @@ while delta > 0.01:
     delta = jnp.fabs(D[-1] - D[-2]).mean()
 ```
 
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Con una muestra de $2000$ secundarias del conjunto Educación (@sec-datos-educacion), que se encuentra en el archivo `sep_f911_educacion.csv.gz` del release `datos-v1` y se obtiene con `sample(2000, random_state=0)`, ajuste el modelo `func` para predecir la tasa de abandono (`tasa_abandono`) a partir del porcentaje de repetidores (`pct_repetidores`), estandarizado con `StandardScaler` para que la tasa de aprendizaje no dependa de su escala. Además de la función `error`, que suma los errores al cuadrado, escriba una función que calcule la media del error absoluto, $\frac{1}{N}\sum_i \lvert y_i - \hat y_i \rvert$, con operaciones de `jnp` sobre todo el arreglo en lugar de `lax.fori_loop`, y obtenga su gradiente con `grad` sin derivarla a mano. Ajuste $\eta$ y el criterio de paro para cada pérdida, compare las rectas que se obtienen y observe cuál se acerca más a los planteles con abandono muy alto. Discuta qué pérdida preferiría si la predicción se usara para estimar el abandono de un plantel típico y cuál si se usara para no subestimar el abandono de los planteles que más apoyo necesitan.
+:::
+
 
 ## Regresión Logística {#sec-regresion-logistica-optimizacion}
 
@@ -339,6 +345,12 @@ suma_entropia_cruzada(_, T, y_t)
 ```
 
 En comparación el error obtenido por diferenciación automática es `{python} error_f`, por supuesto este puede variar cambiando el número de iteraciones. 
+
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Repita el entrenamiento de la regresión logística de esta sección con el problema de tamizaje de diabetes (@sec-datos-salud), que se encuentra en el archivo `ensanut_salud.csv.gz` del release `datos-v1`. La variable objetivo es `diabetes` y, para que la función `modelo` se pueda usar sin cambios, las entradas son solamente `edad` e `imc`, estandarizadas con `StandardScaler`. Entrene con $\eta$ igual a $0.001$, $0.01$, $0.1$, $1$ y $10$ durante $500$ iteraciones (puede envolver `value_and_grad` con `jit` para que cada iteración sea más rápida), dibuje la media de la entropía cruzada contra el número de iteraciones para cada valor y compare los parámetros con los que encuentra `LogisticRegression`. Observe con qué valores de $\eta$ el error todavía baja al terminar las iteraciones y con cuáles oscila o se estanca. Si la regresión se usara para ofrecer la prueba de glucosa al $20\%$ de las personas con mayor probabilidad estimada, discuta cuántas personas cambian de grupo entre el modelo entrenado con la $\eta$ más pequeña y el de `LogisticRegression`, y qué implica eso para decidir cuándo detener el entrenamiento.
+:::
 
 ## Actualización de Parámetros {#sec-actualizacion-parametros}
 

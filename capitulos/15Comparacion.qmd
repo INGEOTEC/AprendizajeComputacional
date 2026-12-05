@@ -277,6 +277,12 @@ pp(tuple(round(float(x), 4) for x in CI(samples)))
 ```
 :::
 
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Calcule intervalos de confianza para el rendimiento de Naive Bayes en el conjunto Seguridad (@sec-datos-seguridad), que se encuentra en el archivo `envipe_seguridad.csv.gz` del release `datos-v1`, donde la variable objetivo es si la persona fue víctima de un delito (`victima_delito`). Quite la columna `factor`, convierta las variables de texto en indicadoras con `pd.get_dummies` y haga la misma partición estratificada de $70\%$ y $30\%$ de esta sección. Con las predicciones en $\mathcal G$ calcule el intervalo de la exactitud con la distribución normal y los intervalos de la exactitud y del macro-recall con `StatisticSamples` y `CI`. Después repita el cálculo con una muestra de $500$ personas de $\mathcal G$ y compare el ancho de los intervalos. Discuta cuál de las dos medidas reportaría si el clasificador se usara para dirigir una campaña de prevención del delito, considerando que las víctimas son una minoría, y qué tan grande tendría que ser el conjunto de prueba de una evaluación en un solo municipio para que el intervalo sirva para tomar una decisión.
+:::
+
 ## Comparación de Algoritmos {#sec-comparacion-algoritmos-estadistica}
 
 Se han descrito varios procedimientos para conocer los intervalos de confianza de un algoritmo de aprendizaje. Es momento para describir la metodología para conocer si dos algoritmos se comportan similar en un problema dado. 
@@ -456,6 +462,12 @@ El segundo paso es conocer si la diferencia en rendimiento es significativa, en 
 diff = difference(perf)
 plot_difference(diff)
 ```
+
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Compare Naive Bayes con bosques aleatorios en el problema de focalización (@sec-datos-pobreza), que se encuentra en el archivo `enigh_pobreza.csv.gz` del release `datos-v1`, donde la variable objetivo es `pobre_ingresos`. Quite la columna `factor`, convierta las variables de texto en indicadoras con `pd.get_dummies` y, como el conjunto tiene muchos más hogares que el de Salud, use una partición estratificada de $70\%$ y $30\%$ con `random_state=1` en lugar de la validación cruzada. Con las predicciones de `GaussianNB` y de `RandomForestClassifier(random_state=0)` en $\mathcal G$ use `performance`, `plot_performance`, `difference` y `plot_difference` con el macro-recall, y repita la comparación con la cobertura de la clase de hogares pobres, es decir, `recall_score(y, hy, pos_label=1)`. Observe si las dos medidas eligen al mismo algoritmo y si la diferencia es estadísticamente significativa. Discuta qué algoritmo recomendaría para la prueba de medios sustituta de la @sec-regresion-focalizacion si el error más grave es dejar fuera a un hogar pobre y el bosque es mucho más difícil de explicar a la población.
+:::
 
 ## Resumen {#sec-resumen-comparacion}
 

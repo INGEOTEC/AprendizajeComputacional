@@ -191,6 +191,12 @@ $$
 K(\mathbf x) = (\frac{1}{\sqrt{2\pi}})^d \exp [- \frac{\lVert \mathbf x \rVert ^2}{2}].
 $$
 
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Estime la densidad de la tasa de abandono escolar de las secundarias del conjunto Educación (@sec-datos-educacion), que se encuentra en el archivo `sep_f911_educacion.csv.gz` del release `datos-v1`, con la variable `tasa_abandono` y sin ninguna otra preparación. Use la función `riesgo` para elegir el número de bins del histograma y la función `hat_f`, evaluada en una malla de $200$ puntos, con valores de $h$ que vayan de $0.1$ a $5$ puntos porcentuales, y compare las estimaciones en una misma figura. Observe qué pasa con los planteles sin abandono, que son muchos y tienen exactamente el valor cero, cuando el kernel gaussiano reparte su masa hacia valores negativos que no pueden ocurrir. Discuta qué valor de $h$ usaría si un programa de tutorías quisiera estimar la proporción de planteles con una tasa de abandono mayor a $10\%$ y por qué un $h$ demasiado grande o demasiado pequeño lleva a una mala estimación de esa proporción.
+:::
+
 ## Estimador de Densidad por Vecinos Cercanos {#sec-no-parametricos-densidad-vecinos}
 
 Dado un conjunto $\mathcal D=(x_1, \ldots, x_N)$, es decir, donde se conoce la posición de $x$ en $\mathcal D$ y una medida de distancia $d$, los $k$ vecinos cercanos a $x$, $\textsf{kNN}(x)$, se puede calcular ordenando $\mathcal D$ de la siguiente manera. Sea $(\pi_1, \pi_2, \ldots, \pi_N)$ la permutación tal que $x_{\pi_1}=\textsf{arg min}_{w \in \mathcal D} d(x, w)$, donde $w_{\pi_1} \in \mathcal D$, $\pi_2$ corresponde al segundo índice menor, y así sucesivamente. Usando esta notación los $k$ vecinos corresponden a $\textsf{kNN}(x)=(x_{\pi_1}, x_{\pi_2}, \ldots, x_{\pi_k}).$ 
@@ -402,6 +408,12 @@ La clase equivalente a `KNeighborsClassifier` para regresión es `KNeighborsRegr
 krg = KNeighborsRegressor().fit(T, y_t)
 hy = krg.predict(G)
 ```
+
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Con el conjunto Territorio (@sec-datos-territorio), que se encuentra en el archivo `censo_denue_territorio.csv` del release `datos-v1`, aproxime el porcentaje de viviendas con internet (`pct_viv_internet`) de cada AGEB con `KNeighborsRegressor`. Descarte los AGEB que tienen vacío ese porcentaje, use como variables predictoras las mismas columnas que en esta sección y estandarícelas con las estadísticas del conjunto de entrenamiento. Separe una parte de $\mathcal T$ como conjunto de validación con `train_test_split`, mida la media del error absoluto en validación para $k$ de $1$ a $50$ y, con el $k$ elegido, mida el error en $\mathcal G$. Dibuje el error de validación contra $k$ y observe con qué valores de $k$ el modelo se ajusta al ruido y con cuáles predice casi el promedio para todos los AGEB. Discuta qué $k$ usaría un programa de conectividad que quiere identificar a los AGEB con menos acceso a internet y qué les pasa a las predicciones de los AGEB más rezagados cuando $k$ es grande.
+:::
 
 ## Resumen {#sec-resumen-no-parametricos}
 

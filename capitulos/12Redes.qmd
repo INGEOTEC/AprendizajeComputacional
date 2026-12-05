@@ -671,6 +671,12 @@ r2_act.plot(comp_legend='Comparación',
 ```
 :::
 
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Con el conjunto Territorio (@sec-datos-territorio), que se encuentra en el archivo `censo_denue_territorio.csv` del release `datos-v1`, entrene la red de esta sección para aproximar el grado promedio de escolaridad (`grado_promedio_escolaridad`) de cada AGEB. Se descartan `clave_ageb`, `municipio` y los tres indicadores censales adicionales, y la preparación es la misma que la de los datos de abandono, es decir, partición con `random_state=0`, entradas estandarizadas y variable dependiente normalizada con `mu` y `sigma`. Como el conjunto tiene pocos cientos de AGEB, la red $\mathbb R^{d} \rightarrow \mathbb R^{32} \rightarrow \mathbb R^{16} \rightarrow \mathbb R$ puede ajustarse al ruido del conjunto de entrenamiento. Entrénela durante $2000$ épocas con `optax.adam` y con `optax.adamw`, que en cada actualización encoge los pesos en proporción al parámetro `weight_decay`, una regularización parecida a la de Ridge (@sec-ridge), con valores de $10^{-3}$, $10^{-2}$ y $10^{-1}$. Compare su $R^2$ en el conjunto de prueba con `CompStats` junto con el de una regresión lineal y observe si la regularización acerca la red a la regresión lineal o la mejora. Discuta si un gobierno municipal que quiere aproximar la escolaridad de los AGEB entre censos tiene razones para preferir la red regularizada sobre la regresión lineal.
+:::
+
 ## Resumen {#sec-resumen-redes-neuronales}
 
 Una red neuronal se construye componiendo funciones simples. La regresión logística multinomial (@sec-regresion-logistica-multinomial) es el punto de partida, y el perceptrón (@sec-preceptron) es una unidad que calcula una combinación lineal de las entradas. Componer perceptrones lineales no agrega capacidad, y por eso el perceptrón multicapa incluye una función de activación no lineal. La elección de esa función importa, pues algunas provocan el desvanecimiento del gradiente que impide entrenar redes profundas. Los parámetros se ajustan con las herramientas de @sec-optimizacion, y el método Adam (@sec-adam) es un ejemplo de regla de actualización que suele converger más rápido que el descenso por gradiente simple. El mismo marco sirve para clasificación y para regresión (@sec-redes-neuronales-regresion).
