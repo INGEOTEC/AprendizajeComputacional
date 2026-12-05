@@ -27,7 +27,7 @@ from IPython.display import Markdown
 sns.set_style('whitegrid')
 ```
 
-## Introducción {#sec-intro-02}
+## Introducción {#sec-intro-teoria-decision}
 
 Al diseñar una solución a un problema particular lo mejor que uno puede esperar es tener una certeza absoluta sobre la respuesta dada. Por ejemplo, si uno diseña un algoritmo que ordene un conjunto de números uno espera que ese algoritmo siempre regrese el orden correcto independientemente de la entrada dada, es más, un algoritmo de ordenamiento que en ocasiones se equivoca se consideraría de manera estricta erróneo.
 
@@ -41,11 +41,11 @@ Se pueden tratar las variables $x$ y $y$ de $\mathcal D$ como dos variables alea
 
 ### Ejemplos
 
-Por ejemplo, en un problema de clasificación binaria se tiene que la respuesta tiene dos posibles valores, e.g., $\mathcal Y=\{0, 1\}$. Entonces el problema es saber si dada una entrada $x$ el valor de la respuesta es $1$ o $0$. Utilizando probabilidad la pregunta quedaría como conocer la probabilidad de que $\mathcal Y=1$ o $\mathcal Y=0$ cuando se observa $\mathcal X=x$, es decir, encontrar $\mathbb P(\mathcal Y=1 \mid \mathcal X=x)$ y compararlo contra $\mathbb P(\mathcal Y=0 \mid \mathcal X=x)$. Tomando en cuenta estos valores de probabilidad se puede concluir el valor de la salida dado que $\mathcal X=x$. También está el caso que las probabilidades sean iguales, e.g., si $\mathbb P(\mathcal Y=1 \mid \mathcal X=x)=\mathbb P(\mathcal Y=0 \mid \mathcal X=x)=0.5$ o que su diferencia sea muy pequeña y entonces se toma la decisión de desconocer el valor de la salida.
+Por ejemplo, en un problema de clasificación binaria se tiene que la respuesta tiene dos posibles valores, por ejemplo, $\mathcal Y=\{0, 1\}$. Entonces el problema es saber si dada una entrada $x$ el valor de la respuesta es $1$ o $0$. Utilizando probabilidad la pregunta quedaría como conocer la probabilidad de que $\mathcal Y=1$ o $\mathcal Y=0$ cuando se observa $\mathcal X=x$, es decir, encontrar $\mathbb P(\mathcal Y=1 \mid \mathcal X=x)$ y compararlo contra $\mathbb P(\mathcal Y=0 \mid \mathcal X=x)$. Tomando en cuenta estos valores de probabilidad se puede concluir el valor de la salida dado que $\mathcal X=x$. También está el caso que las probabilidades sean iguales, por ejemplo, si $\mathbb P(\mathcal Y=1 \mid \mathcal X=x)=\mathbb P(\mathcal Y=0 \mid \mathcal X=x)=0.5$ o que su diferencia sea muy pequeña y entonces se toma la decisión de desconocer el valor de la salida.
 
 Para el caso de regresión ($y \in \mathbb R$), el problema se puede plantear asumiendo que $\mathcal Y$ proviene de una distribución particular cuyos parámetros están dados por la entrada $\mathcal X$. Por ejemplo, en regresión lineal se asume que $\mathcal Y$ proviene de una distribución Gaussiana con parámetros dados por $\mathcal X$, es decir, $\mathbb P(\mathcal Y \mid \mathcal X=x) = \mathcal N(g(x) + \epsilon, \sigma^2),$ donde los parámetros de la función $g$ son identificados mediante $\mathcal X$ y $\epsilon \sim \mathcal N(0, \sigma^2)$ es el error con media cero y desviación estándar $\sigma$. Con estas condiciones la salida $y$ es $\mathbb E[\mathcal Y \mid \mathcal X=x];$ asumiendo que esa variable se distribuye como una normal entonces $\mathbb E[\mathcal Y \mid \mathcal X=x]= \mathbb E[g(x) + \epsilon]=g(x) + \mathbb E[\epsilon]=g(x).$
 
-## Teorema de Bayes
+## Teorema de Bayes {#sec-teoria-decision-teorema-bayes}
 
 El problema se convierte en cómo calcular $\mathbb P(\mathcal Y \mid \mathcal X)$, lo cual se puede realizar mediante el Teorema de Bayes el cual se deriva a continuación.
 
@@ -222,7 +222,7 @@ La siguiente pregunta es conocer cuánto varía este error si se vuelve a realiz
 se_formula_f = Markdown(f"${np.sqrt(error * (1 - error) / 3000):0.4f}$")
 ```
 
-El error estándar (ver @sec-error-estandar) está definido como $\sqrt{\mathbb V(\hat \theta)}$ donde $\hat \theta$ es el valor estimado, en este caso el `error`. El error es una variable aleatoria que sigue una distribución de Bernoulli, dado que para cada ejemplo tiene dos valores $1$ que indica que en ese ejemplo el clasificador se equivocó y $0$ cuando se predice la clase correcta. El parámetro de la distribución Bernoulli, $p$, se estima como la media entonces el error estándar de $p$ corresponde al error estándar de la media (ver @sec-error-estandar-media), i.e., $\sqrt{\mathbb V(\hat p)} = \sqrt{\frac{\hat p (1 - \hat p)}{N}},$ dado que la varianza $\sigma^2$ de una distribución Bernoulli con parámetro $p$ es $p (1 - p)$. Para el ejemplo analizado el error estándar se calcula con la siguiente instrucción, teniendo un valor de `{python} se_formula_f`.
+El error estándar (ver @sec-error-estandar) está definido como $\sqrt{\mathbb V(\hat \theta)}$ donde $\hat \theta$ es el valor estimado, en este caso el `error`. El error es una variable aleatoria que sigue una distribución de Bernoulli, dado que para cada ejemplo tiene dos valores $1$ que indica que en ese ejemplo el clasificador se equivocó y $0$ cuando se predice la clase correcta. El parámetro de la distribución Bernoulli, $p$, se estima como la media entonces el error estándar de $p$ corresponde al error estándar de la media (ver @sec-error-estandar-media), es decir, $\sqrt{\mathbb V(\hat p)} = \sqrt{\frac{\hat p (1 - \hat p)}{N}},$ dado que la varianza $\sigma^2$ de una distribución Bernoulli con parámetro $p$ es $p (1 - p)$. Para el ejemplo analizado el error estándar se calcula con la siguiente instrucción, teniendo un valor de `{python} se_formula_f`.
 
 ```{python}
 #| echo: true
@@ -343,7 +343,7 @@ $$ {#eq-riesgo-01}
 
 Recordando que $\sum_k \mathbb P(\mathcal Y=k \mid \mathcal X=x) = 1$, en el caso de costo $0/1$ se puede observar que el mínimo riesgo corresponde a la clase más probable.
 
-### Acción nula {#sec-accion-nula}
+### Acción Nula {#sec-accion-nula}
 
 En algunas ocasiones es importante diseñar un procedimiento donde la acción a tomar sea el avisar que no se puede tomar una acción de manera automática y que se requiere una intervención manual.
 
@@ -366,11 +366,11 @@ R(\alpha_{K+1} \mid x) &= \sum_k^K\lambda_{(K+1)k} \mathbb P(\mathcal Y=k \mid \
 \end{split}
 $$ {#eq-riesgo-accion-nula}
 
-## Seleccionando la acción {#sec-seleccion-accion-nula}
+## Seleccionando la Acción {#sec-seleccion-accion-nula}
 
 Tomando en cuenta lo que hemos visto hasta el momento y usando como base el costo $0/1$ que incluye la acción nula, se puede observar que el riesgo de seleccionar una clase está dado por $R(\alpha_i \mid x) = 1 - \mathbb P(\mathcal Y=i \mid \mathcal X=x)$ y el riesgo de la acción nula es $R(\alpha_{K+1} \mid x) = \lambda$.
 
-En estas circunstancias se selecciona la clase $\hat y$ si es la clase con la probabilidad máxima (i.e., $\hat y = \textsf{arg max}_k \mathbb P(\mathcal Y=k \mid \mathcal X=x)$) y además $\mathbb P(\mathcal Y=\hat y \mid \mathcal X=x) > 1 - \lambda.$
+En estas circunstancias se selecciona la clase $\hat y$ si es la clase con la probabilidad máxima (es decir, $\hat y = \textsf{arg max}_k \mathbb P(\mathcal Y=k \mid \mathcal X=x)$) y además $\mathbb P(\mathcal Y=\hat y \mid \mathcal X=x) > 1 - \lambda.$
 
 
 ### Ejemplo 
@@ -431,7 +431,7 @@ hy = np.array([m[i]
 error = (y != hy).mean()
 ```
 
-El error que se tiene corresponde a `{python} Markdown(f'{error:0.4f}')` y el siguiente paso es definir un riesgo para la clase nula, e.g. $\lambda = 0.2$ y utilizarlo para saber cuáles son los elementos que cumplen con la condición $\mathbb P(\mathcal Y=\hat y \mid \mathcal X=x) > 1 - \lambda.$ Estos elementos se guardan en la variable `valid` como muestra el siguiente código. 
+El error que se tiene corresponde a `{python} Markdown(f'{error:0.4f}')` y el siguiente paso es definir un riesgo para la clase nula, por ejemplo, $\lambda = 0.2$ y utilizarlo para saber cuáles son los elementos que cumplen con la condición $\mathbb P(\mathcal Y=\hat y \mid \mathcal X=x) > 1 - \lambda.$ Estos elementos se guardan en la variable `valid` como muestra el siguiente código. 
 
 ```{python} 
 #| echo: true
@@ -536,7 +536,7 @@ fig = sns.relplot(data=pd.concat((df, df2)), kind='scatter', x='x',
 
 Hasta aquí las distribuciones eran conocidas y los costos eran abstractos. En esta sección la probabilidad $\mathbb P(\mathcal Y \mid \mathcal X)$ sale de un modelo ajustado a datos y los costos tienen un significado concreto. El problema es el de la focalización de un programa social presentado en @sec-regresion-focalizacion, donde con una *prueba de medios sustituta* se predice si un hogar es pobre a partir de características observables de la vivienda y el hogar, y con esa predicción se decide a quién entregar el apoyo. Los datos son los de Pobreza del apéndice (@sec-datos-pobreza). Es un *prediction policy problem* en el sentido de @kleinberg2015prediction, y cualquier regla de focalización comete dos tipos de error, incluir a hogares que no son pobres y excluir a hogares que sí lo son [@hanna2018universal]. La teoría de decisión dice cómo elegir la regla cuando esos dos errores no cuestan lo mismo.
 
-### Datos y probabilidades {#sec-decision-focalizacion-datos}
+### Datos y Probabilidades {#sec-decision-focalizacion-datos}
 
 La preparación de los datos y el modelo son los mismos que en @sec-regresion-focalizacion. Las variables categóricas se codifican, se separa el $20\%$ de los hogares como conjunto de prueba de manera estratificada, se estandariza con la media y la desviación estándar del conjunto de entrenamiento y se ajusta una regresión logística con penalización $L_1$ y `C=1`, es decir, con todas las variables. El modelo se describe en @sec-regresion-logistica, y aquí es una caja negra cuyo método `predict_proba` regresa, en la segunda columna, la probabilidad $\mathbb P(\mathcal Y=1 \mid \mathcal X=x)$ de que el hogar sea pobre. No se usa el factor de expansión porque la decisión es por hogar.
 
@@ -564,7 +564,7 @@ pobres_g_f = Markdown(f'${100 * yp_g.mean():0.1f}\\%$')
 
 El conjunto de prueba tiene `{python} n_g_f` hogares, de los cuales `{python} pobres_g_f` son pobres por ingresos. A diferencia del ejemplo de @sec-seleccion-accion-nula, `prob` no es la probabilidad verdadera sino una estimación, pero aun así toda la teoría anterior se aplica sustituyendo $\mathbb P(\mathcal Y=1 \mid \mathcal X=x)$ por `prob`.
 
-### Costos de inclusión y exclusión {#sec-costos-inclusion-exclusion}
+### Costos de Inclusión y Exclusión {#sec-costos-inclusion-exclusion}
 
 En @sec-riesgo el costo de equivocarse se modela con la matriz $\lambda_{ik}$, que es el costo de tomar la acción $i$ cuando la clase verdadera es $k$, y la acción que se toma es la de menor riesgo según la @eq-riesgo. En la focalización el problema tiene $K = 2$ clases y dos acciones, por lo que la matriz general se reduce a cuatro entradas.
 
@@ -672,7 +672,7 @@ ax.legend()
 _ = ax.set(xlabel='Umbral', ylabel='Costo esperado por hogar')
 ```
 
-### Cobertura contra filtraciones {#sec-cobertura-filtraciones}
+### Cobertura contra Filtraciones {#sec-cobertura-filtraciones}
 
 Cada umbral define un programa distinto y, para quien diseña el programa, las dos cifras que importan son la **cobertura** (*recall*), la proporción de hogares pobres que el programa alcanza, y las **filtraciones**, $1-$ precisión, la proporción de beneficiarios que no son pobres. La función `precision_recall_curve` calcula ambas para todos los umbrales posibles, y la @fig-cobertura-filtraciones las grafica una contra la otra, marcando las dos reglas de la @tbl-costos-umbral.
 
@@ -691,7 +691,7 @@ _ = ax.set(xlabel='Filtraciones ($1-$ precisión)', ylabel='Cobertura')
 
 Cada punto de la curva es un programa posible, y la curva es el menú de opciones de quien diseña el programa. Bajar el umbral sube la cobertura y las filtraciones a la vez, y no hay un umbral que mejore ambas, de manera que la única forma de mover la curva hacia arriba y a la izquierda es con un mejor modelo o con mejores variables. La matriz de costos es la que elige un punto del menú. La curva ROC de @sec-roc-curve es la misma idea con la tasa de falsos positivos (la proporción de hogares no pobres que el programa incluye) en lugar de las filtraciones, y aquí se prefieren las filtraciones porque es la cifra que ve directamente quien administra el padrón de beneficiarios.
 
-### Restricción presupuestal {#sec-restriccion-presupuestal}
+### Restricción Presupuestal {#sec-restriccion-presupuestal}
 
 La regla de costos supone que el programa puede atender a todos los hogares que la cumplan. Con frecuencia el presupuesto fija el número de beneficiarios y entonces el umbral lo determina el cupo. Suponiendo que el programa puede atender al $30\%$ de los hogares del conjunto de prueba, el siguiente código los ordena de mayor a menor probabilidad de ser pobres, incluye a los primeros `k` y calcula el umbral implícito, que es la probabilidad del último hogar incluido.
 
@@ -720,7 +720,7 @@ l_excl_impl_f = Markdown(f'${L_INCL * (1 - umbral_cupo) / umbral_cupo:0.4f}$')
 
 El cupo es de `{python} k_f` hogares y el umbral implícito es `{python} umbral_cupo_f`, con una cobertura de `{python} cob_cupo_f` y filtraciones de `{python} filt_cupo_f`. La regla de costos de @sec-costos-inclusion-exclusion incluiría a `{python} n_costos_f` hogares, `{python} comparacion_f` de los que caben. Con un cupo fijo lo que importa es el **orden** de las probabilidades y no su valor, pues cualquier transformación creciente de `prob` selecciona a los mismos hogares. Cuando la regla de costos incluye a más hogares de los que caben, el presupuesto manda, y el costo de exclusión que se acepta de manera implícita se lee del umbral implícito despejando $\lambda_{\text{excl}}$ de la @eq-umbral-costos, $\lambda_{\text{excl}} = \lambda_{\text{incl}}\,(1 - u)/u$, donde $u$ es el umbral. Con $\lambda_{\text{incl}} = 1$ el resultado es `{python} l_excl_impl_f`, es decir, el presupuesto actúa como si excluir a un hogar pobre costara eso y no $3$. Hacer explícita esa cifra es una manera de discutir si el presupuesto es suficiente.
 
-### Verificación en campo {#sec-verificacion-campo}
+### Verificación en Campo {#sec-verificacion-campo}
 
 La acción nula de @sec-seleccion-accion-nula tiene una lectura directa en la focalización. En lugar de decidir con el modelo, el hogar se envía a una **visita domiciliaria** que determina si es pobre. Suponiendo que la visita no se equivoca y que cuesta $\lambda_{\text{ver}}$ por hogar, la tercera acción, $\alpha_2$, tiene riesgo constante,
 

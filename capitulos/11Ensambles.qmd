@@ -32,7 +32,7 @@ from IPython.display import Markdown
 sns.set_style('whitegrid')
 ```
 
-## Introducción {#sec-intro-12}
+## Introducción {#sec-intro-ensambles}
 
 Como se ha visto hasta el momento, cada algoritmo de clasificación y regresión tiene un sesgo, este puede provenir de los supuestos que se asumieron cuando se entrenó o diseñó, por ejemplo, asumir que los datos provienen de una distribución gaussiana multivariada o que se pueden separar los ejemplos mediante un hiperplano, entre otros. Dado un problema se desea seleccionar aquel algoritmo que tiene el mejor rendimiento, visto de otra manera, se selecciona el algoritmo cuyo sesgo esté mejor alineado al problema. Una manera complementaria sería utilizar varios algoritmos y tratar de predecir basados en las predicciones individuales de cada algoritmo. En este capítulo se explicarán diferentes metodologías que permiten combinar predicciones de algoritmos de clasificación y regresión. 
 
@@ -55,7 +55,7 @@ _ = sns.relplot(data=df, x='ensamble', y='accuracy', kind='line')
 </details>
 
 
-En el caso de regresión, en particular cuando se usa como función de error el cuadrado del error, i.e., $(\hat y - y)^2$ se tiene el intercambio entre varianza y sesgo, el cual se deriva de la siguiente manera. 
+En el caso de regresión, en particular cuando se usa como función de error el cuadrado del error, es decir, $(\hat y - y)^2$ se tiene el intercambio entre varianza y sesgo, el cual se deriva de la siguiente manera. 
 
 $$
 \begin{split}
@@ -69,9 +69,9 @@ $$
 $$
 
 
-Se observa que el cuadrado del error está definido por la varianza de $\hat y$ (i.e., $\mathbb V(\hat y)$), la cual es independiente de la salida $y$ y el sesgo al cuadrado del algoritmo (i.e., $(\mathbb E[\hat y] - y)^2$).
+Se observa que el cuadrado del error está definido por la varianza de $\hat y$ (es decir, $\mathbb V(\hat y)$), la cual es independiente de la salida $y$ y el sesgo al cuadrado del algoritmo (es decir, $(\mathbb E[\hat y] - y)^2$).
 
-En el contexto de ensamble, asumiendo que se tienen $M$ regresores independientes donde la predicción está dada por $\bar y = \frac{1}{M}\sum_{i=1}^M \hat y^i$, se tiene que el sesgo de cada predictor individual es igual al sesgo de su promedio (i.e., $(\mathbb E[\bar y] - y) = (\mathbb E[\hat y^i] - y)$) como se puede observar a continuación. 
+En el contexto de ensamble, asumiendo que se tienen $M$ regresores independientes donde la predicción está dada por $\bar y = \frac{1}{M}\sum_{i=1}^M \hat y^i$, se tiene que el sesgo de cada predictor individual es igual al sesgo de su promedio (es decir, $(\mathbb E[\bar y] - y) = (\mathbb E[\hat y^i] - y)$) como se puede observar a continuación. 
 
 $$
 \begin{split}
@@ -80,7 +80,7 @@ $$
 \end{split}
 $$
 
-Por otro lado la varianza del promedio (i.e., $\mathbb V(\bar y)$) está dada por $\mathbb V(\bar y)=\frac{1}{M} \mathbb V(\hat y)$, que se deriva siguiendo los pasos del error estándar de la media (@sec-error-estandar-media).
+Por otro lado la varianza del promedio (es decir, $\mathbb V(\bar y)$) está dada por $\mathbb V(\bar y)=\frac{1}{M} \mathbb V(\hat y)$, que se deriva siguiendo los pasos del error estándar de la media (@sec-error-estandar-media).
 
 Esto quiere decir que si se tienen $M$ regresores independientes, entonces el error cuadrado de su promedio es menor que el error de cada regresor individual, esto es porque su varianza se reduce tal y como se mostró. 
 
@@ -397,7 +397,7 @@ donde el promedio del error absoluto es `{python} Markdown(f"${ mean_absolute_pe
 
 :::
 
-## Bosques Aleatorios (Random Forest) 
+## Bosques Aleatorios (Random Forest) {#sec-ensambles-bosques-aleatorios}
 
 En la sección anterior se vio cómo se puede utilizar Bagging y Árboles de Decisión para generar un ensamble, en general Bagging (@sec-bagging) creado con árboles de decisión se les conoce como bosques aleatorios. @breiman2001randomforest propone los árboles aleatorios y muestra de manera teórica su comportamiento en la predicción así como de manera experimental su rendimiento en problemas de clasificación. 
 
@@ -414,7 +414,7 @@ hy = ens.predict(G)
 donde el promedio del error absoluto es `{python} Markdown(f"${ mean_absolute_percentage_error(y_g, hy):0.4f}.$")`
 
 ::: {.callout-note}
-### Bosques causales
+### Bosques Causales
 
 Los bosques aleatorios también se usan para estimar el efecto de un programa y la manera en que ese efecto cambia entre personas. Un **bosque causal** [@wager2018estimation] es el promedio de muchos árboles causales [@athey2016recursive] que difieren entre sí porque cada uno se construye con una submuestra de los datos, y su objetivo es estimar el efecto de tratamiento $\tau(x)$ de las personas con características $x$ en lugar de predecir $y$. Cada árbol es honesto, es decir, usa una parte de su submuestra para elegir los cortes y otra distinta para estimar el efecto dentro de las hojas, y esa separación es la que permite calcular intervalos de confianza para el efecto estimado.
 
@@ -429,7 +429,7 @@ Visualizar el efecto que tiene el parámetro `min_samples_split` en el algoritmo
 ```{python}
 #| echo: false
 #| label: fig-actividad-forest-classifier
-#| fig-cap: Cambio del rendimiento cuando el parámetro que controla el número de muestras para realizar la partición (i.e., min_samples_split) varía.
+#| fig-cap: Cambio del rendimiento cuando el parámetro que controla el número de muestras para realizar la partición (es decir, min_samples_split) varía.
 
 X_d = pd.get_dummies(pobreza.drop(columns=['pobre_ingresos', 'factor']),
                      drop_first=True, dtype=float)
@@ -455,9 +455,9 @@ sns.relplot(data=df, x='Min Samples Split',
 ```
 :::
 
-## Stack Generalization
+## Stack Generalization {#sec-ensambles-stack-generalization}
 
-Continuando con la descripción de ensambles, se puede observar que Bagging en el caso de la media se puede representar como $\sum_i^M \frac{1}{M} \hat y^i,$ donde el factor $\frac{1}{M}$ se puede observar como un parámetro a identificar. Entonces la idea siguiente sería cómo se podría estimar parámetros para cada uno de los estimadores bases, e.g., $\sum_i^M w_i \hat y^i$ donde $w_i$ para bagging corresponde a $\frac{1}{M}.$ Se podría ir más allá y pensar que las predicciones $\mathbf y=(\hat y^1, \ldots, \hat y^M)$ podrían ser la entrada a otro estimador. 
+Continuando con la descripción de ensambles, se puede observar que Bagging en el caso de la media se puede representar como $\sum_i^M \frac{1}{M} \hat y^i,$ donde el factor $\frac{1}{M}$ se puede observar como un parámetro a identificar. Entonces la idea siguiente sería cómo se podría estimar parámetros para cada uno de los estimadores bases, por ejemplo, $\sum_i^M w_i \hat y^i$ donde $w_i$ para bagging corresponde a $\frac{1}{M}.$ Se podría ir más allá y pensar que las predicciones $\mathbf y=(\hat y^1, \ldots, \hat y^M)$ podrían ser la entrada a otro estimador. 
 
 Esa es la idea detrás de Stack Generalization, @WOLPERT1992241 propone utilizar las predicciones de los estimadores bases como las entradas de otro estimador. Para poder llevar este proceso es necesario contar con un conjunto independiente del conjunto de entrenamiento para encontrar los parámetros del estimador que combina las predicciones. 
 
@@ -500,7 +500,7 @@ mape2_f = Markdown(f'${mape_test[1]:0.4f}$')
 
 teniendo los siguientes valores `{python} mape1_f` y `{python} mape2_f`, respectivamente.
 
-Finalmente, es momento de entrenar el regresor que combinará las salidas de los estimadores bases, i.e., Vecinos Cercanos. Se decidió utilizar una Máquina de Soporte Vectorial (@sec-svm) con kernel polinomial de grado $2$. Los parámetros de la máquina se estiman en la primera línea, y después se predicen los datos del conjunto de prueba. 
+Finalmente, es momento de entrenar el regresor que combinará las salidas de los estimadores bases, es decir, Vecinos Cercanos. Se decidió utilizar una Máquina de Soporte Vectorial (@sec-svm) con kernel polinomial de grado $2$. Los parámetros de la máquina se estiman en la primera línea, y después se predicen los datos del conjunto de prueba. 
 
 ```{python}
 #| echo: true

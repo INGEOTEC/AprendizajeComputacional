@@ -380,7 +380,7 @@ window.Quarto = {
    
   <ul>
   <li><a href="#paquetes-usados" id="toc-paquetes-usados" class="nav-link active" data-scroll-target="#paquetes-usados">Paquetes usados</a></li>
-  <li><a href="#sec-intro-09" id="toc-sec-intro-09" class="nav-link" data-scroll-target="#sec-intro-09"><span class="header-section-number">8.1</span> Introducción</a></li>
+  <li><a href="#sec-intro-lineal" id="toc-sec-intro-lineal" class="nav-link" data-scroll-target="#sec-intro-lineal"><span class="header-section-number">8.1</span> Introducción</a></li>
   <li><a href="#sec-discriminante" id="toc-sec-discriminante" class="nav-link" data-scroll-target="#sec-discriminante"><span class="header-section-number">8.2</span> Función Discriminante</a>
   <ul class="collapse">
   <li><a href="#sec-binaria" id="toc-sec-binaria" class="nav-link" data-scroll-target="#sec-binaria"><span class="header-section-number">8.2.1</span> Clasificación Binaria</a></li>
@@ -395,9 +395,9 @@ window.Quarto = {
   <li><a href="#sec-regresion-logistica" id="toc-sec-regresion-logistica" class="nav-link" data-scroll-target="#sec-regresion-logistica"><span class="header-section-number">8.4</span> Regresión Logística</a>
   <ul class="collapse">
   <li><a href="#optimización" id="toc-optimización" class="nav-link" data-scroll-target="#optimización"><span class="header-section-number">8.4.1</span> Optimización</a></li>
-  <li><a href="#múltiples-clases" id="toc-múltiples-clases" class="nav-link" data-scroll-target="#múltiples-clases"><span class="header-section-number">8.4.2</span> Múltiples clases</a></li>
+  <li><a href="#múltiples-clases" id="toc-múltiples-clases" class="nav-link" data-scroll-target="#múltiples-clases"><span class="header-section-number">8.4.2</span> Múltiples Clases</a></li>
   </ul></li>
-  <li><a href="#comparación" id="toc-comparación" class="nav-link" data-scroll-target="#comparación"><span class="header-section-number">8.5</span> Comparación</a></li>
+  <li><a href="#sec-lineal-comparacion" id="toc-sec-lineal-comparacion" class="nav-link" data-scroll-target="#sec-lineal-comparacion"><span class="header-section-number">8.5</span> Comparación</a></li>
   <li><a href="#sec-resumen-lineal" id="toc-sec-resumen-lineal" class="nav-link" data-scroll-target="#sec-resumen-lineal"><span class="header-section-number">8.6</span> Resumen</a></li>
   </ul>
 </nav>
@@ -427,7 +427,7 @@ window.Quarto = {
 <p>El <strong>objetivo</strong> del capítulo es conocer y aplicar diferentes métodos lineales de discriminación para atacar problemas de clasificación.</p>
 <section id="paquetes-usados" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="paquetes-usados">Paquetes usados</h2>
-<div id="af08f75f" class="cell" data-execution_count="1">
+<div id="b44bf1bd" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.svm <span class="im">import</span> LinearSVC, SVC, LinearSVR</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression, LinearRegression</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
@@ -446,8 +446,8 @@ window.Quarto = {
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>             <span class="st">'releases/download/datos-v1'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="sec-intro-09" class="level2" data-number="8.1">
-<h2 data-number="8.1" class="anchored" data-anchor-id="sec-intro-09"><span class="header-section-number">8.1</span> Introducción</h2>
+<section id="sec-intro-lineal" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="sec-intro-lineal"><span class="header-section-number">8.1</span> Introducción</h2>
 <p>En capítulos anteriores se han visto diferentes técnicas para discriminar entre clases; en particular se ha descrito el uso de la probabilidad <span class="math inline">\(\mathbb P(\mathcal Y \mid \mathcal X)\)</span> para encontrar la clase más probable. Los parámetros de <span class="math inline">\(\mathbb P(\mathcal Y \mid \mathcal X)\)</span> se han estimado utilizando métodos <a href="@sec-metodos-parametricos">paramétricos</a> y <a href="@sec-metodos-no-parametricos">no paramétricos</a>. En este capítulo se describe el uso de funciones discriminantes para la clasificación y su similitud con el uso de <span class="math inline">\(\mathbb P(\mathcal Y \mid \mathcal X).\)</span></p>
 </section>
 <section id="sec-discriminante" class="level2" data-number="8.2">
@@ -464,10 +464,10 @@ C(x) = \textsf{argmax}_{k=1}^K \mathbb P(\mathcal X=x \mid \mathcal Y=k)\mathbb 
 <p><span class="math display">\[
 C(x) = \textsf{argmax}_{k=1}^K g_k(x).
 \]</span></p>
-<p>Observando <span class="math inline">\(C(x)\)</span> y olvidando los pasos utilizados para derivarla, uno se puede imaginar que lo único necesario para generar un clasificador de <span class="math inline">\(K\)</span> clases es definir un conjunto de funciones <span class="math inline">\(g_k\)</span> que separen las clases correctamente. En este capítulo se presentan diferentes maneras para definir <span class="math inline">\(g_k\)</span> con la característica de que todas ellas son lineales, e.g., <span class="math inline">\(g_k(\mathbf x) = \mathbf w_k \cdot \mathbf x + w_{k_0}.\)</span></p>
+<p>Observando <span class="math inline">\(C(x)\)</span> y olvidando los pasos utilizados para derivarla, uno se puede imaginar que lo único necesario para generar un clasificador de <span class="math inline">\(K\)</span> clases es definir un conjunto de funciones <span class="math inline">\(g_k\)</span> que separen las clases correctamente. En este capítulo se presentan diferentes maneras para definir <span class="math inline">\(g_k\)</span> con la característica de que todas ellas son lineales, por ejemplo, <span class="math inline">\(g_k(\mathbf x) = \mathbf w_k \cdot \mathbf x + w_{k_0}.\)</span></p>
 <section id="sec-binaria" class="level3" data-number="8.2.1">
 <h3 data-number="8.2.1" class="anchored" data-anchor-id="sec-binaria"><span class="header-section-number">8.2.1</span> Clasificación Binaria</h3>
-<p>La descripción de discriminantes lineales empieza con el caso particular de dos clases, i.e., <span class="math inline">\(K=2\)</span>. En este caso <span class="math inline">\(C(\mathbf x)\)</span> es encontrar el máximo de las dos funciones <span class="math inline">\(g_1\)</span> y <span class="math inline">\(g_2\)</span>. Una manera equivalente sería definir a <span class="math inline">\(C(\mathbf x)\)</span> como</p>
+<p>La descripción de discriminantes lineales empieza con el caso particular de dos clases, es decir, <span class="math inline">\(K=2\)</span>. En este caso <span class="math inline">\(C(\mathbf x)\)</span> es encontrar el máximo de las dos funciones <span class="math inline">\(g_1\)</span> y <span class="math inline">\(g_2\)</span>. Una manera equivalente sería definir a <span class="math inline">\(C(\mathbf x)\)</span> como</p>
 <p><span class="math display">\[
 C(\mathbf x) = \textsf{sign}(g_1(\mathbf x) - g_2(\mathbf x)),
 \]</span></p>
@@ -583,7 +583,7 @@ Figura&nbsp;8.3: Visualizando que <span class="math inline">\(\mathbf w\)</span>
 </div>
 </div>
 </div>
-<p>En la figura anterior, <span class="math inline">\(\ell \mathbf w\)</span> corresponde al vector <span class="math inline">\(\mathbf w\)</span> multiplicado por un factor <span class="math inline">\(\ell\)</span> de tal manera que intersecte con <span class="math inline">\(g(\mathbf x)=0.\)</span> El factor <span class="math inline">\(\ell\)</span> corresponde a la distancia que hay del origen a <span class="math inline">\(g(\mathbf x)=0\)</span> la cual es <span class="math inline">\(\ell = \frac{w_0}{\mid\mid \mathbf w \mid\mid}.\)</span> El signo de <span class="math inline">\(\ell\)</span> indica el lado donde se encuentra el origen con respecto a <span class="math inline">\(g(\mathbf x)=0.\)</span></p>
+<p>En la figura anterior, <span class="math inline">\(\ell \mathbf w\)</span> corresponde al vector <span class="math inline">\(\mathbf w\)</span> multiplicado por un factor <span class="math inline">\(\ell\)</span> de tal manera que intersecte con <span class="math inline">\(g(\mathbf x)=0.\)</span> El factor <span class="math inline">\(\ell\)</span> corresponde a la distancia que hay del origen a <span class="math inline">\(g(\mathbf x)=0\)</span> la cual es <span class="math inline">\(\ell = \frac{w_0}{\lVert \mathbf w \rVert}.\)</span> El signo de <span class="math inline">\(\ell\)</span> indica el lado donde se encuentra el origen con respecto a <span class="math inline">\(g(\mathbf x)=0.\)</span></p>
 <p>La <a href="#fig-lineal-dist-hyp" class="quarto-xref">Figura&nbsp;<span>8.4</span></a> muestra en rojo la línea generada por <span class="math inline">\(\mathbf w \cdot \mathbf x=0\)</span>, la función discriminante <span class="math inline">\(g(\mathbf x)=0\)</span> (negro), la línea puntuada muestra la distancia entre ellas, que corresponde a <span class="math inline">\(\ell\)</span> y el vector <span class="math inline">\(\mathbf w\)</span>. Visualmente, se observa que <span class="math inline">\(\mathbf w\)</span> está pegado a la línea roja, pero esto solo es un efecto de la resolución y estos elementos no se tocan.</p>
 <div id="cell-fig-lineal-dist-hyp" class="cell" data-execution_count="6">
 <details class="code-fold">
@@ -627,21 +627,21 @@ Figura&nbsp;8.4: Geometría de la función discriminante.
 </div>
 <p>Finalmente, será de utilidad representar a cada punto en <span class="math inline">\(\mathcal D\)</span> de la siguiente manera</p>
 <p><span class="math display">\[
-\mathbf x = \mathbf x_g + \ell \frac{\mathbf w}{\mid\mid \mathbf w \mid\mid},
+\mathbf x = \mathbf x_g + \ell \frac{\mathbf w}{\lVert \mathbf w \rVert},
 \]</span></p>
 <p>donde <span class="math inline">\(\mathbf x_g\)</span> corresponde a la proyección en el hiperplano (<span class="math inline">\(g(\mathbf x) = 0\)</span>) de <span class="math inline">\(\mathbf x\)</span> y <span class="math inline">\(\ell\)</span> es la distancia que hay del hiperplano a <span class="math inline">\(\mathbf x\)</span>. Utilizando esta representación se puede derivar la distancia <span class="math inline">\(\ell\)</span> de <span class="math inline">\(\mathbf x\)</span> con el siguiente procedimiento.</p>
 <p><span id="eq-distancia-hiperplano"><span class="math display">\[
 \begin{split}
-g(\mathbf x) &amp;= g(\mathbf x_g + \ell \frac{\mathbf w}{\mid\mid \mathbf w \mid\mid})\\
-&amp;= \mathbf w \cdot (\mathbf x_g + \ell \frac{\mathbf w}{\mid\mid \mathbf w \mid\mid}) + w_0\\
-&amp;= \mathbf w \cdot (\mathbf x_g + \ell \frac{\mathbf w}{\mid\mid \mathbf w \mid\mid})\\
-&amp;= \mathbf w \cdot \mathbf x_g + \ell \mathbf w \cdot \frac{\mathbf w}{\mid\mid \mathbf w \mid\mid}\\
-&amp;= \ell \mathbf w \cdot \frac{\mathbf w}{\mid\mid \mathbf w \mid\mid}\\
-&amp;= \ell \mid\mid\mathbf w\mid\mid\\
-\ell &amp;= \frac{g(\mathbf x)}{\mid\mid\mathbf w \mid\mid}
+g(\mathbf x) &amp;= g(\mathbf x_g + \ell \frac{\mathbf w}{\lVert \mathbf w \rVert})\\
+&amp;= \mathbf w \cdot (\mathbf x_g + \ell \frac{\mathbf w}{\lVert \mathbf w \rVert}) + w_0\\
+&amp;= \mathbf w \cdot (\mathbf x_g + \ell \frac{\mathbf w}{\lVert \mathbf w \rVert})\\
+&amp;= \mathbf w \cdot \mathbf x_g + \ell \mathbf w \cdot \frac{\mathbf w}{\lVert \mathbf w \rVert}\\
+&amp;= \ell \mathbf w \cdot \frac{\mathbf w}{\lVert \mathbf w \rVert}\\
+&amp;= \ell \lVert\mathbf w\rVert\\
+\ell &amp;= \frac{g(\mathbf x)}{\lVert\mathbf w \rVert}
 \end{split}
 \tag{8.1}\]</span></span></p>
-<p>Como ya se había visto la distancia del origen al hiperplano está dada por <span class="math inline">\(\ell_0 = \frac{w_0}{\mid\mid\mathbf w \mid\mid}\)</span> y de cualquier elemento por <span class="math inline">\(\ell_{\mathbf x} = \frac{g(\mathbf x)}{\mid\mid\mathbf w \mid\mid}.\)</span> La <a href="#fig-lineal-dis-ele" class="quarto-xref">Figura&nbsp;<span>8.5</span></a> muestra la <span class="math inline">\(\ell_{\mathbf x}\)</span> en un elemento de la clase negativa. Se puede observar el punto <span class="math inline">\(\mathbf x_g\)</span> que es donde intersecta la línea con el hiperplano.</p>
+<p>Como ya se había visto la distancia del origen al hiperplano está dada por <span class="math inline">\(\ell_0 = \frac{w_0}{\lVert\mathbf w \rVert}\)</span> y de cualquier elemento por <span class="math inline">\(\ell_{\mathbf x} = \frac{g(\mathbf x)}{\lVert\mathbf w \rVert}.\)</span> La <a href="#fig-lineal-dis-ele" class="quarto-xref">Figura&nbsp;<span>8.5</span></a> muestra la <span class="math inline">\(\ell_{\mathbf x}\)</span> en un elemento de la clase negativa. Se puede observar el punto <span class="math inline">\(\mathbf x_g\)</span> que es donde intersecta la línea con el hiperplano.</p>
 <div id="cell-fig-lineal-dis-ele" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Código</summary>
@@ -673,14 +673,14 @@ Figura&nbsp;8.5: Distancia (<span class="math inline">\(\ell_{\mathbf x} = x\)</
 </div>
 <p>Considerando que el problema mostrado en la figura anterior está en <span class="math inline">\(\mathbb R^2\)</span>, entonces <span class="math inline">\(\mathbf x_g\)</span> está dado por</p>
 <p><span class="math display">\[
-\mathbf x_g = \frac{\mathbf x \cdot \mathbf x_0}{\mathbf x_0 \cdot \mathbf x_0} \mathbf x_0 - \ell_0 \frac{\mathbf w}{\mid\mid\mathbf w \mid\mid},
+\mathbf x_g = \frac{\mathbf x \cdot \mathbf x_0}{\mathbf x_0 \cdot \mathbf x_0} \mathbf x_0 - \ell_0 \frac{\mathbf w}{\lVert\mathbf w \rVert},
 \]</span></p>
 <p>donde <span class="math inline">\(\ell_0\)</span> es la distancia del origen al hiperplano y <span class="math inline">\(\mathbf x_0\)</span> es cualquier vector que está en <span class="math inline">\(\mathbf x_0 \cdot \mathbf w=0.\)</span> Para dimensiones mayores el término <span class="math inline">\(\frac{\mathbf x \cdot \mathbf x_0}{\mathbf x_0 \cdot \mathbf x_0}\)</span> es la proyección al hiperplano <span class="math inline">\(A\)</span> tal que <span class="math inline">\(A \mathbf w = 0.\)</span></p>
 </section>
 <section id="sec-multiples-clases" class="level3" data-number="8.2.3">
 <h3 data-number="8.2.3" class="anchored" data-anchor-id="sec-multiples-clases"><span class="header-section-number">8.2.3</span> Múltiples Clases</h3>
 <p>Una manera de tratar un problema de <span class="math inline">\(K\)</span> clases, es convertirlo en <span class="math inline">\(K\)</span> problemas de clasificación binarios, a este procedimiento se le conoce como <em>Uno vs Resto</em>. La idea es entrenar <span class="math inline">\(K\)</span> clasificadores donde la clase positiva corresponde a cada una de las clases y la clase negativa se construye con todas las clases que no son la clase positiva en esa iteración. Finalmente, la clase predicha corresponde al clasificador que tiene el valor máximo en la función discriminante.</p>
-<p>La <a href="#fig-lineal-multiclase" class="quarto-xref">Figura&nbsp;<span>8.6</span></a> ejemplifica el comportamiento de esta técnica en un problema de tres clases y utilizando un clasificador con discriminante lineal. En la figura se muestra las tres funciones discriminantes <span class="math inline">\(g_k(\mathbf x)=0\)</span>, los parámetros escalados de esas funciones, i.e., <span class="math inline">\(\ell_k \mathbf w_k\)</span> y los datos. Por ejemplo se observa cómo la clase <span class="math inline">\(1\)</span> mostrada en azul, se separa de las otras dos clases con la función <span class="math inline">\(g_1(\mathbf x)=0\)</span>, es decir, para <span class="math inline">\(g_1(\mathbf x)=0\)</span> la clase positiva es <span class="math inline">\(1\)</span> y la clase negativa corresponde a los elementos que corresponden a las clases <span class="math inline">\(2\)</span> y <span class="math inline">\(3.\)</span></p>
+<p>La <a href="#fig-lineal-multiclase" class="quarto-xref">Figura&nbsp;<span>8.6</span></a> ejemplifica el comportamiento de esta técnica en un problema de tres clases y utilizando un clasificador con discriminante lineal. En la figura se muestra las tres funciones discriminantes <span class="math inline">\(g_k(\mathbf x)=0\)</span>, los parámetros escalados de esas funciones, es decir, <span class="math inline">\(\ell_k \mathbf w_k\)</span> y los datos. Por ejemplo se observa cómo la clase <span class="math inline">\(1\)</span> mostrada en azul, se separa de las otras dos clases con la función <span class="math inline">\(g_1(\mathbf x)=0\)</span>, es decir, para <span class="math inline">\(g_1(\mathbf x)=0\)</span> la clase positiva es <span class="math inline">\(1\)</span> y la clase negativa corresponde a los elementos que corresponden a las clases <span class="math inline">\(2\)</span> y <span class="math inline">\(3.\)</span></p>
 <div id="cell-fig-lineal-multiclase" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Código</summary>
@@ -750,18 +750,18 @@ Figura&nbsp;8.6: Problema multiclase
 <p>donde <span class="math inline">\((\mathbf x_i, y_i) \in \mathcal D.\)</span></p>
 <p>La función discriminante es <span class="math inline">\(g(\mathbf x) = \mathbf w \cdot \mathbf x + w_0\)</span> y la distancia (<a href="#eq-distancia-hiperplano" class="quarto-xref">Ecuación&nbsp;<span>8.1</span></a>) que existe entre cualquier punto <span class="math inline">\(\mathbf x_i\)</span> al discriminante está dada por</p>
 <p><span class="math display">\[
-\frac{g(\mathbf x_i)}{\mid\mid \mathbf w \mid\mid}y_i.
+\frac{g(\mathbf x_i)}{\lVert \mathbf w \rVert}y_i.
 \]</span></p>
 <p>Entonces, se puede ver que lo que se busca es encontrar <span class="math inline">\(\mathbf w\)</span> de tal manera que cualquier punto <span class="math inline">\(\mathbf x_i\)</span> esté lo más alejada posible del discriminante, esto se logra minimizando <span class="math inline">\(\mathbf w\)</span>, es decir, resolviendo el siguiente problema de optimización:</p>
 <p><span id="eq-svm-separable"><span class="math display">\[
 \begin{split}
-\min &amp; \frac{1}{2} \mid\mid\mathbf w \mid\mid \\
+\min &amp; \frac{1}{2} \lVert\mathbf w \rVert \\
 \text{sujeto a} &amp; \\
 &amp; (\mathbf w \cdot \mathbf x_i + w_0) y_i \geq 1 \\
 \end{split}
 \tag{8.2}\]</span></span></p>
 <p>El problema de optimización de la <a href="#eq-svm-separable" class="quarto-xref">Ecuación&nbsp;<span>8.2</span></a> tiene solución solamente que los ejemplos sean linealmente separables. El siguiente código muestra la codificación de la <a href="#eq-svm-separable" class="quarto-xref">Ecuación&nbsp;<span>8.2</span></a> utilizando <a href="https://www.cvxpy.org/index.html">CVXPY</a> (<span class="citation" data-cites="cvxpy">Diamond y Boyd (<a href="19Referencias.html#ref-cvxpy" role="doc-biblioref">2016</a>)</span>). Las primeras dos líneas corresponden a los datos de clasificación, <code>X</code> tiene las variables independientes y <code>y</code> corresponde a la clase. Las variables del problema de optimización están en <code>w</code> y <code>w0</code>; las restricciones están codificadas en la variable <code>constraints</code>y la función objetivo en la variable <code>obj</code>. La penúltima línea genera el problema de optimización y se resuelve en la última instrucción.</p>
-<div id="47350a92" class="cell" data-execution_count="9">
+<div id="3193ce8c" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.concatenate((X_1, X_2))</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.array([<span class="dv">1</span>] <span class="op">*</span> X_1.shape[<span class="dv">0</span>] <span class="op">+</span> [<span class="op">-</span><span class="dv">1</span>] <span class="op">*</span> X_2.shape[<span class="dv">0</span>])</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> cp.Variable(X.shape[<span class="dv">1</span>])</span>
@@ -783,8 +783,8 @@ Figura&nbsp;8.6: Problema multiclase
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Graficar la función de decisión encontrada al optimizar la <a href="#eq-svm-separable" class="quarto-xref">Ecuación&nbsp;<span>8.2</span></a>. La función de decisión se observa en color verde con la leyenda <span class="math inline">\(g(x)\)</span>; además se incluye la función encontrada por una MSV lineal identificada con la leyenda <span class="math inline">\(g_{\textsf{msv}}.\)</span> Modificar el parámetro <code>C</code> (utilizar un número cercano a cero y un número considerablemente grande e.g.&nbsp;<span class="math inline">\(1^{10}\)</span>) de la clase <code>LinearSVC</code> y graficar nuevamente las funciones de decisión para tener una intuición de lo que está haciendo ese parámetro.</p>
-<div id="8f7d9171" class="cell" data-execution_count="10">
+<p>Graficar la función de decisión encontrada al optimizar la <a href="#eq-svm-separable" class="quarto-xref">Ecuación&nbsp;<span>8.2</span></a>. La función de decisión se observa en color verde con la leyenda <span class="math inline">\(g(x)\)</span>; además se incluye la función encontrada por una MSV lineal identificada con la leyenda <span class="math inline">\(g_{\textsf{msv}}.\)</span> Modificar el parámetro <code>C</code> (utilizar un número cercano a cero y un número considerablemente grande, por ejemplo, <span class="math inline">\(1^{10}\)</span>) de la clase <code>LinearSVC</code> y graficar nuevamente las funciones de decisión para tener una intuición de lo que está haciendo ese parámetro.</p>
+<div id="1b7830bd" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -797,18 +797,18 @@ Figura&nbsp;8.6: Problema multiclase
 </div>
 </div>
 <p>El problema de clasificación anterior se puede modificar para generar un problema que no sea linealmente separable, una manera es cambiar un ejemplo de clase tal y como se muestra en la siguiente instrucción.</p>
-<div id="47264be5" class="cell" data-execution_count="11">
+<div id="52d96dea" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>y[<span class="op">-</span><span class="dv">1</span>] <span class="op">=</span> <span class="dv">1</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Con la modificación anterior el problema de optimización se vuelve infactible tal y como se puede observar al ejecutar el siguiente código,</p>
-<div id="8de34c9e" class="cell" data-execution_count="12">
+<div id="0d7ab6ae" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>constraints <span class="op">=</span> [cp.multiply(X <span class="op">@</span> w <span class="op">+</span> w0, y) <span class="op">&gt;=</span> <span class="dv">1</span>]</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>obj <span class="op">=</span> cp.norm(w) <span class="op">/</span> <span class="dv">2</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>prob <span class="op">=</span> cp.Problem(cp.Minimize(obj), constraints<span class="op">=</span>constraints)</span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> prob.solve()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>donde el atributo <code>prob.status</code> regresa el valor de infeasible.</p>
-<p>Para que este problema tenga una solución factible es necesario relajar las restricciones permitiendo que algunas de las restricciones no se cumplan, esto se realiza utilizando una variable <span class="math inline">\(\xi_i\)</span> la cual sea no negativa (i.e., <span class="math inline">\(\xi_i \geq 0\)</span>), de tal manera que si todas las restricciones se cumplen se llega a la <a href="#eq-svm-separable" class="quarto-xref">Ecuación&nbsp;<span>8.2</span></a>. Adicionalmente, se requiere incluir el peso de las restricciones que no se han cumplido, esto se hace incorporando <span class="math inline">\(\sum_i \xi\)</span> y pesando el término por un parámetro <span class="math inline">\(C &gt; 0\)</span>. El resultado final se observa en la <a href="#eq-svm" class="quarto-xref">Ecuación&nbsp;<span>8.3</span></a>, donde se utiliza <span class="math inline">\(\mathbf w \cdot \mathbf w\)</span>, en lugar de <span class="math inline">\(\mid\mid\mathbf w \mid\mid\)</span> para seguir la formulación propuesta en <span class="citation" data-cites="cortes1995support">Cortes y Vapnik (<a href="19Referencias.html#ref-cortes1995support" role="doc-biblioref">1995</a>)</span>.</p>
+<p>Para que este problema tenga una solución factible es necesario relajar las restricciones permitiendo que algunas de las restricciones no se cumplan, esto se realiza utilizando una variable <span class="math inline">\(\xi_i\)</span> la cual sea no negativa (es decir, <span class="math inline">\(\xi_i \geq 0\)</span>), de tal manera que si todas las restricciones se cumplen se llega a la <a href="#eq-svm-separable" class="quarto-xref">Ecuación&nbsp;<span>8.2</span></a>. Adicionalmente, se requiere incluir el peso de las restricciones que no se han cumplido, esto se hace incorporando <span class="math inline">\(\sum_i \xi\)</span> y pesando el término por un parámetro <span class="math inline">\(C &gt; 0\)</span>. El resultado final se observa en la <a href="#eq-svm" class="quarto-xref">Ecuación&nbsp;<span>8.3</span></a>, donde se utiliza <span class="math inline">\(\mathbf w \cdot \mathbf w\)</span>, en lugar de <span class="math inline">\(\lVert\mathbf w \rVert\)</span> para seguir la formulación propuesta en <span class="citation" data-cites="cortes1995support">Cortes y Vapnik (<a href="19Referencias.html#ref-cortes1995support" role="doc-biblioref">1995</a>)</span>.</p>
 <p><span id="eq-svm"><span class="math display">\[
 \begin{split}
 \min &amp; \frac{1}{2} \mathbf w \cdot \mathbf w  + C \sum_i \xi_i \\
@@ -818,7 +818,7 @@ Figura&nbsp;8.6: Problema multiclase
 \end{split}
 \tag{8.3}\]</span></span></p>
 <p>La <a href="#eq-svm" class="quarto-xref">Ecuación&nbsp;<span>8.3</span></a> se codifica utilizando las siguientes instrucciones. El producto punto <span class="math inline">\(\mathbf w \cdot \mathbf w\)</span> se codifica utilizando la función <code>cp.quad_over_lin</code>, se observa que la variable <span class="math inline">\(\xi_i\)</span> está en el arreglo <code>xi</code>, que el parámetro <span class="math inline">\(C\)</span> está en una variable con el mismo nombre y que se le asigna el valor de <span class="math inline">\(1\)</span>.</p>
-<div id="128ded35" class="cell" data-execution_count="13">
+<div id="ba70a1c2" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> cp.Parameter(pos<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>xi <span class="op">=</span> cp.Variable(y.shape[<span class="dv">0</span>], nonneg<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>constraints <span class="op">=</span> [cp.multiply(X <span class="op">@</span> w <span class="op">+</span> w0, y) <span class="op">&gt;=</span> <span class="dv">1</span> <span class="op">-</span> xi]</span>
@@ -833,7 +833,7 @@ Figura&nbsp;8.6: Problema multiclase
 \mathbf w = \sum_i \alpha_i y_i \mathbf x_i,
 \tag{8.4}\]</span></span></p>
 <p>donde <span class="math inline">\(\alpha_i\)</span> son los valores de las variables duales de las restricciones. Para comprobar la <a href="#eq-hiperplano" class="quarto-xref">Ecuación&nbsp;<span>8.4</span></a>, el siguiente código muestra en la variable <code>alpha</code> los valores de las variables duales y la variable <code>w_codificado</code> tiene el valor del hiperplano, lo cual se puede comparar con el valor que está en el atributo <code>w.value</code>.</p>
-<div id="d91aab3e" class="cell" data-execution_count="14">
+<div id="48bb23fc" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>alpha <span class="op">=</span> constraints[<span class="dv">0</span>].dual_value</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>w_codificado <span class="op">=</span> (np.c_[alpha <span class="op">*</span> y] <span class="op">*</span> X).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -853,7 +853,7 @@ Figura&nbsp;8.6: Problema multiclase
 </div>
 </div>
 </div>
-<p>La <a href="#fig-lineal-xi" class="quarto-xref">Figura&nbsp;<span>8.7</span></a> muestra un ejemplo donde existe un elemento negativo que se encuentra entre la función de decisión y el hiperplano de margen, i.e., el que corresponde a la restricción <span class="math inline">\(\mathbf w \cdot \mathbf x_i + w_0 \geq 1\)</span>, es decir ese punto tiene un <span class="math inline">\(0 &lt; \xi &lt; 1.\)</span> También se observa un elemento positivo que está muy cerca a <span class="math inline">\(g(\mathbf x) = 1.\)</span></p>
+<p>La <a href="#fig-lineal-xi" class="quarto-xref">Figura&nbsp;<span>8.7</span></a> muestra un ejemplo donde existe un elemento negativo que se encuentra entre la función de decisión y el hiperplano de margen, es decir, el que corresponde a la restricción <span class="math inline">\(\mathbf w \cdot \mathbf x_i + w_0 \geq 1\)</span>, es decir ese punto tiene un <span class="math inline">\(0 &lt; \xi &lt; 1.\)</span> También se observa un elemento positivo que está muy cerca a <span class="math inline">\(g(\mathbf x) = 1.\)</span></p>
 <div id="cell-fig-lineal-xi" class="cell" data-execution_count="15">
 <details class="code-fold">
 <summary>Código</summary>
@@ -939,7 +939,7 @@ Figura&nbsp;8.8: Hiperplanos para diferentes valores de <span class="math inline
 </div>
 <p>Continuando con el comportamiento de las MSV lineales, esta se encuentra implementada en la clase <code>LinearSVC</code> y su uso se ejemplifica con un problema de focalización de un programa social (<a href="21ConjuntosDatos.html#sec-datos-pobreza" class="quarto-xref"><span>Sección B.1.1</span></a>). Se trata de clasificar si un hogar se encuentra por debajo de la línea de pobreza por ingresos usando solamente características fáciles de observar de su vivienda y de su composición, es decir, una prueba de medios sustituta (<em>proxy means test</em>) que evita medir el ingreso. Los datos se leen del release <code>datos-v1</code>, igual que en <a href="03Regresion.html#sec-regresion-datos" class="quarto-xref"><span>Sección 3.2</span></a>, y las variables de texto se convierten en indicadoras.</p>
 <p>El costo en tiempo de una MSV con kernel crece más rápido que el cuadrado del número de ejemplos <span class="math inline">\(N\)</span>, por lo que no es práctica con decenas de miles de renglones. Por este motivo, en este ejemplo se utiliza una submuestra fija de <span class="math inline">\(10000\)</span> hogares (<code>random_state=0</code>), que se parte en los conjuntos de entrenamiento y prueba con una partición estratificada, de tal forma que los dos conjuntos tengan la misma proporción de hogares pobres, y se estandarizan con la media y desviación estándar de <span class="math inline">\(\mathcal T\)</span> (ver <a href="03Regresion.html#sec-regresion-datos" class="quarto-xref"><span>Sección 3.2</span></a>).</p>
-<div id="1aa04317" class="cell" data-execution_count="17">
+<div id="d8680425" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>pobreza <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/enigh_pobreza.csv.gz'</span>)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>muestra <span class="op">=</span> pobreza.sample(n<span class="op">=</span><span class="dv">10_000</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>X_p <span class="op">=</span> pd.get_dummies(muestra.drop(columns<span class="op">=</span>[<span class="st">'pobre_ingresos'</span>, <span class="st">'factor'</span>]),</span>
@@ -954,11 +954,11 @@ Figura&nbsp;8.8: Hiperplanos para diferentes valores de <span class="math inline
 <span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>Xtest <span class="op">=</span> escala.transform(Xtest)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La submuestra tiene <span class="math inline">\(10000\)</span> hogares de los <span class="math inline">\(89988\)</span> que tiene el conjunto. La MSV lineal sí se puede ajustar con todos los hogares, pero se usa la misma submuestra para poder comparar los resultados de este y del siguiente apartado. Después de convertir las variables de texto, la matriz tiene <span class="math inline">\(d=\)</span> <span class="math inline">\(129\)</span> columnas y la proporción de hogares pobres es <span class="math inline">\(32.6\%\)</span>. El modelo se entrena siguiendo un procedimiento equivalente al de los otros modelos de clasificación vistos hasta ahora, tal y como se muestra a continuación.</p>
-<div id="6b113ab0" class="cell" data-execution_count="19">
+<div id="9d34f8d6" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>svm <span class="op">=</span> LinearSVC(dual<span class="op">=</span><span class="va">False</span>).fit(Xtrain, ytrain)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>En algunas ocasiones, el rendimiento de las MSV mejora cuando las entradas están normalizadas a tener una longitud unitaria. El siguiente código muestra un flujo de trabajo donde el primer paso es normalizar las entradas para tener una longitud unitaria y, posteriormente, se entrena una MSV.</p>
-<div id="b5076ca1" class="cell" data-execution_count="20">
+<div id="c85dc201" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>svm_n <span class="op">=</span> make_pipeline(Normalizer(),</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>                      LinearSVC(dual<span class="op">=</span><span class="va">False</span>)).fit(Xtrain, ytrain)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -993,10 +993,10 @@ Figura&nbsp;8.9: Comparación entre MSV con y sin normalización
 <p>El mejor rendimiento es el de <code>MSV (Norm.)</code>, con una cobertura promedio de <span class="math inline">\(0.7319\)</span>. Es estadísticamente equivalente a <code>MSV</code>.</p>
 <section id="kernel" class="level3" data-number="8.3.1">
 <h3 data-number="8.3.1" class="anchored" data-anchor-id="kernel"><span class="header-section-number">8.3.1</span> Kernel</h3>
-<p>En lugar de utilizar directamente las características <span class="math inline">\(\mathbf x\)</span> se puede realizar una transformación <span class="math inline">\(\phi\)</span> a estas características, esto haría que el hiperplano (<a href="#eq-hiperplano" class="quarto-xref">Ecuación&nbsp;<span>8.4</span></a>) quede como <span class="math inline">\(\mathbf w = \sum_i \alpha_i y_i \phi(\mathbf x_i)\)</span>, pasando esto a la función discriminante <span class="math inline">\(g\)</span> queda como <span class="math inline">\(g(\mathbf x) = \sum_i \alpha_i y_i \phi(\mathbf x_i) \cdot \phi(x) + w_0.\)</span> El producto punto se puede cambiar por una función <strong>Kernel</strong>, i.e., <span class="math inline">\(K(\mathbf x_i, \mathbf x_j) = \phi(\mathbf x_i) \cdot \phi(\mathbf x_j)\)</span> lo cual hace que sea innecesaria la transformación al espacio <span class="math inline">\(\phi.\)</span></p>
+<p>En lugar de utilizar directamente las características <span class="math inline">\(\mathbf x\)</span> se puede realizar una transformación <span class="math inline">\(\phi\)</span> a estas características, esto haría que el hiperplano (<a href="#eq-hiperplano" class="quarto-xref">Ecuación&nbsp;<span>8.4</span></a>) quede como <span class="math inline">\(\mathbf w = \sum_i \alpha_i y_i \phi(\mathbf x_i)\)</span>, pasando esto a la función discriminante <span class="math inline">\(g\)</span> queda como <span class="math inline">\(g(\mathbf x) = \sum_i \alpha_i y_i \phi(\mathbf x_i) \cdot \phi(x) + w_0.\)</span> El producto punto se puede cambiar por una función <strong>Kernel</strong>, es decir, <span class="math inline">\(K(\mathbf x_i, \mathbf x_j) = \phi(\mathbf x_i) \cdot \phi(\mathbf x_j)\)</span> lo cual hace que sea innecesaria la transformación al espacio <span class="math inline">\(\phi.\)</span></p>
 <p>La función discriminante está dada por <span class="math inline">\(g(\mathbf x) = \sum_i^N \alpha_i y_i K(\mathbf x_i, \mathbf x) + w_0,\)</span> donde aquellos elementos donde <span class="math inline">\(\alpha_i &gt; 0\)</span> se les conoce como los vectores de soporte. Estos elementos son los que se encuentran en el margen, dentro del margen y en el lado incorrecto de la función discriminante.</p>
 <p>Para ilustrar el kernel con más de dos clases se utiliza el problema de priorizar planteles para un programa de tutorías (<a href="21ConjuntosDatos.html#sec-datos-educacion" class="quarto-xref"><span>Sección B.1.4</span></a>). La variante <code>prioridad</code> (<a href="21ConjuntosDatos.html#sec-datos-educacion-prioridad" class="quarto-xref"><span>Sección B.1.4.1</span></a>) clasifica cada secundaria en prioridad baja (<span class="math inline">\(0\)</span>), media (<span class="math inline">\(1\)</span>) o alta (<span class="math inline">\(2\)</span>) a partir de su tasa de abandono. Por la razón que se explicó antes, se utiliza una submuestra fija de <span class="math inline">\(3000\)</span> planteles. El siguiente código lee los datos, construye la variante, las variables indicadoras y la submuestra, y estandariza las variables. La columna <code>tasa_abandono</code> no es predictora porque con ella se define la prioridad.</p>
-<div id="9d90cd48" class="cell" data-execution_count="23">
+<div id="e53e1bc2" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>educacion <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/sep_f911_educacion.csv.gz'</span>)</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>corte <span class="op">=</span> educacion.tasa_abandono.quantile(<span class="fl">0.9</span>)</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>prioridad <span class="op">=</span> np.where(educacion.tasa_abandono <span class="op">==</span> <span class="dv">0</span>, <span class="dv">0</span>,</span>
@@ -1047,7 +1047,7 @@ Figura&nbsp;8.10: Visualización de los vectores de soporte usando PCA.
 </div>
 <p>El kernel utiliza <span class="math inline">\(2155\)</span> vectores de soporte (<span class="math inline">\(71.8\%\)</span> de los planteles) y se equivoca en <span class="math inline">\(31.0\%\)</span> de los planteles con los que se entrenó. La proporción de planteles de cada clase que el modelo clasifica correctamente es <span class="math inline">\(27.4\%\)</span> en la prioridad baja, <span class="math inline">\(94.1\%\)</span> en la media y <span class="math inline">\(19.4\%\)</span> en la alta. Es decir, con las variables observables del plantel las clases no se logran separar, ni siquiera con una frontera no lineal. Los planteles mal clasificados se muestran en negro en la figura derecha. Como los componentes principales se calculan solo para dibujar, el modelo se entrenó con todas las variables y no con las dos que se muestran.</p>
 <p>Volviendo al problema de focalización, el siguiente código entrena una MSV con un kernel polinomial de grado dos en los hogares de la submuestra.</p>
-<div id="89f87703" class="cell" data-execution_count="27">
+<div id="783e0ef2" class="cell" data-execution_count="27">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>svm_k <span class="op">=</span> SVC(kernel<span class="op">=</span><span class="st">'poly'</span>, degree<span class="op">=</span><span class="dv">2</span>).fit(Xtrain, ytrain)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La <a href="#fig-comp-svm-todos" class="quarto-xref">Figura&nbsp;<span>8.11</span></a> muestra el rendimiento de las MSV lineal con entradas estandarizadas y normalizadas, y de la MSV con el kernel estimado en el paso anterior.</p>
@@ -1080,7 +1080,7 @@ Figura&nbsp;8.11: Comparación entre MSV lineales y con kernel polinomial de gra
 <section id="regresión" class="level3" data-number="8.3.2">
 <h3 data-number="8.3.2" class="anchored" data-anchor-id="regresión"><span class="header-section-number">8.3.2</span> Regresión</h3>
 <p>Las máquinas de soporte vectorial también se pueden utilizar para resolver problemas de regresión. Su uso se ejemplifica con el problema de predecir la tasa de abandono escolar de cada secundaria (<a href="21ConjuntosDatos.html#sec-datos-educacion" class="quarto-xref"><span>Sección B.1.4</span></a>), como se muestra en las siguientes instrucciones. En este caso se utilizan los planteles completos, pues la MSV lineal sí escala a este tamaño. La matriz de diseño <code>X_e</code> es la que se construyó antes, se parte en entrenamiento y prueba y se estandariza con <span class="math inline">\(\mathcal T\)</span> (<a href="03Regresion.html#sec-regresion-datos" class="quarto-xref"><span>Sección 3.2</span></a>).</p>
-<div id="36b6933a" class="cell" data-execution_count="30">
+<div id="7f639996" class="cell" data-execution_count="30">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>y_e <span class="op">=</span> educacion[<span class="st">'tasa_abandono'</span>].to_numpy()</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>Xtrain, Xtest, ytrain, ytest <span class="op">=</span> train_test_split(X_e.to_numpy(), y_e,</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>                                                test_size<span class="op">=</span><span class="fl">0.2</span>,</span>
@@ -1089,14 +1089,14 @@ Figura&nbsp;8.11: Comparación entre MSV lineales y con kernel polinomial de gra
 <span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>Xtrain <span class="op">=</span> escala.transform(Xtrain)</span>
 <span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>Xtest <span class="op">=</span> escala.transform(Xtest)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>La clase <code>LinearSVR</code> implementa la máquina de soporte vectorial lineal y su uso sigue la misma dinámica que en el caso de clasificación, e.g.,</p>
-<div id="70c415dc" class="cell" data-execution_count="31">
+<p>La clase <code>LinearSVR</code> implementa la máquina de soporte vectorial lineal y su uso sigue la misma dinámica que en el caso de clasificación, por ejemplo,</p>
+<div id="dd514a99" class="cell" data-execution_count="31">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>svr <span class="op">=</span> LinearSVR(C<span class="op">=</span><span class="dv">100</span>, dual<span class="op">=</span><span class="st">'auto'</span>, max_iter<span class="op">=</span><span class="dv">20_000</span>).fit(Xtrain, ytrain)</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>hy_svr <span class="op">=</span> svr.predict(Xtest)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>donde la varianza capturada por el modelo (<a href="02Rendimiento.html#eq-r2" class="quarto-xref">Ecuación&nbsp;<span>2.7</span></a>) es 0.0657.</p>
+<p>donde la varianza capturada por el modelo (<a href="02Rendimiento.html#eq-r2" class="quarto-xref">Ecuación&nbsp;<span>2.7</span></a>) es 0.0656.</p>
 <p>Para tener una referencia, la regresión lineal por mínimos cuadrados (<a href="03Regresion.html#sec-regresion-ols" class="quarto-xref"><span>Sección 3.3</span></a>) se entrena con los mismos datos y se mide de la misma manera.</p>
-<div id="e12a72b5" class="cell" data-execution_count="32">
+<div id="0120204a" class="cell" data-execution_count="32">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>ols <span class="op">=</span> LinearRegression().fit(Xtrain, ytrain)</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>r2_ols <span class="op">=</span> r2_score(ytest, ols.predict(Xtest))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -1105,7 +1105,7 @@ Figura&nbsp;8.11: Comparación entre MSV lineales y con kernel polinomial de gra
 </section>
 <section id="sec-regresion-logistica" class="level2" data-number="8.4">
 <h2 data-number="8.4" class="anchored" data-anchor-id="sec-regresion-logistica"><span class="header-section-number">8.4</span> Regresión Logística</h2>
-<p>En clasificación binaria (<a href="#sec-binaria" class="quarto-xref"><span>Sección 8.2.1</span></a>) se describió que la función discriminante se puede definir como la resta, i.e., <span class="math inline">\(g_1(\mathbf x) - g_2(\mathbf x);\)</span> equivalentemente se pudo haber seleccionado la división (<span class="math inline">\(\frac{g_1(\mathbf x)}{g_2(\mathbf x)}\)</span>) para generar la función discriminante o el logaritmo de la división, i.e., <span class="math inline">\(\log \frac{g_1(\mathbf x)}{g_2(\mathbf x)}.\)</span> Esta última ecuación en el caso de <span class="math inline">\(g_i(\mathbf x)=\mathbb P(\mathcal Y=i \mid \mathcal X=\mathbf x)\)</span> corresponde a la función <span class="math inline">\(\textsf{logit}\)</span>, tal y como se muestra a continuación.</p>
+<p>En clasificación binaria (<a href="#sec-binaria" class="quarto-xref"><span>Sección 8.2.1</span></a>) se describió que la función discriminante se puede definir como la resta, es decir, <span class="math inline">\(g_1(\mathbf x) - g_2(\mathbf x);\)</span> equivalentemente se pudo haber seleccionado la división (<span class="math inline">\(\frac{g_1(\mathbf x)}{g_2(\mathbf x)}\)</span>) para generar la función discriminante o el logaritmo de la división, es decir, <span class="math inline">\(\log \frac{g_1(\mathbf x)}{g_2(\mathbf x)}.\)</span> Esta última ecuación en el caso de <span class="math inline">\(g_i(\mathbf x)=\mathbb P(\mathcal Y=i \mid \mathcal X=\mathbf x)\)</span> corresponde a la función <span class="math inline">\(\textsf{logit}\)</span>, tal y como se muestra a continuación.</p>
 <p><span class="math display">\[
 \begin{split}
 \log \frac{\mathbb P(\mathcal Y=1 \mid \mathcal X=\mathbf x)}{\mathbb P(\mathcal Y=2 \mid \mathcal X=\mathbf x)} &amp;= \log \frac{\mathbb P(\mathcal Y=1 \mid \mathcal X=\mathbf x)}{1 - \mathbb P(\mathcal Y=1 \mid \mathcal X=\mathbf x)}\\
@@ -1148,14 +1148,14 @@ E(\mathbf w, w_0 \mid \mathcal D) = - \sum_{(\mathbf x, y) \in \mathcal D} y \lo
 <p><span id="eq-log-likelihood-logistica"><span class="math display">\[
 \log \ell(\mathbf w, w_0) = \sum_i y_i \mathbf w \cdot \mathbf x_i + w_0 - \log (1 + \exp^{\mathbf w \cdot \mathbf x_i + w_0})
 \tag{8.6}\]</span></span></p>
-<p>Normalmente, se suele incluir una función que penaliza la complejidad del modelo, normalmente utilizando alguna norma sobre los parámetros. Siguiendo esta idea la <a href="#eq-reg-logistica" class="quarto-xref">Ecuación&nbsp;<span>8.7</span></a> muestra el problema de optimización que se sigue en la regresión logística, donde el parámetro <span class="math inline">\(C\)</span> pesa el término que mide la complejidad del modelo, i.e., <span class="math inline">\(\mid\mid \mathbf w \mid\mid\)</span>.</p>
+<p>Normalmente, se suele incluir una función que penaliza la complejidad del modelo, normalmente utilizando alguna norma sobre los parámetros. Siguiendo esta idea la <a href="#eq-reg-logistica" class="quarto-xref">Ecuación&nbsp;<span>8.7</span></a> muestra el problema de optimización que se sigue en la regresión logística, donde el parámetro <span class="math inline">\(C\)</span> pesa el término que mide la complejidad del modelo, es decir, <span class="math inline">\(\lVert \mathbf w \rVert\)</span>.</p>
 <p><span id="eq-reg-logistica"><span class="math display">\[
 \begin{split}
-\max &amp; ~\log \ell(\mathbf w, w_0) - C \mid\mid \mathbf w \mid\mid \\
+\max &amp; ~\log \ell(\mathbf w, w_0) - C \lVert \mathbf w \rVert \\
 \end{split}
 \tag{8.7}\]</span></span></p>
 <p>La <a href="#eq-reg-logistica" class="quarto-xref">Ecuación&nbsp;<span>8.7</span></a> se puede codificar en <a href="https://www.cvxpy.org/index.html">CVXPY</a> (<span class="citation" data-cites="cvxpy">Diamond y Boyd (<a href="19Referencias.html#ref-cvxpy" role="doc-biblioref">2016</a>)</span>) utilizando las siguientes instrucciones. Las primeras dos líneas ponen en la variable <code>X</code> las variables independientes y en <code>y</code> la clase. En <code>w</code> y <code>w0</code> están los parámetros del modelo, es decir, las variables a optimizar, siguiendo por el parámetro <code>C</code> que penaliza la complejidad. La variable <code>verosimilitud</code> calcula la <a href="#eq-log-likelihood-logistica" class="quarto-xref">Ecuación&nbsp;<span>8.6</span></a>, el problema de optimización se encuentra en la variable <code>prob</code> y se optimiza la última línea.</p>
-<div id="960be098" class="cell" data-execution_count="34">
+<div id="7acf3199" class="cell" data-execution_count="34">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.concatenate((X_1, X_2))</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.array([<span class="dv">1</span>] <span class="op">*</span> X_1.shape[<span class="dv">0</span>] <span class="op">+</span> [<span class="dv">0</span>] <span class="op">*</span> X_2.shape[<span class="dv">0</span>])</span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> cp.Variable(X.shape[<span class="dv">1</span>])</span>
@@ -1169,14 +1169,14 @@ E(\mathbf w, w_0 \mid \mathcal D) = - \sum_{(\mathbf x, y) \in \mathcal D} y \lo
 </div>
 </section>
 <section id="múltiples-clases" class="level3" data-number="8.4.2">
-<h3 data-number="8.4.2" class="anchored" data-anchor-id="múltiples-clases"><span class="header-section-number">8.4.2</span> Múltiples clases</h3>
+<h3 data-number="8.4.2" class="anchored" data-anchor-id="múltiples-clases"><span class="header-section-number">8.4.2</span> Múltiples Clases</h3>
 <p>En el caso de tener múltiples clases, en el caso de regresión logística, se puede modelar con una función categórica, donde el logaritmo de la verosimilitud está dado por</p>
 <p><span id="eq-log-likelihood-multinomial"><span class="math display">\[
 \log \ell(W, W_0) = \sum_i \log \mathbb{\hat P}(\mathcal Y=y_i \mid \mathcal X=\mathbf x_i)
 \tag{8.8}\]</span></span></p>
 <p>y <span class="math inline">\(\mathbb{\hat P}(\mathcal Y \mid \mathcal X=\mathbf x) = \textsf{softmax}(W \cdot \mathbf x + W_0),\)</span> donde <span class="math inline">\(\textsf{softmax}\)</span> transforma un vector <span class="math inline">\(\mathbf v\)</span> de <span class="math inline">\(K\)</span> valores en probabilidades, <span class="math inline">\(\textsf{softmax}(\mathbf v)_i = \frac{\exp v_i}{\sum_{j=1}^K \exp v_j},\)</span> y es la generalización de la función sigmoide a <span class="math inline">\(K\)</span> clases (ver también <a href="12Redes.html#eq-softmax" class="quarto-xref">Ecuación&nbsp;<span>12.1</span></a>). Siguiendo el procedimiento anterior el siguiente código codifica en <a href="https://www.cvxpy.org/index.html">CVXPY</a> el problema de regresión logística multinomial.</p>
 <p>En la primera línea se toman los datos del problema de prioridad de planteles (la submuestra estandarizada de <span class="math inline">\(3000\)</span> planteles, en las variables <code>X</code> y <code>y</code>), la segunda línea cuenta el número de clases. La variable <code>Wt</code> y <code>W0</code> contienen los parámetros del modelo es decir <span class="math inline">\(W^\intercal\)</span> y <span class="math inline">\(W_0\)</span>, <code>den</code> calcula el valor del denominador de la función <span class="math inline">\(\textsf{softmax}\)</span> y <code>logit</code> corresponde al numerador solamente de la clase medida. La variable <code>verosimilitud</code> contiene el valor calculado en la <a href="#eq-log-likelihood-multinomial" class="quarto-xref">Ecuación&nbsp;<span>8.8</span></a>, el problema de optimización está en <code>prob</code> y se ejecuta en la última línea.</p>
-<div id="47575816" class="cell" data-execution_count="35">
+<div id="681492ad" class="cell" data-execution_count="35">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>X, y <span class="op">=</span> X_s, y_s</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>nclasses <span class="op">=</span> np.unique(y).shape[<span class="dv">0</span>]</span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>Wt <span class="op">=</span> cp.Variable((X.shape[<span class="dv">1</span>], nclasses))</span>
@@ -1193,8 +1193,8 @@ E(\mathbf w, w_0 \mid \mathcal D) = - \sum_{(\mathbf x, y) \in \mathcal D} y \lo
 <p>La cobertura promedio (macro-recall) del modelo, medida en los mismos planteles con los que se entrenó, es <span class="math inline">\(0.3906\)</span>. Hay que recordar que el valor de una clasificación al azar entre tres clases es cercano a <span class="math inline">\(0.3333\)</span>. El tiempo que tarda el solucionador crece con el número de planteles, y por esta razón se usa la submuestra y no el conjunto completo.</p>
 </section>
 </section>
-<section id="comparación" class="level2" data-number="8.5">
-<h2 data-number="8.5" class="anchored" data-anchor-id="comparación"><span class="header-section-number">8.5</span> Comparación</h2>
+<section id="sec-lineal-comparacion" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="sec-lineal-comparacion"><span class="header-section-number">8.5</span> Comparación</h2>
 <p>Es momento de comparar el comportamiento de los dos métodos de discriminantes lineales vistos en el capítulo, estos son, Máquinas de Soporte Vectorial (MSV) y Regresión Logística (RL). La <a href="#fig-lineal-comparacion" class="quarto-xref">Figura&nbsp;<span>8.12</span></a> muestra el hiperplano generado por MSV y RL, además se puede observar los valores de los pesos <span class="math inline">\(\mathbf w\)</span> para cada uno de los algoritmos.</p>
 <div id="cell-fig-lineal-comparacion" class="cell" data-execution_count="37">
 <details class="code-fold">
@@ -1234,7 +1234,7 @@ Figura&nbsp;8.12: Comparación de dos métodos lineales
 </div>
 </div>
 <p>Complementando la comparación anterior con un problema real, se comparan los dos métodos en el problema de prioridad de planteles (<a href="21ConjuntosDatos.html#sec-datos-educacion-prioridad" class="quarto-xref"><span>Sección B.1.4.1</span></a>) usando la submuestra de la sección anterior. Los datos se parten con estratificación y se estandarizan con <span class="math inline">\(\mathcal T\)</span>, como se muestra en las siguientes instrucciones.</p>
-<div id="7ba17612" class="cell" data-execution_count="38">
+<div id="7cf25875" class="cell" data-execution_count="38">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>T, G, y_t, y_g <span class="op">=</span> train_test_split(X_e.loc[idx].to_numpy(), y_s,</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>                                  test_size<span class="op">=</span><span class="fl">0.4</span>,</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>                                  random_state<span class="op">=</span><span class="dv">0</span>,</span>
@@ -1244,7 +1244,7 @@ Figura&nbsp;8.12: Comparación de dos métodos lineales
 <span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>G <span class="op">=</span> escala.transform(G)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Los clasificadores a comparar son una máquina de soporte vectorial lineal, una máquina de soporte vectorial usando un kernel polinomial de grado <span class="math inline">\(1\)</span> y una regresión logística, tal y como se muestra en el siguiente código.</p>
-<div id="30abdc58" class="cell" data-execution_count="39">
+<div id="7a924b03" class="cell" data-execution_count="39">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>svm <span class="op">=</span> LinearSVC(dual<span class="op">=</span><span class="va">False</span>).fit(T, y_t)</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>svm_k <span class="op">=</span> SVC(kernel<span class="op">=</span><span class="st">'poly'</span>, degree<span class="op">=</span><span class="dv">1</span>).fit(T, y_t)</span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>lr <span class="op">=</span> LogisticRegression(max_iter<span class="op">=</span><span class="dv">1000</span>).fit(T, y_t)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1829,7 +1829,7 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-55"><a href="#cb31-55" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Markdown(txt)</span>
 <span id="cb31-56"><a href="#cb31-56" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb31-57"><a href="#cb31-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-58"><a href="#cb31-58" aria-hidden="true" tabindex="-1"></a><span class="fu">## Introducción {#sec-intro-09}</span></span>
+<span id="cb31-58"><a href="#cb31-58" aria-hidden="true" tabindex="-1"></a><span class="fu">## Introducción {#sec-intro-lineal}</span></span>
 <span id="cb31-59"><a href="#cb31-59" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-60"><a href="#cb31-60" aria-hidden="true" tabindex="-1"></a>En capítulos anteriores se han visto diferentes técnicas para discriminar entre clases; en particular se ha descrito el uso de la probabilidad $\mathbb P(\mathcal Y \mid \mathcal X)$ para encontrar la clase más probable. Los parámetros de $\mathbb P(\mathcal Y \mid \mathcal X)$ se han estimado utilizando métodos <span class="co">[</span><span class="ot">paramétricos</span><span class="co">](@sec-metodos-parametricos)</span> y <span class="co">[</span><span class="ot">no paramétricos</span><span class="co">](@sec-metodos-no-parametricos)</span>. En este capítulo se describe el uso de funciones discriminantes para la clasificación y su similitud con el uso de $\mathbb P(\mathcal Y \mid \mathcal X).$</span>
 <span id="cb31-61"><a href="#cb31-61" aria-hidden="true" tabindex="-1"></a></span>
@@ -1853,11 +1853,11 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-79"><a href="#cb31-79" aria-hidden="true" tabindex="-1"></a>C(x) = \textsf{argmax}_{k=1}^K g_k(x).</span>
 <span id="cb31-80"><a href="#cb31-80" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb31-81"><a href="#cb31-81" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-82"><a href="#cb31-82" aria-hidden="true" tabindex="-1"></a>Observando $C(x)$ y olvidando los pasos utilizados para derivarla, uno se puede imaginar que lo único necesario para generar un clasificador de $K$ clases es definir un conjunto de funciones $g_k$ que separen las clases correctamente. En este capítulo se presentan diferentes maneras para definir $g_k$ con la característica de que todas ellas son lineales, e.g., $g_k(\mathbf x) = \mathbf w_k \cdot \mathbf x + w_{k_0}.$</span>
+<span id="cb31-82"><a href="#cb31-82" aria-hidden="true" tabindex="-1"></a>Observando $C(x)$ y olvidando los pasos utilizados para derivarla, uno se puede imaginar que lo único necesario para generar un clasificador de $K$ clases es definir un conjunto de funciones $g_k$ que separen las clases correctamente. En este capítulo se presentan diferentes maneras para definir $g_k$ con la característica de que todas ellas son lineales, por ejemplo, $g_k(\mathbf x) = \mathbf w_k \cdot \mathbf x + w_{k_0}.$</span>
 <span id="cb31-83"><a href="#cb31-83" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-84"><a href="#cb31-84" aria-hidden="true" tabindex="-1"></a><span class="fu">### Clasificación Binaria {#sec-binaria}</span></span>
 <span id="cb31-85"><a href="#cb31-85" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-86"><a href="#cb31-86" aria-hidden="true" tabindex="-1"></a>La descripción de discriminantes lineales empieza con el caso particular de dos clases, i.e., $K=2$. En este caso $C(\mathbf x)$ es encontrar el máximo de las dos funciones $g_1$ y $g_2$. Una manera equivalente sería definir a $C(\mathbf x)$ como </span>
+<span id="cb31-86"><a href="#cb31-86" aria-hidden="true" tabindex="-1"></a>La descripción de discriminantes lineales empieza con el caso particular de dos clases, es decir, $K=2$. En este caso $C(\mathbf x)$ es encontrar el máximo de las dos funciones $g_1$ y $g_2$. Una manera equivalente sería definir a $C(\mathbf x)$ como </span>
 <span id="cb31-87"><a href="#cb31-87" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-88"><a href="#cb31-88" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb31-89"><a href="#cb31-89" aria-hidden="true" tabindex="-1"></a>C(\mathbf x) = \textsf{sign}(g_1(\mathbf x) - g_2(\mathbf x)),</span>
@@ -1949,7 +1949,7 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-181"><a href="#cb31-181" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> ax.axis(<span class="st">'equal'</span>)</span>
 <span id="cb31-182"><a href="#cb31-182" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb31-183"><a href="#cb31-183" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-184"><a href="#cb31-184" aria-hidden="true" tabindex="-1"></a>En la figura anterior, $\ell \mathbf w$ corresponde al vector $\mathbf w$ multiplicado por un factor $\ell$ de tal manera que intersecte con $g(\mathbf x)=0.$ El factor $\ell$ corresponde a la distancia que hay del origen a $g(\mathbf x)=0$ la cual es $\ell = \frac{w_0}{\mid\mid \mathbf w \mid\mid}.$ El signo de $\ell$ indica el lado donde se encuentra el origen con respecto a $g(\mathbf x)=0.$</span>
+<span id="cb31-184"><a href="#cb31-184" aria-hidden="true" tabindex="-1"></a>En la figura anterior, $\ell \mathbf w$ corresponde al vector $\mathbf w$ multiplicado por un factor $\ell$ de tal manera que intersecte con $g(\mathbf x)=0.$ El factor $\ell$ corresponde a la distancia que hay del origen a $g(\mathbf x)=0$ la cual es $\ell = \frac{w_0}{\lVert \mathbf w \rVert}.$ El signo de $\ell$ indica el lado donde se encuentra el origen con respecto a $g(\mathbf x)=0.$</span>
 <span id="cb31-185"><a href="#cb31-185" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-186"><a href="#cb31-186" aria-hidden="true" tabindex="-1"></a>La @fig-lineal-dist-hyp muestra en rojo la línea generada por $\mathbf w \cdot \mathbf x=0$, la función discriminante $g(\mathbf x)=0$ (negro), la línea puntuada muestra la distancia entre ellas, que corresponde a $\ell$ y el vector $\mathbf w$. Visualmente, se observa que $\mathbf w$ está pegado a la línea roja, pero esto solo es un efecto de la resolución y estos elementos no se tocan. </span>
 <span id="cb31-187"><a href="#cb31-187" aria-hidden="true" tabindex="-1"></a></span>
@@ -1985,24 +1985,24 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-219"><a href="#cb31-219" aria-hidden="true" tabindex="-1"></a>Finalmente, será de utilidad representar a cada punto en $\mathcal D$ de la siguiente manera </span>
 <span id="cb31-220"><a href="#cb31-220" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-221"><a href="#cb31-221" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb31-222"><a href="#cb31-222" aria-hidden="true" tabindex="-1"></a>\mathbf x = \mathbf x_g + \ell \frac{\mathbf w}{\mid\mid \mathbf w \mid\mid},</span>
+<span id="cb31-222"><a href="#cb31-222" aria-hidden="true" tabindex="-1"></a>\mathbf x = \mathbf x_g + \ell \frac{\mathbf w}{\lVert \mathbf w \rVert},</span>
 <span id="cb31-223"><a href="#cb31-223" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb31-224"><a href="#cb31-224" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-225"><a href="#cb31-225" aria-hidden="true" tabindex="-1"></a>donde $\mathbf x_g$ corresponde a la proyección en el hiperplano ($g(\mathbf x) = 0$) de $\mathbf x$ y $\ell$ es la distancia que hay del hiperplano a $\mathbf x$. Utilizando esta representación se puede derivar la distancia $\ell$ de $\mathbf x$ con el siguiente procedimiento. </span>
 <span id="cb31-226"><a href="#cb31-226" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-227"><a href="#cb31-227" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb31-228"><a href="#cb31-228" aria-hidden="true" tabindex="-1"></a>\begin{split}</span>
-<span id="cb31-229"><a href="#cb31-229" aria-hidden="true" tabindex="-1"></a>g(\mathbf x) &amp;= g(\mathbf x_g + \ell \frac{\mathbf w}{\mid\mid \mathbf w \mid\mid})<span class="sc">\\</span></span>
-<span id="cb31-230"><a href="#cb31-230" aria-hidden="true" tabindex="-1"></a>&amp;= \mathbf w \cdot (\mathbf x_g + \ell \frac{\mathbf w}{\mid\mid \mathbf w \mid\mid}) + w_0<span class="sc">\\</span></span>
-<span id="cb31-231"><a href="#cb31-231" aria-hidden="true" tabindex="-1"></a>&amp;= \mathbf w \cdot (\mathbf x_g + \ell \frac{\mathbf w}{\mid\mid \mathbf w \mid\mid})<span class="sc">\\</span></span>
-<span id="cb31-232"><a href="#cb31-232" aria-hidden="true" tabindex="-1"></a>&amp;= \mathbf w \cdot \mathbf x_g + \ell \mathbf w \cdot \frac{\mathbf w}{\mid\mid \mathbf w \mid\mid}<span class="sc">\\</span></span>
-<span id="cb31-233"><a href="#cb31-233" aria-hidden="true" tabindex="-1"></a>&amp;= \ell \mathbf w \cdot \frac{\mathbf w}{\mid\mid \mathbf w \mid\mid}<span class="sc">\\</span></span>
-<span id="cb31-234"><a href="#cb31-234" aria-hidden="true" tabindex="-1"></a>&amp;= \ell \mid\mid\mathbf w\mid\mid<span class="sc">\\</span></span>
-<span id="cb31-235"><a href="#cb31-235" aria-hidden="true" tabindex="-1"></a>\ell &amp;= \frac{g(\mathbf x)}{\mid\mid\mathbf w \mid\mid}</span>
+<span id="cb31-229"><a href="#cb31-229" aria-hidden="true" tabindex="-1"></a>g(\mathbf x) &amp;= g(\mathbf x_g + \ell \frac{\mathbf w}{\lVert \mathbf w \rVert})<span class="sc">\\</span></span>
+<span id="cb31-230"><a href="#cb31-230" aria-hidden="true" tabindex="-1"></a>&amp;= \mathbf w \cdot (\mathbf x_g + \ell \frac{\mathbf w}{\lVert \mathbf w \rVert}) + w_0<span class="sc">\\</span></span>
+<span id="cb31-231"><a href="#cb31-231" aria-hidden="true" tabindex="-1"></a>&amp;= \mathbf w \cdot (\mathbf x_g + \ell \frac{\mathbf w}{\lVert \mathbf w \rVert})<span class="sc">\\</span></span>
+<span id="cb31-232"><a href="#cb31-232" aria-hidden="true" tabindex="-1"></a>&amp;= \mathbf w \cdot \mathbf x_g + \ell \mathbf w \cdot \frac{\mathbf w}{\lVert \mathbf w \rVert}<span class="sc">\\</span></span>
+<span id="cb31-233"><a href="#cb31-233" aria-hidden="true" tabindex="-1"></a>&amp;= \ell \mathbf w \cdot \frac{\mathbf w}{\lVert \mathbf w \rVert}<span class="sc">\\</span></span>
+<span id="cb31-234"><a href="#cb31-234" aria-hidden="true" tabindex="-1"></a>&amp;= \ell \lVert\mathbf w\rVert<span class="sc">\\</span></span>
+<span id="cb31-235"><a href="#cb31-235" aria-hidden="true" tabindex="-1"></a>\ell &amp;= \frac{g(\mathbf x)}{\lVert\mathbf w \rVert}</span>
 <span id="cb31-236"><a href="#cb31-236" aria-hidden="true" tabindex="-1"></a>\end{split}</span>
 <span id="cb31-237"><a href="#cb31-237" aria-hidden="true" tabindex="-1"></a>$$ {#eq-distancia-hiperplano}</span>
 <span id="cb31-238"><a href="#cb31-238" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-239"><a href="#cb31-239" aria-hidden="true" tabindex="-1"></a>Como ya se había visto la distancia del origen al hiperplano está dada por $\ell_0 = \frac{w_0}{\mid\mid\mathbf w \mid\mid}$ y de cualquier elemento por $\ell_{\mathbf x} = \frac{g(\mathbf x)}{\mid\mid\mathbf w \mid\mid}.$ La @fig-lineal-dis-ele muestra la $\ell_{\mathbf x}$ en un elemento de la clase negativa. Se puede observar el punto $\mathbf x_g$ que es donde intersecta la línea con el hiperplano.</span>
+<span id="cb31-239"><a href="#cb31-239" aria-hidden="true" tabindex="-1"></a>Como ya se había visto la distancia del origen al hiperplano está dada por $\ell_0 = \frac{w_0}{\lVert\mathbf w \rVert}$ y de cualquier elemento por $\ell_{\mathbf x} = \frac{g(\mathbf x)}{\lVert\mathbf w \rVert}.$ La @fig-lineal-dis-ele muestra la $\ell_{\mathbf x}$ en un elemento de la clase negativa. Se puede observar el punto $\mathbf x_g$ que es donde intersecta la línea con el hiperplano.</span>
 <span id="cb31-240"><a href="#cb31-240" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-243"><a href="#cb31-243" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
 <span id="cb31-244"><a href="#cb31-244" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
@@ -2025,7 +2025,7 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-261"><a href="#cb31-261" aria-hidden="true" tabindex="-1"></a>Considerando que el problema mostrado en la figura anterior está en $\mathbb R^2$, entonces $\mathbf x_g$ está dado por </span>
 <span id="cb31-262"><a href="#cb31-262" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-263"><a href="#cb31-263" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb31-264"><a href="#cb31-264" aria-hidden="true" tabindex="-1"></a>\mathbf x_g = \frac{\mathbf x \cdot \mathbf x_0}{\mathbf x_0 \cdot \mathbf x_0} \mathbf x_0 - \ell_0 \frac{\mathbf w}{\mid\mid\mathbf w \mid\mid},</span>
+<span id="cb31-264"><a href="#cb31-264" aria-hidden="true" tabindex="-1"></a>\mathbf x_g = \frac{\mathbf x \cdot \mathbf x_0}{\mathbf x_0 \cdot \mathbf x_0} \mathbf x_0 - \ell_0 \frac{\mathbf w}{\lVert\mathbf w \rVert},</span>
 <span id="cb31-265"><a href="#cb31-265" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb31-266"><a href="#cb31-266" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-267"><a href="#cb31-267" aria-hidden="true" tabindex="-1"></a>donde $\ell_0$ es la distancia del origen al hiperplano y $\mathbf x_0$ es cualquier vector que está en $\mathbf x_0 \cdot \mathbf w=0.$ Para dimensiones mayores el término $\frac{\mathbf x \cdot \mathbf x_0}{\mathbf x_0 \cdot \mathbf x_0}$ es la proyección al hiperplano $A$ tal que $A \mathbf w = 0.$</span>
@@ -2034,7 +2034,7 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-270"><a href="#cb31-270" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-271"><a href="#cb31-271" aria-hidden="true" tabindex="-1"></a>Una manera de tratar un problema de $K$ clases, es convertirlo en $K$ problemas de clasificación binarios, a este procedimiento se le conoce como _Uno vs Resto_. La idea es entrenar $K$ clasificadores donde la clase positiva corresponde a cada una de las clases y la clase negativa se construye con todas las clases que no son la clase positiva en esa iteración. Finalmente, la clase predicha corresponde al clasificador que tiene el valor máximo en la función discriminante. </span>
 <span id="cb31-272"><a href="#cb31-272" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-273"><a href="#cb31-273" aria-hidden="true" tabindex="-1"></a>La @fig-lineal-multiclase ejemplifica el comportamiento de esta técnica en un problema de tres clases y utilizando un clasificador con discriminante lineal. En la figura se muestra las tres funciones discriminantes $g_k(\mathbf x)=0$, los parámetros escalados de esas funciones, i.e., $\ell_k \mathbf w_k$ y los datos. Por ejemplo se observa cómo la clase $1$ mostrada en azul, se separa de las otras dos clases con la función $g_1(\mathbf x)=0$, es decir, para $g_1(\mathbf x)=0$ la clase positiva es $1$ y la clase negativa corresponde a los elementos que corresponden a las clases $2$ y $3.$</span>
+<span id="cb31-273"><a href="#cb31-273" aria-hidden="true" tabindex="-1"></a>La @fig-lineal-multiclase ejemplifica el comportamiento de esta técnica en un problema de tres clases y utilizando un clasificador con discriminante lineal. En la figura se muestra las tres funciones discriminantes $g_k(\mathbf x)=0$, los parámetros escalados de esas funciones, es decir, $\ell_k \mathbf w_k$ y los datos. Por ejemplo se observa cómo la clase $1$ mostrada en azul, se separa de las otras dos clases con la función $g_1(\mathbf x)=0$, es decir, para $g_1(\mathbf x)=0$ la clase positiva es $1$ y la clase negativa corresponde a los elementos que corresponden a las clases $2$ y $3.$</span>
 <span id="cb31-274"><a href="#cb31-274" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-277"><a href="#cb31-277" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
 <span id="cb31-278"><a href="#cb31-278" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
@@ -2101,14 +2101,14 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-339"><a href="#cb31-339" aria-hidden="true" tabindex="-1"></a>La función discriminante es $g(\mathbf x) = \mathbf w \cdot \mathbf x + w_0$ y la distancia (@eq-distancia-hiperplano) que existe entre cualquier punto $\mathbf x_i$ al discriminante está dada por </span>
 <span id="cb31-340"><a href="#cb31-340" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-341"><a href="#cb31-341" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb31-342"><a href="#cb31-342" aria-hidden="true" tabindex="-1"></a>\frac{g(\mathbf x_i)}{\mid\mid \mathbf w \mid\mid}y_i.</span>
+<span id="cb31-342"><a href="#cb31-342" aria-hidden="true" tabindex="-1"></a>\frac{g(\mathbf x_i)}{\lVert \mathbf w \rVert}y_i.</span>
 <span id="cb31-343"><a href="#cb31-343" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb31-344"><a href="#cb31-344" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-345"><a href="#cb31-345" aria-hidden="true" tabindex="-1"></a>Entonces, se puede ver que lo que se busca es encontrar $\mathbf w$ de tal manera que cualquier punto $\mathbf x_i$ esté lo más alejada posible del discriminante, esto se logra minimizando $\mathbf w$, es decir, resolviendo el siguiente problema de optimización:</span>
 <span id="cb31-346"><a href="#cb31-346" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-347"><a href="#cb31-347" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb31-348"><a href="#cb31-348" aria-hidden="true" tabindex="-1"></a>\begin{split}</span>
-<span id="cb31-349"><a href="#cb31-349" aria-hidden="true" tabindex="-1"></a>\min &amp; \frac{1}{2} \mid\mid\mathbf w \mid\mid <span class="sc">\\</span></span>
+<span id="cb31-349"><a href="#cb31-349" aria-hidden="true" tabindex="-1"></a>\min &amp; \frac{1}{2} \lVert\mathbf w \rVert <span class="sc">\\</span></span>
 <span id="cb31-350"><a href="#cb31-350" aria-hidden="true" tabindex="-1"></a>\text{sujeto a} &amp; <span class="sc">\\</span></span>
 <span id="cb31-351"><a href="#cb31-351" aria-hidden="true" tabindex="-1"></a>&amp; (\mathbf w \cdot \mathbf x_i + w_0) y_i \geq 1 <span class="sc">\\</span></span>
 <span id="cb31-352"><a href="#cb31-352" aria-hidden="true" tabindex="-1"></a>\end{split}</span>
@@ -2132,7 +2132,7 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-372"><a href="#cb31-372" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
 <span id="cb31-373"><a href="#cb31-373" aria-hidden="true" tabindex="-1"></a><span class="fu">### Actividad</span></span>
 <span id="cb31-374"><a href="#cb31-374" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-375"><a href="#cb31-375" aria-hidden="true" tabindex="-1"></a>Graficar la función de decisión encontrada al optimizar la @eq-svm-separable. La función de decisión se observa en color verde con la leyenda $g(x)$; además se incluye la función encontrada por una MSV lineal identificada con la leyenda $g_{\textsf{msv}}.$ Modificar el parámetro <span class="in">`C`</span> (utilizar un número cercano a cero y un número considerablemente grande e.g. $1^{10}$) de la clase <span class="in">`LinearSVC`</span> y graficar nuevamente las funciones de decisión para tener una intuición de lo que está haciendo ese parámetro. </span>
+<span id="cb31-375"><a href="#cb31-375" aria-hidden="true" tabindex="-1"></a>Graficar la función de decisión encontrada al optimizar la @eq-svm-separable. La función de decisión se observa en color verde con la leyenda $g(x)$; además se incluye la función encontrada por una MSV lineal identificada con la leyenda $g_{\textsf{msv}}.$ Modificar el parámetro <span class="in">`C`</span> (utilizar un número cercano a cero y un número considerablemente grande, por ejemplo, $1^{10}$) de la clase <span class="in">`LinearSVC`</span> y graficar nuevamente las funciones de decisión para tener una intuición de lo que está haciendo ese parámetro. </span>
 <span id="cb31-376"><a href="#cb31-376" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-379"><a href="#cb31-379" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
 <span id="cb31-380"><a href="#cb31-380" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
@@ -2177,7 +2177,7 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-423"><a href="#cb31-423" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-424"><a href="#cb31-424" aria-hidden="true" tabindex="-1"></a>donde el atributo <span class="in">`prob.status`</span> regresa el valor de <span class="in">`{python} prob.status`</span>.</span>
 <span id="cb31-425"><a href="#cb31-425" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-426"><a href="#cb31-426" aria-hidden="true" tabindex="-1"></a>Para que este problema tenga una solución factible es necesario relajar las restricciones permitiendo que algunas de las restricciones no se cumplan, esto se realiza utilizando una variable $\xi_i$ la cual sea no negativa (i.e., $\xi_i \geq 0$), de tal manera que si todas las restricciones se cumplen se llega a la @eq-svm-separable. Adicionalmente, se requiere incluir el peso de las restricciones que no se han cumplido, esto se hace incorporando $\sum_i \xi$ y pesando el término por un parámetro $C &gt; 0$. El resultado final se observa en la @eq-svm, donde se utiliza $\mathbf w \cdot \mathbf w$, en lugar de $\mid\mid\mathbf w \mid\mid$ para seguir la formulación propuesta en @cortes1995support. </span>
+<span id="cb31-426"><a href="#cb31-426" aria-hidden="true" tabindex="-1"></a>Para que este problema tenga una solución factible es necesario relajar las restricciones permitiendo que algunas de las restricciones no se cumplan, esto se realiza utilizando una variable $\xi_i$ la cual sea no negativa (es decir, $\xi_i \geq 0$), de tal manera que si todas las restricciones se cumplen se llega a la @eq-svm-separable. Adicionalmente, se requiere incluir el peso de las restricciones que no se han cumplido, esto se hace incorporando $\sum_i \xi$ y pesando el término por un parámetro $C &gt; 0$. El resultado final se observa en la @eq-svm, donde se utiliza $\mathbf w \cdot \mathbf w$, en lugar de $\lVert\mathbf w \rVert$ para seguir la formulación propuesta en @cortes1995support. </span>
 <span id="cb31-427"><a href="#cb31-427" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-428"><a href="#cb31-428" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb31-429"><a href="#cb31-429" aria-hidden="true" tabindex="-1"></a>\begin{split}</span>
@@ -2223,7 +2223,7 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-473"><a href="#cb31-473" aria-hidden="true" tabindex="-1"></a>Comparar los valores estimados para $\mathbf w$ y $w_0$ cuando el problema es linealmente separable y cuando fue modificado con el cambio <span class="in">`y[-1]=1`</span>. </span>
 <span id="cb31-474"><a href="#cb31-474" aria-hidden="true" tabindex="-1"></a>:::</span>
 <span id="cb31-475"><a href="#cb31-475" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-476"><a href="#cb31-476" aria-hidden="true" tabindex="-1"></a>La @fig-lineal-xi muestra un ejemplo donde existe un elemento negativo que se encuentra entre la función de decisión y el hiperplano de margen, i.e., el que corresponde a la restricción $\mathbf w \cdot \mathbf x_i + w_0 \geq 1$, es decir ese punto tiene un $0 &lt; \xi &lt; 1.$ También se observa un elemento positivo que está muy cerca a $g(\mathbf x) = 1.$</span>
+<span id="cb31-476"><a href="#cb31-476" aria-hidden="true" tabindex="-1"></a>La @fig-lineal-xi muestra un ejemplo donde existe un elemento negativo que se encuentra entre la función de decisión y el hiperplano de margen, es decir, el que corresponde a la restricción $\mathbf w \cdot \mathbf x_i + w_0 \geq 1$, es decir ese punto tiene un $0 &lt; \xi &lt; 1.$ También se observa un elemento positivo que está muy cerca a $g(\mathbf x) = 1.$</span>
 <span id="cb31-477"><a href="#cb31-477" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-480"><a href="#cb31-480" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
 <span id="cb31-481"><a href="#cb31-481" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
@@ -2361,7 +2361,7 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-627"><a href="#cb31-627" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-628"><a href="#cb31-628" aria-hidden="true" tabindex="-1"></a><span class="fu">### Kernel</span></span>
 <span id="cb31-629"><a href="#cb31-629" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-630"><a href="#cb31-630" aria-hidden="true" tabindex="-1"></a>En lugar de utilizar directamente las características $\mathbf x$ se puede realizar una transformación $\phi$ a estas características, esto haría que el hiperplano (@eq-hiperplano) quede como $\mathbf w = \sum_i \alpha_i y_i \phi(\mathbf x_i)$, pasando esto a la función discriminante $g$ queda como $g(\mathbf x) = \sum_i \alpha_i y_i \phi(\mathbf x_i) \cdot \phi(x) + w_0.$ El producto punto se puede cambiar por una función **Kernel**, i.e., $K(\mathbf x_i, \mathbf x_j) = \phi(\mathbf x_i) \cdot \phi(\mathbf x_j)$ lo cual hace que sea innecesaria la transformación al espacio $\phi.$ </span>
+<span id="cb31-630"><a href="#cb31-630" aria-hidden="true" tabindex="-1"></a>En lugar de utilizar directamente las características $\mathbf x$ se puede realizar una transformación $\phi$ a estas características, esto haría que el hiperplano (@eq-hiperplano) quede como $\mathbf w = \sum_i \alpha_i y_i \phi(\mathbf x_i)$, pasando esto a la función discriminante $g$ queda como $g(\mathbf x) = \sum_i \alpha_i y_i \phi(\mathbf x_i) \cdot \phi(x) + w_0.$ El producto punto se puede cambiar por una función **Kernel**, es decir, $K(\mathbf x_i, \mathbf x_j) = \phi(\mathbf x_i) \cdot \phi(\mathbf x_j)$ lo cual hace que sea innecesaria la transformación al espacio $\phi.$ </span>
 <span id="cb31-631"><a href="#cb31-631" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-632"><a href="#cb31-632" aria-hidden="true" tabindex="-1"></a>La función discriminante está dada por $g(\mathbf x) = \sum_i^N \alpha_i y_i K(\mathbf x_i, \mathbf x) + w_0,$ donde aquellos elementos donde $\alpha_i &gt; 0$ se les conoce como los vectores de soporte. Estos elementos son los que se encuentran en el margen, dentro del margen y en el lado incorrecto de la función discriminante.</span>
 <span id="cb31-633"><a href="#cb31-633" aria-hidden="true" tabindex="-1"></a></span>
@@ -2480,7 +2480,7 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-762"><a href="#cb31-762" aria-hidden="true" tabindex="-1"></a>Xtest <span class="op">=</span> escala.transform(Xtest)</span>
 <span id="cb31-763"><a href="#cb31-763" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb31-764"><a href="#cb31-764" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-765"><a href="#cb31-765" aria-hidden="true" tabindex="-1"></a>La clase <span class="in">`LinearSVR`</span> implementa la máquina de soporte vectorial lineal y su uso sigue la misma dinámica que en el caso de clasificación, e.g.,</span>
+<span id="cb31-765"><a href="#cb31-765" aria-hidden="true" tabindex="-1"></a>La clase <span class="in">`LinearSVR`</span> implementa la máquina de soporte vectorial lineal y su uso sigue la misma dinámica que en el caso de clasificación, por ejemplo,</span>
 <span id="cb31-766"><a href="#cb31-766" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-769"><a href="#cb31-769" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
 <span id="cb31-770"><a href="#cb31-770" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
@@ -2512,7 +2512,7 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-800"><a href="#cb31-800" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-801"><a href="#cb31-801" aria-hidden="true" tabindex="-1"></a><span class="fu">## Regresión Logística {#sec-regresion-logistica}</span></span>
 <span id="cb31-802"><a href="#cb31-802" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-803"><a href="#cb31-803" aria-hidden="true" tabindex="-1"></a>En clasificación binaria (@sec-binaria) se describió que la función discriminante se puede definir como la resta, i.e., $g_1(\mathbf x) - g_2(\mathbf x);$ equivalentemente se pudo haber seleccionado la división ($\frac{g_1(\mathbf x)}{g_2(\mathbf x)}$) para generar la función discriminante o el logaritmo de la división, i.e., $\log \frac{g_1(\mathbf x)}{g_2(\mathbf x)}.$ Esta última ecuación en el caso de $g_i(\mathbf x)=\mathbb P(\mathcal Y=i \mid \mathcal X=\mathbf x)$ corresponde a la función $\textsf{logit}$, tal y como se muestra a continuación.</span>
+<span id="cb31-803"><a href="#cb31-803" aria-hidden="true" tabindex="-1"></a>En clasificación binaria (@sec-binaria) se describió que la función discriminante se puede definir como la resta, es decir, $g_1(\mathbf x) - g_2(\mathbf x);$ equivalentemente se pudo haber seleccionado la división ($\frac{g_1(\mathbf x)}{g_2(\mathbf x)}$) para generar la función discriminante o el logaritmo de la división, es decir, $\log \frac{g_1(\mathbf x)}{g_2(\mathbf x)}.$ Esta última ecuación en el caso de $g_i(\mathbf x)=\mathbb P(\mathcal Y=i \mid \mathcal X=\mathbf x)$ corresponde a la función $\textsf{logit}$, tal y como se muestra a continuación.</span>
 <span id="cb31-804"><a href="#cb31-804" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-805"><a href="#cb31-805" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb31-806"><a href="#cb31-806" aria-hidden="true" tabindex="-1"></a>\begin{split}</span>
@@ -2573,11 +2573,11 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-861"><a href="#cb31-861" aria-hidden="true" tabindex="-1"></a>\log \ell(\mathbf w, w_0) = \sum_i y_i \mathbf w \cdot \mathbf x_i + w_0 - \log (1 + \exp^{\mathbf w \cdot \mathbf x_i + w_0})</span>
 <span id="cb31-862"><a href="#cb31-862" aria-hidden="true" tabindex="-1"></a>$$ {#eq-log-likelihood-logistica}</span>
 <span id="cb31-863"><a href="#cb31-863" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-864"><a href="#cb31-864" aria-hidden="true" tabindex="-1"></a>Normalmente, se suele incluir una función que penaliza la complejidad del modelo, normalmente utilizando alguna norma sobre los parámetros. Siguiendo esta idea la @eq-reg-logistica muestra el problema de optimización que se sigue en la regresión logística, donde el parámetro $C$ pesa el término que mide la complejidad del modelo, i.e., $\mid\mid \mathbf w \mid\mid$.</span>
+<span id="cb31-864"><a href="#cb31-864" aria-hidden="true" tabindex="-1"></a>Normalmente, se suele incluir una función que penaliza la complejidad del modelo, normalmente utilizando alguna norma sobre los parámetros. Siguiendo esta idea la @eq-reg-logistica muestra el problema de optimización que se sigue en la regresión logística, donde el parámetro $C$ pesa el término que mide la complejidad del modelo, es decir, $\lVert \mathbf w \rVert$.</span>
 <span id="cb31-865"><a href="#cb31-865" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-866"><a href="#cb31-866" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb31-867"><a href="#cb31-867" aria-hidden="true" tabindex="-1"></a>\begin{split}</span>
-<span id="cb31-868"><a href="#cb31-868" aria-hidden="true" tabindex="-1"></a>\max &amp; ~\log \ell(\mathbf w, w_0) - C \mid\mid \mathbf w \mid\mid <span class="sc">\\</span></span>
+<span id="cb31-868"><a href="#cb31-868" aria-hidden="true" tabindex="-1"></a>\max &amp; ~\log \ell(\mathbf w, w_0) - C \lVert \mathbf w \rVert <span class="sc">\\</span></span>
 <span id="cb31-869"><a href="#cb31-869" aria-hidden="true" tabindex="-1"></a>\end{split}</span>
 <span id="cb31-870"><a href="#cb31-870" aria-hidden="true" tabindex="-1"></a>$$ {#eq-reg-logistica}</span>
 <span id="cb31-871"><a href="#cb31-871" aria-hidden="true" tabindex="-1"></a></span>
@@ -2598,7 +2598,7 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-888"><a href="#cb31-888" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> prob.solve(solver<span class="op">=</span><span class="st">'SCS'</span>)</span>
 <span id="cb31-889"><a href="#cb31-889" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb31-890"><a href="#cb31-890" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-891"><a href="#cb31-891" aria-hidden="true" tabindex="-1"></a><span class="fu">### Múltiples clases</span></span>
+<span id="cb31-891"><a href="#cb31-891" aria-hidden="true" tabindex="-1"></a><span class="fu">### Múltiples Clases</span></span>
 <span id="cb31-892"><a href="#cb31-892" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-893"><a href="#cb31-893" aria-hidden="true" tabindex="-1"></a>En el caso de tener múltiples clases, en el caso de regresión logística, se puede modelar con una función categórica, donde el logaritmo de la verosimilitud está dado por </span>
 <span id="cb31-894"><a href="#cb31-894" aria-hidden="true" tabindex="-1"></a></span>
@@ -2633,7 +2633,7 @@ Diamond, Steven, y Stephen Boyd. 2016. <span>«<span>CVXPY</span>: A <span>P</sp
 <span id="cb31-927"><a href="#cb31-927" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-928"><a href="#cb31-928" aria-hidden="true" tabindex="-1"></a>La cobertura promedio (macro-recall) del modelo, medida en los mismos planteles con los que se entrenó, es <span class="in">`{python} rec_cvx_f`</span>. Hay que recordar que el valor de una clasificación al azar entre tres clases es cercano a $0.3333$. El tiempo que tarda el solucionador crece con el número de planteles, y por esta razón se usa la submuestra y no el conjunto completo.</span>
 <span id="cb31-929"><a href="#cb31-929" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-930"><a href="#cb31-930" aria-hidden="true" tabindex="-1"></a><span class="fu">## Comparación</span></span>
+<span id="cb31-930"><a href="#cb31-930" aria-hidden="true" tabindex="-1"></a><span class="fu">## Comparación {#sec-lineal-comparacion}</span></span>
 <span id="cb31-931"><a href="#cb31-931" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-932"><a href="#cb31-932" aria-hidden="true" tabindex="-1"></a>Es momento de comparar el comportamiento de los dos métodos de discriminantes lineales vistos en el capítulo, estos son, Máquinas de Soporte Vectorial (MSV) y Regresión Logística (RL). La @fig-lineal-comparacion muestra el hiperplano generado por MSV y RL, además se puede observar los valores de los pesos $\mathbf w$ para cada uno de los algoritmos. </span>
 <span id="cb31-933"><a href="#cb31-933" aria-hidden="true" tabindex="-1"></a></span>

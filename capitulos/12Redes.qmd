@@ -28,7 +28,7 @@ from IPython.display import Markdown
 sns.set_style('whitegrid')
 ```
 
-## Introducción {#sec-intro-11}
+## Introducción {#sec-intro-redes-neuronales}
 
 Las redes neuronales son sin duda uno de los algoritmos de aprendizaje supervisado que más han tomado auge en los últimos tiempos. Para iniciar la descripción de redes neuronales se toma de base el algoritmo de Regresión Logística (@sec-regresion-logistica-optimizacion) pero en el caso de múltiples clases, es decir, Regresión Logística Multinomial. Al final del capítulo se presentan un ejemplo de clasificación (Prioridad de Planteles) y uno de regresión (@sec-redes-neuronales-regresion), ambos con los datos de abandono escolar (@sec-datos-educacion).
 
@@ -235,7 +235,7 @@ acc_fit_f = Markdown(f'${_:0.4f}$')
 _ = (y_t == modelo(p2, D).argmax(axis=1)).mean()
 acc_adam_f = Markdown(f'${_:0.4f}$')
 ```
-Finalmente la exactitud (@sec-accuracy) en el conjunto de entrenamiento del modelo estimado con `fit` es `{python} acc_fit_f` (i.e., `(y_t == modelo(p1, D).argmax(axis=1)).mean()`) y del estimado con `adam` es `{python} acc_adam_f`.
+Finalmente la exactitud (@sec-accuracy) en el conjunto de entrenamiento del modelo estimado con `fit` es `{python} acc_fit_f` (es decir, `(y_t == modelo(p1, D).argmax(axis=1)).mean()`) y del estimado con `adam` es `{python} acc_adam_f`.
 
 ## Perceptrón {#sec-preceptron}
 
@@ -268,7 +268,7 @@ $$
 
 como se puede observar la composición realizada da como resultado una red donde se tienen que identificar $W \in \mathbb R^{K \times d}$ y $\mathbf w_0 \in \mathbb R^d,$ es decir, son $K$ perceptrones equivalentes al modelado de Regresión Logística Multinomial. Esto es porque la composición fue con funciones lineales.
 
-## Perceptrón Multicapa
+## Perceptrón Multicapa {#sec-redes-perceptron-multicapa}
 
 Para evitar que la composición de perceptrones colapse a una función equivalente, es necesario incluir una función no lineal, sea $\phi$ esta función no lineal, (a esta función se le conoce como **función de activación**) entonces se puede observar que la composición $g=g_2 \circ g_1$ donde $g_1 = \phi(W_1 \mathbf x + \mathbf w_{1_0})$ resulta en
 
@@ -334,11 +334,11 @@ g12_f = Markdown(f'{tot["w1"]:0.4f}')
 g22_f = Markdown(f'{tot["w2"]:0.4f}')
 ```
 
-se tiene que la derivada de $g_1$ con respecto a $w_1$ (i.e., `jax.grad(g_1)(params, 1.0)`) y $g_2$ con respecto a $w_2$ (i.e., `jax.grad(g_2)(params, 1.0)`) es `{python} g1_f` y `{python} g2_f`, respectivamente. El problema viene cuando se calcula $\frac{\partial g}{\partial w_1}$ en este caso se observa que el gradiente es pequeño comparado con el gradiente obtenido en $\frac{d g}{d w_1},$ i.e., `jax.grad(g)(params, 1.0)`, donde se observa que el gradiente para $w_1$ corresponde a `{python} g12_f`, el gradiente de $w_2$ sigue en la misma magnitud teniendo un valor de `{python} g22_f`. 
+se tiene que la derivada de $g_1$ con respecto a $w_1$ (es decir, `jax.grad(g_1)(params, 1.0)`) y $g_2$ con respecto a $w_2$ (es decir, `jax.grad(g_2)(params, 1.0)`) es `{python} g1_f` y `{python} g2_f`, respectivamente. El problema viene cuando se calcula $\frac{\partial g}{\partial w_1}$ en este caso se observa que el gradiente es pequeño comparado con el gradiente obtenido en $\frac{d g}{d w_1},$ es decir, `jax.grad(g)(params, 1.0)`, donde se observa que el gradiente para $w_1$ corresponde a `{python} g12_f`, el gradiente de $w_2$ sigue en la misma magnitud teniendo un valor de `{python} g22_f`. 
 
 El problema de desvanecimiento de gradiente, hace que el gradiente disminuya de manera exponencial, entonces los pesos asociados a las capas alejadas de la capa de salida reciben un gradiente equivalente a cero y no se cuenta con información para actualizar sus pesos. Por este motivo es recomendable utilizar funciones de activación que no presenten esta característica, una muy utilizada es $\textsf{ReLU}(x) = \max(0, x)$.
 
-## Ejemplo: Prioridad de Planteles
+## Ejemplo: Prioridad de Planteles {#sec-redes-ejemplo-planteles}
 
 Para ejemplificar el uso de una red neuronal en un problema de clasificación se continúa con el problema de priorizar planteles para un programa de tutorías, que es el mismo que se utilizó para la regresión logística multinomial, lo que permite comparar los dos modelos. Se utiliza la misma partición en entrenamiento ($\mathcal T$) y prueba ($\mathcal G$) y las mismas entradas normalizadas, es decir, `T`, `G`, `y_t` y `y_g`. Un procedimiento necesario en redes neuronales es que los datos estén normalizados, tradicionalmente esto se realiza haciendo que los datos tengan media cero y desviación estándar uno. Los parámetros de la normalización se encontraron en el conjunto de entrenamiento y se aplicaron tanto al conjunto de entrenamiento como al de prueba. La matriz `D` es la versión normalizada de `T` y la siguiente instrucción la asigna a `T`, que es el nombre que se usa en el resto del ejemplo. 
 
@@ -643,7 +643,7 @@ g.ax.plot(lim, lim, linestyle='--', color='gray')
 ::: {.callout-tip collapse="true"}
 ### Actividad 
 
-Comparar el rendimiento ($R^2$) en el conjunto de prueba de redes neuronales con diferente número de neuronas en las capas ocultas, i.e., modificando los valores $32$ y $16$ de la lista `d`, tal y como se muestra en la @fig-actividad-redes-regresion. Utilizar los mismos datos de abandono escolar, la misma partición y el mismo procedimiento de entrenamiento descrito en esta sección. El rendimiento se compara con `CompStats`. 
+Comparar el rendimiento ($R^2$) en el conjunto de prueba de redes neuronales con diferente número de neuronas en las capas ocultas, es decir, modificando los valores $32$ y $16$ de la lista `d`, tal y como se muestra en la @fig-actividad-redes-regresion. Utilizar los mismos datos de abandono escolar, la misma partición y el mismo procedimiento de entrenamiento descrito en esta sección. El rendimiento se compara con `CompStats`. 
 
 ```{python}
 #| echo: false

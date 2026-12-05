@@ -31,17 +31,17 @@ from IPython.display import Markdown
 sns.set_style('whitegrid')
 ```
 
-## Introducción {#sec-intro-13}
+## Introducción {#sec-intro-comparacion}
 
 Hasta el momento se han descrito diferentes algoritmos de clasificación y regresión. Se han presentado diferentes medidas para conocer su rendimiento, pero solo se ha tocado de manera práctica (con el error estándar, Bootstrap y las comparaciones de CompStats de los capítulos anteriores) el conocer la distribución de estas medidas, la cual permite tener mayor información sobre el rendimiento del algoritmo y también poder comparar y seleccionar el algoritmo que tenga las mejores prestaciones ya sea en rendimiento o en complejidad. 
 
-## Intervalos de confianza {#sec-intervalos}
+## Intervalos de Confianza {#sec-intervalos}
 
 El análisis del rendimiento se inicia partiendo de que el rendimiento se puede estimar a partir del conjunto de prueba, $\mathcal G$; el valor obtenido estima el rendimiento real, $\theta$, el cual se considera una constante. Una manera de conocer el rango de valores donde se puede encontrar $\theta$ es generando su intervalo de confianza. El intervalo de confianza de $\theta$ está dado por $C = (a(\mathcal G), b(\mathcal G)),$ de tal manera que $P_{\theta}(\theta \in C) \geq 1 - \alpha$. Es importante mencionar que el intervalo no mide la probabilidad de $\theta$ dado que $\theta$ es una constante, en su lugar mide que el valor estimado esté dentro de esos límites con esa probabilidad. Por otro lado se utiliza la notación $a(\mathcal G)$ y $b(\mathcal G)$ para hacer explícito que en este caso los límites del intervalo son obtenidos utilizando el conjunto de prueba. Una manera de entender el intervalo de confianza de cualquier parámetro es suponer que si el parámetro se estima $100$ veces con el mismo procedimiento, en diferentes muestras, un intervalo del 95% de confianza dice que 95 de las veces la estimación del parámetro estará en el intervalo calculado.
 
 ### Método: Distribución Normal
 
-Existen diferentes procedimientos para generar intervalos de confianza, uno de ellos es asumir que la estimación de $\theta$, i.e., $\hat \theta$ se distribuye como una normal, i.e., $\hat \theta \sim \mathcal N(\mu, \sigma^2),$ donde $\sigma=\textsf{se}=\sqrt{\mathbb V(\hat \theta)}$ corresponde al error estándar (@sec-error-estandar) de la estimación $\hat \theta.$ En estas condiciones el intervalo está dado por:
+Existen diferentes procedimientos para generar intervalos de confianza, uno de ellos es asumir que la estimación de $\theta$, es decir, $\hat \theta$ se distribuye como una normal, es decir, $\hat \theta \sim \mathcal N(\mu, \sigma^2),$ donde $\sigma=\textsf{se}=\sqrt{\mathbb V(\hat \theta)}$ corresponde al error estándar (@sec-error-estandar) de la estimación $\hat \theta.$ En estas condiciones el intervalo está dado por:
 
 $$
 C = (\hat \theta - z_{\frac{\alpha}{2}}\textsf{se}, \hat \theta + z_{\frac{\alpha}{2}}\textsf{se}),
@@ -139,7 +139,7 @@ C = (p - z * np.sqrt(p * (1 - p) / N), p + z * np.sqrt(p * (1 - p) / N))
 
 El resto del código es equivalente al usado previamente obteniendo el siguiente intervalo de confianza `{python} Markdown(f'$C = ({C[0]:0.2f}, {C[1]:0.2f})$')`.
 
-### Método: Bootstrap del error estándar {#sec-bootstrap-error-estandar}
+### Método: Bootstrap del Error Estándar {#sec-bootstrap-error-estandar}
 
 Existen ocasiones donde no es sencillo identificar el error estándar ($\textsf{se}$) y por lo mismo no se puede calcular el intervalo de confianza. En estos casos se emplea la técnica de Bootstrap (@sec-bootstrap) para estimar $\mathbb V(\hat \theta).$ Un ejemplo donde no es sencillo encontrar analíticamente el error estándar es en el $recall$ (@sec-recall).
 
@@ -213,7 +213,7 @@ C = (np.percentile(B, alpha * 100),
 
 obteniendo un intervalo de `{python} Markdown(f'$C = ({C[0]:0.2f}, {C[1]:0.2f})$')`.
 
-### Ejemplo: macro-recall
+### Ejemplo: Macro-Recall
 
 Hasta el momento se ha usado una medida de rendimiento para la cual se puede conocer su varianza de manera analítica. Existen problemas donde esta medida no es recomendada, en el siguiente ejemplo utilizaremos macro-recall para medir el rendimiento de Naive Bayes en el problema de tamizaje de diabetes. En este problema la clase con diagnóstico de diabetes es la minoritaria, por lo que la exactitud puede ser alta aun cuando el algoritmo no detecte a las personas con diabetes, mientras que el macro-recall promedia la cobertura de cada clase y, por lo tanto, le da el mismo peso a las personas con diabetes que al resto. El primer paso es realizar las predicciones del algoritmo usando validación cruzada y hacer la muestra con reemplazo $B$. 
 
@@ -277,13 +277,13 @@ pp(tuple(round(float(x), 4) for x in CI(samples)))
 ```
 :::
 
-## Comparación de Algoritmos
+## Comparación de Algoritmos {#sec-comparacion-algoritmos-estadistica}
 
 Se han descrito varios procedimientos para conocer los intervalos de confianza de un algoritmo de aprendizaje. Es momento para describir la metodología para conocer si dos algoritmos se comportan similar en un problema dado. 
 
 ### Método: Distribución $t$ de Student
 
-Suponiendo que se tienen las medidas de rendimiento de dos algoritmos mediante validación cruzada de K-fold, es decir, se tiene el rendimiento del primer algoritmo como $p_i^1$ y del segundo como $p_i^2$ en la $i$-ésima instancia. Suponiendo que el rendimiento es una normal, entonces la resta, i.e., $p_i = p_i^1 - p_i^2$ también sería normal. Dado que se está comparando los algoritmos en los mismos datos, se puede utilizar la prueba $t$ de Student de muestras dependientes. La estadística de la prueba está dada por $\frac{\sqrt{K} m}{S} \sim t_{K-1}$, donde $m$ 
+Suponiendo que se tienen las medidas de rendimiento de dos algoritmos mediante validación cruzada de K-fold, es decir, se tiene el rendimiento del primer algoritmo como $p_i^1$ y del segundo como $p_i^2$ en la $i$-ésima instancia. Suponiendo que el rendimiento es una normal, entonces la resta, es decir, $p_i = p_i^1 - p_i^2$ también sería normal. Dado que se está comparando los algoritmos en los mismos datos, se puede utilizar la prueba $t$ de Student de muestras dependientes. La estadística de la prueba está dada por $\frac{\sqrt{K} m}{S} \sim t_{K-1}$, donde $m$ 
 y $S^2$ es la media varianza estimada.
 
 En el siguiente ejemplo se compara el rendimiento de Árboles Aleatorios y Naive Bayes en el problema de tamizaje de diabetes. El primer paso es cargar las librerías así como obtener las predicciones de los algoritmos. 
@@ -329,7 +329,7 @@ donde el valor de la estadística es `{python} Markdown(f'${t:0.4f}$')`, si el v
 
 En caso de que la medida de rendimiento no esté normalmente distribuida, la prueba no paramétrica equivalente corresponde a Wilcoxon. La instrucción `wilcoxon(P[:, 0], P[:, 1])` se puede utilizar para calcularla, dando un $p_{\text{value}}$ de `{python} Markdown(f'${p_wilcoxon:0.4f}$')`. `{python} concl_t_f`
 
-### Método: Bootstrap en diferencias
+### Método: Bootstrap en Diferencias
 
 Un método para comparar el rendimiento de dos algoritmos que no asume ningún tipo de distribución se puede realizar mediante la técnica de Bootstrap. @Nava2024 utilizan esta idea para comparar diferentes algoritmos en el esquema de una competencia de aprendizaje supervisado. La idea es calcular las predicciones de los algoritmos y realizar la muestra calculando en cada una la diferencia del rendimiento. Este procedimiento se explicará mediante un ejemplo. 
 
@@ -382,7 +382,7 @@ else:
     concl_b_f = Markdown('Dado que el valor no es menor que $0.05$ no se puede rechazar la hipótesis nula, por lo que no se puede concluir que exista una diferencia estadísticamente significativa en el rendimiento entre los dos algoritmos.')
 ```
 
-Finalmente, el $p_{\text{value}}$ corresponde a la proporción de elementos que son menores que cero, i.e., `(np.array(B) < 0).mean()`, es decir, aquellas muestras donde el algoritmo con menor macro-recall (`{python} otro_f`) tiene un mejor desempeño que el algoritmo con mayor macro-recall (`{python} mejor_f`). En este caso el $p_{\text{value}}$ tiene un valor de `{python} Markdown(f'${p_boot:0.4f}$')`. `{python} concl_b_f` La @fig-comparacion-diff muestra la distribución de la diferencia de rendimiento, en esta se puede observar la masa que se encuentra del lado positivo y la masa menor que cero, la cual corresponde al $p_{\text{value}}$. 
+Finalmente, el $p_{\text{value}}$ corresponde a la proporción de elementos que son menores que cero, es decir, `(np.array(B) < 0).mean()`, es decir, aquellas muestras donde el algoritmo con menor macro-recall (`{python} otro_f`) tiene un mejor desempeño que el algoritmo con mayor macro-recall (`{python} mejor_f`). En este caso el $p_{\text{value}}$ tiene un valor de `{python} Markdown(f'${p_boot:0.4f}$')`. `{python} concl_b_f` La @fig-comparacion-diff muestra la distribución de la diferencia de rendimiento, en esta se puede observar la masa que se encuentra del lado positivo y la masa menor que cero, la cual corresponde al $p_{\text{value}}$. 
 
 ```{python} 
 #| code-fold: true
@@ -392,7 +392,7 @@ Finalmente, el $p_{\text{value}}$ corresponde a la proporción de elementos que 
 fig = sns.displot(B, kde=True)
 ```
 
-## CompStats 
+## CompStats {#sec-comparacion-compstats}
 
 La librería [CompStats](https://compstats.readthedocs.io) (@Nava2024) permite realizar de manera sencilla la comparación entre el rendimiento de varios algoritmos, además de presentar gráficas sobre su comportamiento. Esta librería usa la técnica de Bootstrap tal y como se ha mostrado en este capítulo. 
 
@@ -446,7 +446,7 @@ else:
     concl_cs_f = Markdown('En el ejemplo mostrado se ve que el intervalo intersecta la línea entonces no se puede descartar la hipótesis nula.')
 ```
 
-El segundo paso es conocer si la diferencia en rendimiento es significativa, en la @fig-comparacion-compstats se observa la comparación entre el mejor algoritmo (i.e., `{python} mejor_cs_f`) y los otros algoritmos (`{python} otro_cs_f`) incluidos en la comparación. Se observa, en la figura, una línea puntuada que se encuentra en cero para facilitar la comparación, si el intervalo de confianza intersecta con la línea se puede concluir que los algoritmos comparados no son estadísticamente diferentes. `{python} concl_cs_f`  
+El segundo paso es conocer si la diferencia en rendimiento es significativa, en la @fig-comparacion-compstats se observa la comparación entre el mejor algoritmo (es decir, `{python} mejor_cs_f`) y los otros algoritmos (`{python} otro_cs_f`) incluidos en la comparación. Se observa, en la figura, una línea puntuada que se encuentra en cero para facilitar la comparación, si el intervalo de confianza intersecta con la línea se puede concluir que los algoritmos comparados no son estadísticamente diferentes. `{python} concl_cs_f`  
 
 ```{python} 
 #| code-fold: true

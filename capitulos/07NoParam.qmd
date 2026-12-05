@@ -43,7 +43,7 @@ if not isfile('a1882_25.dat'):
     !unzip -Pingeotec a1882_25.dat.zip
 ```
 
-## Introducción {#sec-intro-07}
+## Introducción {#sec-intro-no-parametricos}
 
 Los métodos paramétricos asumen que los datos provienen de un modelo común, esto da la ventaja de que el problema de estimar el modelo se limita a encontrar los parámetros del mismo, por ejemplo los parámetros de una distribución Gaussiana. Por otro lado en los métodos no paramétricos asumen que datos similares se comportan de manera similar, estos algoritmos también se les conoce como algoritmos de memoria o basados en instancias.
 
@@ -71,7 +71,7 @@ $$
 \mathbb E(\hat f(x)) = \frac{\mathbb E(\hat p_j)}{h} = \frac{p_j}{h} = \frac{\int_{B_j} f(u) du}{h} \approx \frac{hf(x)}{h} = f(x).
 $$
 
-### Selección del tamaño del bin
+### Selección del Tamaño del Bin
 
 Una parte crítica para usar un histograma es la selección de $h$ o equivalentemente el número de bins del estimador. Utilizando el método descrito en @Wasserman2004, el cual se basa en minimizar el riesgo haciendo una validación cruzada, obteniendo la siguiente ecuación:
 
@@ -153,7 +153,7 @@ _ = sns.relplot(data, kind='line')
 ```
 
 
-## Estimador de Densidad por Kernel
+## Estimador de Densidad por Kernel {#sec-no-parametricos-kernel}
 
 Como se puede observar el histograma es un estimador discreto, otro estimador muy utilizado que cuenta con la característica de ser suave es el estimador de densidad por kernel, $K$, el cual está definido de la siguiente manera.
 
@@ -177,7 +177,7 @@ data.set_index('x', inplace=True)
 _ = sns.relplot(data, kind='line')
 ```
 
-### Caso multidimensional
+### Caso Multidimensional
 
 Para el caso multidimensional el estimador quedaría como 
 
@@ -188,10 +188,10 @@ $$
 donde $d$ corresponde al número de dimensiones. Un kernel utilizado es:
 
 $$
-K(\mathbf x) = (\frac{1}{\sqrt{2\pi}})^d \exp [- \frac{\mid\mid \mathbf x \mid\mid ^2}{2}].
+K(\mathbf x) = (\frac{1}{\sqrt{2\pi}})^d \exp [- \frac{\lVert \mathbf x \rVert ^2}{2}].
 $$
 
-## Estimador de Densidad por Vecinos Cercanos
+## Estimador de Densidad por Vecinos Cercanos {#sec-no-parametricos-densidad-vecinos}
 
 Dado un conjunto $\mathcal D=(x_1, \ldots, x_N)$, es decir, donde se conoce la posición de $x$ en $\mathcal D$ y una medida de distancia $d$, los $k$ vecinos cercanos a $x$, $\textsf{kNN}(x)$, se puede calcular ordenando $\mathcal D$ de la siguiente manera. Sea $(\pi_1, \pi_2, \ldots, \pi_N)$ la permutación tal que $x_{\pi_1}=\textsf{arg min}_{w \in \mathcal D} d(x, w)$, donde $w_{\pi_1} \in \mathcal D$, $\pi_2$ corresponde al segundo índice menor, y así sucesivamente. Usando esta notación los $k$ vecinos corresponden a $\textsf{kNN}(x)=(x_{\pi_1}, x_{\pi_2}, \ldots, x_{\pi_k}).$ 
 
@@ -220,7 +220,7 @@ data.set_index('x', inplace=True)
 _ = sns.relplot(data, kind='line')
 ```
 
-## Clasificador de vecinos cercanos
+## Clasificador de Vecinos Cercanos {#sec-no-parametricos-clasificador-vecinos}
 
 El clasificador de vecinos cercanos (@fix1951discriminatory) es un clasificador simple de entender, la idea es utilizar el conjunto de entrenamiento y una función de distancia para asignar la clase de acuerdo a los k-vecinos más cercanos al objeto deseado.
 
