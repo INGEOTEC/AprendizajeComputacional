@@ -130,12 +130,12 @@ D = StandardScaler().fit_transform(D)
 pca = decomposition.PCA(n_components=2).fit(D)
 Dn = pca.transform(D)
 df = pd.DataFrame(Dn, columns=['x', 'y'])
-fig = sns.relplot(data=df, kind='scatter',
-                  x='x', y='y')
-fig.tick_params(bottom=False, top=False, 
-                left=False, right=False,
-                labelbottom=False, labelleft=False)
-fig.set(xlabel=None, ylabel=None)
+ax = sns.scatterplot(data=df,
+                     x='x', y='y')
+ax.tick_params(bottom=False, top=False,
+               left=False, right=False,
+               labelbottom=False, labelleft=False)
+ax.set(xlabel=None, ylabel=None)
 ```
 
 ```{python}
@@ -164,12 +164,12 @@ pca = decomposition.PCA(n_components=2).fit(D)
 Dn = pca.transform(D)
 df = pd.DataFrame(Dn, columns=['x', 'y'])
 df['Grupo'] = cl.astype(str)
-fig = sns.relplot(data=df, kind='scatter',
-                  x='x', y='y', hue='Grupo')
-fig.tick_params(bottom=False, top=False, 
-                left=False, right=False,
-                labelbottom=False, labelleft=False)
-fig.set(xlabel=None, ylabel=None)
+ax = sns.scatterplot(data=df,
+                     x='x', y='y', hue='Grupo')
+ax.tick_params(bottom=False, top=False,
+               left=False, right=False,
+               labelbottom=False, labelleft=False)
+ax.set(xlabel=None, ylabel=None)
 ```
 
 ```{python}
@@ -204,12 +204,12 @@ Dn = pca.transform(D)
 df = pd.DataFrame(Dn, columns=['x', 'y'])
 df['Clase'] = y.astype(str)
 df['Grupo'] = cl.astype(str)
-fig = sns.relplot(data=df, kind='scatter',
-                  x='x', y='y', hue='Grupo')
-fig.tick_params(bottom=False, top=False, 
-                left=False, right=False,
-                labelbottom=False, labelleft=False)
-fig.set(xlabel=None, ylabel=None)
+ax = sns.scatterplot(data=df,
+                     x='x', y='y', hue='Grupo')
+ax.tick_params(bottom=False, top=False,
+               left=False, right=False,
+               labelbottom=False, labelleft=False)
+ax.set(xlabel=None, ylabel=None)
 ```
 
 ```{python}
@@ -227,6 +227,21 @@ Como referencia, el `{python} pct_gral_f` de las personas del conjunto tiene dia
 
 Aprendizaje supervisado inicia con un conjunto de pares, entrada y salida. La @fig-datos-aprendizaje-supervisado ilustra el mecanismo que genera estos pares, del lado izquierdo se tiene las variables medibles que entran al proceso o fenómeno que se desconoce y del lado derecho se mide la(s) variable(s) respuesta, es decir, la(s) salida(s) del sistema. En otras palabras se tiene $\mathcal D = \{ (x_1, y_1), \ldots, (x_N, y_N )\}$, donde $x_i \in \mathbb R^d$ corresponde a la  $i$-ésima entrada y $y_i$ es la salida asociada a esa entrada. 
 
+```{=latex}
+\begingroup
+\makeatletter
+\renewcommand*\pandocbounded[1]{%
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{3in}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{4.5in}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}\fi}
+\makeatother
+\NewCommandCopy\ACincludegraphics\includegraphics
+\RenewDocumentCommand\includegraphics{O{}m}{\pandocbounded{\ACincludegraphics[#1]{#2}}}
+```
+
 ```{mermaid}
 %%| echo: false
 %%| fig-cap: Datos de Aprendizaje Supervisado
@@ -235,6 +250,10 @@ Aprendizaje supervisado inicia con un conjunto de pares, entrada y salida. La @f
 flowchart LR
     Entrada([Entradas]) -->  Proceso[Proceso / Fenómeno]
     Proceso --> Salidas([Salidas])
+```
+
+```{=latex}
+\endgroup
 ```
 
 Considerando que se desconoce el modelo del proceso o fenómeno que generó la respuesta y además que pueden existir variables de entrada que no son medibles, se puede definir el **objetivo** de aprendizaje supervisado como encontrar un algoritmo o función, $f$, capaz de regresar la salida, $y$, dada una entrada $x$.
@@ -265,12 +284,12 @@ pca = decomposition.PCA(n_components=2).fit(D)
 Dn = pca.transform(D)
 df = pd.DataFrame(Dn, columns=['x', 'y'])
 df['Clase'] = ['P' if i else 'N' for i in y]
-fig = sns.relplot(data=df, kind='scatter',
-                  x='x', y='y', hue='Clase', alpha=0.5, s=15)
-fig.tick_params(bottom=False, top=False, 
-                left=False, right=False,
-                labelbottom=False, labelleft=False)
-fig.set(xlabel=None, ylabel=None)
+ax = sns.scatterplot(data=df,
+                     x='x', y='y', hue='Clase', alpha=0.5, s=15)
+ax.tick_params(bottom=False, top=False,
+               left=False, right=False,
+               labelbottom=False, labelleft=False)
+ax.set(xlabel=None, ylabel=None)
 ```
 
 ```{python}
@@ -300,12 +319,12 @@ pca = decomposition.PCA(n_components=2).fit(D)
 Dn = pca.transform(D)
 df = pd.DataFrame(Dn, columns=['x', 'y'])
 df['Clase'] = ['P' if i else 'N' for i in cl]
-fig = sns.relplot(data=df.sample(3000, random_state=0), kind='scatter',
-                  x='x', y='y', hue='Clase', alpha=0.5, s=15)
-fig.tick_params(bottom=False, top=False, 
-                left=False, right=False,
-                labelbottom=False, labelleft=False)
-fig.set(xlabel=None, ylabel=None)
+ax = sns.scatterplot(data=df.sample(3000, random_state=0),
+                     x='x', y='y', hue='Clase', alpha=0.5, s=15)
+ax.tick_params(bottom=False, top=False,
+               left=False, right=False,
+               labelbottom=False, labelleft=False)
+ax.set(xlabel=None, ylabel=None)
 ```
 :::
 
@@ -396,6 +415,21 @@ El encontrar la función $h^*$ no resuelve el problema de aprendizaje en su tota
 
 El conjunto de prueba $\mathcal{G}$ se utiliza para medir el error empírico y comparar el rendimiento de diferentes algoritmos, permitiendo seleccionar el que tenga las mejores características. La @fig-comparacion-intro muestra el rendimiento utilizando el promedio de la cobertura (macro-recall, ver @sec-rendimiento-cap). El problema es la focalización de un programa social con los datos de Pobreza (@sec-datos-pobreza), que consiste en predecir si un hogar es pobre por ingresos a partir de sus características. Los hogares se dividen en el conjunto de entrenamiento (75%) y el de prueba (25%) manteniendo la proporción de las clases. En la figura se observa el rendimiento de clasificadores Gaussianos Ingenuo, LDA (@sec-metodos-parametricos), Máquinas de Soporte Vectorial lineal (M.S.V., ver @sec-discriminantes-lineales), Vecinos Cercanos (@sec-metodos-no-parametricos) y Árboles Aleatorios (@sec-ensambles).
 
+```{=latex}
+\begingroup
+\makeatletter
+\renewcommand*\pandocbounded[1]{%
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{3in}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{4.5in}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}\fi}
+\makeatother
+\NewCommandCopy\ACincludegraphics\includegraphics
+\RenewDocumentCommand\includegraphics{O{}m}{\pandocbounded{\ACincludegraphics[#1]{#2}}}
+```
+
 ```{python}
 #| label: fig-comparacion-intro
 #| code-fold: true
@@ -418,11 +452,16 @@ score = recall_score(ytest, average='macro', use_tqdm=False)
 for name, alg in zip(names, algs):
     alg.fit(Xtrain, ytrain)
     score(alg.predict(Xtest), name=name)
-score.plot(value_name='Cobertura (promedio)', alg_legend='Algoritmos',
-           comp_legend='Comparación',
-           winner_legend='Mejor',
-           tie_legend='Equivalente',
-           loser_legend='Diferente')
+grid = score.plot(value_name='Cobertura (promedio)', alg_legend='Algoritmos',
+                  comp_legend='Comparación',
+                  winner_legend='Mejor',
+                  tie_legend='Equivalente',
+                  loser_legend='Diferente')
+grid.despine(top=False, right=False)
+```
+
+```{=latex}
+\endgroup
 ```
 
 ```{python}
