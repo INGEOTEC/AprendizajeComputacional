@@ -3,10 +3,37 @@
 % Los datos de la edición repiten los de CITATION.cff y los de la sección
 % "Cómo citar" de index.qmd; scripts/test_citacion.py comprueba que la
 % versión, la edición y el año coinciden.
-\titlehead{\centering\includegraphics[width=0.55\textwidth]{cover.png}}
-\publishers{División de Economía Aplicada\\
-  Centro de Investigación y Docencia Económicas (CIDE)\\[3ex]
-  Edición 3.0 (METPOL), 2026}
+% Portada "Banda": una banda #17456B a sangre en la parte superior con el
+% logo "Frontera" en negativo (identidad/logo-negativo.pdf, generado por
+% scripts/identidad.py) y el título, y abajo, sobre blanco, un filete naranja,
+% el autor, la afiliación y la edición. Se dibuja con eso-pic solo en la
+% página de título, de manera que la banda no aparece en ninguna otra página.
+\usepackage{tikz}
+\usepackage{eso-pic}
+\definecolor{identidadazul}{HTML}{17456B}
+\definecolor{identidadnaranja}{HTML}{E8833A}
+\renewcommand{\maketitle}{%
+  \begin{titlepage}
+  \AddToShipoutPictureBG*{%
+    \begin{tikzpicture}[overlay, x=\paperwidth, y=\paperheight]
+      \fill[identidadazul] (0,0.41) rectangle (1,1);
+      \node[anchor=north west, inner sep=0pt] at (0.086,0.933)
+        {\includegraphics[width=0.17\paperwidth]{identidad/logo-negativo.pdf}};
+      \node[anchor=south west, inner sep=0pt, align=left, text=white,
+        font=\sffamily\bfseries\fontsize{44}{50}\selectfont] at (0.098,0.455)
+        {Aprendizaje\\Computacional};
+      \fill[identidadnaranja] (0.102,0.346) rectangle ++(0.141,0.0085);
+      \node[anchor=base west, inner sep=0pt, text=identidadazul,
+        font=\sffamily\fontsize{24}{28}\selectfont] at (0.102,0.285)
+        {Mario Graff};
+      \node[anchor=base west, inner sep=0pt, align=left, text=identidadazul,
+        font=\sffamily\large] at (0.102,0.125)
+        {División de Economía Aplicada\\
+         Centro de Investigación y Docencia Económicas (CIDE)\\[1.5ex]
+         \textbf{Edición 3.0 (METPOL), 2026}};
+    \end{tikzpicture}}%
+  \null
+  \end{titlepage}}
 % La fecha ya forma parte de la leyenda de la edición.
 \AtBeginDocument{\date{}}
 % Página legal: KOMA no imprime \lowertitleback en un documento a una cara,
