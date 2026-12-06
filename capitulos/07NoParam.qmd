@@ -1,6 +1,6 @@
 # Métodos No Paramétricos {#sec-metodos-no-parametricos}
 
-El **objetivo** de la unidad es conocer las características de diferentes métodos no paramétricos y aplicarlos para resolver problemas de regresión y clasificación.
+El **objetivo** del capítulo es conocer las características de diferentes métodos no paramétricos y aplicarlos para resolver problemas de regresión y clasificación.
 
 
 ## Paquetes usados {.unnumbered}
@@ -43,12 +43,7 @@ if not isfile('a1882_25.dat'):
     !unzip -Pingeotec a1882_25.dat.zip
 ```
 
-::: {.content-visible when-format="html"}
-
-{{< video https://www.youtube.com/embed/Mn5SweqYZWE width="560" height="315" >}}
-:::
-
-## Introducción {#sec-intro-07}
+## Introducción {#sec-intro-no-parametricos}
 
 Los métodos paramétricos asumen que los datos provienen de un modelo común, esto da la ventaja de que el problema de estimar el modelo se limita a encontrar los parámetros del mismo, por ejemplo los parámetros de una distribución Gaussiana. Por otro lado en los métodos no paramétricos asumen que datos similares se comportan de manera similar, estos algoritmos también se les conoce como algoritmos de memoria o basados en instancias.
 
@@ -76,7 +71,7 @@ $$
 \mathbb E(\hat f(x)) = \frac{\mathbb E(\hat p_j)}{h} = \frac{p_j}{h} = \frac{\int_{B_j} f(u) du}{h} \approx \frac{hf(x)}{h} = f(x).
 $$
 
-### Selección del tamaño del bin
+### Selección del Tamaño del Bin
 
 Una parte crítica para usar un histograma es la selección de $h$ o equivalentemente el número de bins del estimador. Utilizando el método descrito en @Wasserman2004, el cual se basa en minimizar el riesgo haciendo una validación cruzada, obteniendo la siguiente ecuación:
 
@@ -158,7 +153,7 @@ _ = sns.relplot(data, kind='line')
 ```
 
 
-## Estimador de Densidad por Kernel
+## Estimador de Densidad por Kernel {#sec-no-parametricos-kernel}
 
 Como se puede observar el histograma es un estimador discreto, otro estimador muy utilizado que cuenta con la característica de ser suave es el estimador de densidad por kernel, $K$, el cual está definido de la siguiente manera.
 
@@ -182,7 +177,7 @@ data.set_index('x', inplace=True)
 _ = sns.relplot(data, kind='line')
 ```
 
-### Caso multidimensional
+### Caso Multidimensional
 
 Para el caso multidimensional el estimador quedaría como 
 
@@ -193,10 +188,16 @@ $$
 donde $d$ corresponde al número de dimensiones. Un kernel utilizado es:
 
 $$
-K(\mathbf x) = (\frac{1}{\sqrt{2\pi}})^d \exp [- \frac{\mid\mid \mathbf x \mid\mid ^2}{2}].
+K(\mathbf x) = (\frac{1}{\sqrt{2\pi}})^d \exp [- \frac{\lVert \mathbf x \rVert ^2}{2}].
 $$
 
-## Estimador de Densidad por Vecinos Cercanos
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Estime la densidad de la tasa de abandono escolar de las secundarias del conjunto Educación (@sec-datos-educacion), que se encuentra en el archivo `sep_f911_educacion.csv.gz` del release `datos-v1`, con la variable `tasa_abandono` y sin ninguna otra preparación. Use la función `riesgo` para elegir el número de bins del histograma y la función `hat_f`, evaluada en una malla de $200$ puntos, con valores de $h$ que vayan de $0.1$ a $5$ puntos porcentuales, y compare las estimaciones en una misma figura. Observe qué pasa con los planteles sin abandono, que son muchos y tienen exactamente el valor cero, cuando el kernel gaussiano reparte su masa hacia valores negativos que no pueden ocurrir. Discuta qué valor de $h$ usaría si un programa de tutorías quisiera estimar la proporción de planteles con una tasa de abandono mayor a $10\%$ y por qué un $h$ demasiado grande o demasiado pequeño lleva a una mala estimación de esa proporción.
+:::
+
+## Estimador de Densidad por Vecinos Cercanos {#sec-no-parametricos-densidad-vecinos}
 
 Dado un conjunto $\mathcal D=(x_1, \ldots, x_N)$, es decir, donde se conoce la posición de $x$ en $\mathcal D$ y una medida de distancia $d$, los $k$ vecinos cercanos a $x$, $\textsf{kNN}(x)$, se puede calcular ordenando $\mathcal D$ de la siguiente manera. Sea $(\pi_1, \pi_2, \ldots, \pi_N)$ la permutación tal que $x_{\pi_1}=\textsf{arg min}_{w \in \mathcal D} d(x, w)$, donde $w_{\pi_1} \in \mathcal D$, $\pi_2$ corresponde al segundo índice menor, y así sucesivamente. Usando esta notación los $k$ vecinos corresponden a $\textsf{kNN}(x)=(x_{\pi_1}, x_{\pi_2}, \ldots, x_{\pi_k}).$ 
 
@@ -225,7 +226,7 @@ data.set_index('x', inplace=True)
 _ = sns.relplot(data, kind='line')
 ```
 
-## Clasificador de vecinos cercanos
+## Clasificador de Vecinos Cercanos {#sec-no-parametricos-clasificador-vecinos}
 
 El clasificador de vecinos cercanos (@fix1951discriminatory) es un clasificador simple de entender, la idea es utilizar el conjunto de entrenamiento y una función de distancia para asignar la clase de acuerdo a los k-vecinos más cercanos al objeto deseado.
 
@@ -287,7 +288,7 @@ def kNN(x, D, k=1, d=lambda x, y: pairwise_distances(x, y)):
     return (d(D, x).argsort(axis=0))[:k].T
 ``` 
 
-En este momento es importante mencionar que el problema de los $k$ vecinos cercanos tiene muchas aplicaciones además de los algoritmos de aprendizaje supervisado que se verán en esta unidad. Por ejemplo, cuando uno tiene una colección de objetos que podrían ser documentos, videos, fotografías o cualquier objeto, este problema permite encontrar los objetos más cercanos a un objeto dado. Lo que se desea es que el algoritmo regrese el resultado lo antes posible y por ese motivo no se puede utilizar el algoritmo que se acaba de mencionar dado que compara $x$ contra todos los elementos de $\mathcal D.$ El área que estudia este tipo de problemas es el área de Recuperación de Información.  
+En este momento es importante mencionar que el problema de los $k$ vecinos cercanos tiene muchas aplicaciones además de los algoritmos de aprendizaje supervisado que se verán en este capítulo. Por ejemplo, cuando uno tiene una colección de objetos que podrían ser documentos, videos, fotografías o cualquier objeto, este problema permite encontrar los objetos más cercanos a un objeto dado. Lo que se desea es que el algoritmo regrese el resultado lo antes posible y por ese motivo no se puede utilizar el algoritmo que se acaba de mencionar dado que compara $x$ contra todos los elementos de $\mathcal D.$ El área que estudia este tipo de problemas es el área de Recuperación de Información.  
 
 Por ejemplo, el siguiente código calcula los cinco vecinos más cercanos de los tres primeros elementos de $\mathcal G.$
 
@@ -407,6 +408,12 @@ La clase equivalente a `KNeighborsClassifier` para regresión es `KNeighborsRegr
 krg = KNeighborsRegressor().fit(T, y_t)
 hy = krg.predict(G)
 ```
+
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Con el conjunto Territorio (@sec-datos-territorio), que se encuentra en el archivo `censo_denue_territorio.csv` del release `datos-v1`, aproxime el porcentaje de viviendas con internet (`pct_viv_internet`) de cada AGEB con `KNeighborsRegressor`. Descarte los AGEB que tienen vacío ese porcentaje, use como variables predictoras las mismas columnas que en esta sección y estandarícelas con las estadísticas del conjunto de entrenamiento. Separe una parte de $\mathcal T$ como conjunto de validación con `train_test_split`, mida la media del error absoluto en validación para $k$ de $1$ a $50$ y, con el $k$ elegido, mida el error en $\mathcal G$. Dibuje el error de validación contra $k$ y observe con qué valores de $k$ el modelo se ajusta al ruido y con cuáles predice casi el promedio para todos los AGEB. Discuta qué $k$ usaría un programa de conectividad que quiere identificar a los AGEB con menos acceso a internet y qué les pasa a las predicciones de los AGEB más rezagados cuando $k$ es grande.
+:::
 
 ## Resumen {#sec-resumen-no-parametricos}
 

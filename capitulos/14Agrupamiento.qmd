@@ -1,6 +1,6 @@
 # Agrupamiento {#sec-agrupamiento}
 
-El **objetivo** de la unidad es conocer y aplicar el algoritmo de agrupamiento k-medias
+El **objetivo** del capítulo es conocer y aplicar el algoritmo de agrupamiento k-medias
 
 ## Paquetes usados {.unnumbered}
 
@@ -30,22 +30,17 @@ np.set_printoptions(precision=4)
 sns.set_style('whitegrid')
 ```
 
-::: {.content-visible when-format="html"}
+## Introducción {#sec-intro-agrupamiento}
 
-{{< video https://www.youtube.com/embed/oS_U5XZLS8g width="560" height="315" >}}
-:::
+Este capítulo trata el problema de agrupamiento, el cual es un problema de aprendizaje no supervisado (@sec-aprendizaje-no-supervisado), en el cual se cuenta con un conjunto $\mathcal D = \{ x_i \mid i=1, \ldots, N\}$ donde $x_i \in \mathbb R^d.$ El objetivo de agrupamiento es separar los elementos de $\mathcal D$ en $K$ grupos. Es decir asociar a $x_i \in \mathcal D$ a un grupo $x_i \in G_j$ donde $\cup_j^K G_j = \mathcal D$ y $G_j \cap G_i = \emptyset$ para todo $i \neq j.$
 
-## Introducción {#sec-intro-06}
-
-Esta unidad trata el problema de agrupamiento, el cual es un problema de aprendizaje no supervisado (@sec-aprendizaje-no-supervisado), en el cual se cuenta con un conjunto $\mathcal D = \{ x_i \mid i=1, \ldots, N\}$ donde $x_i \in \mathbb R^d.$ El objetivo de agrupamiento es separar los elementos de $\mathcal D$ en $K$ grupos. Es decir asociar a $x_i \in \mathcal D$ a un grupo $x_i \in G_j$ donde $\cup_j^K G_j = \mathcal D$ y $G_j \cap G_i = \emptyset$ para todo $i \neq j.$
-
-Por supuesto existen diferentes algoritmos que se han desarrollado para generar esta partición, en particular, todos ellos encuentran la partición optimizando una función objetivo que se considera adecuada para el problema que se está analizando. En particular, esta unidad se enfoca a describir uno de los algoritmos de agrupamiento más utilizados que es K-medias. 
+Por supuesto existen diferentes algoritmos que se han desarrollado para generar esta partición, en particular, todos ellos encuentran la partición optimizando una función objetivo que se considera adecuada para el problema que se está analizando. En particular, este capítulo se enfoca a describir uno de los algoritmos de agrupamiento más utilizados que es K-medias. 
 
 ## K-medias {#sec-agrupamiento-k-medias}
 
-De manera formal el objetivo de K-medias es encontrar la partición $G = \{G_1, G_2, \ldots, G_K \}$ que corresponda al $\min \sum_{i=1}^K \sum_{x \in G_i} \mid\mid x - \mu_i \mid\mid,$ donde $\mu_i$ es la media de todos los elementos que pertenecen a $G_i.$
+De manera formal el objetivo de K-medias es encontrar la partición $G = \{G_1, G_2, \ldots, G_K \}$ que corresponda al $\min \sum_{i=1}^K \sum_{x \in G_i} \lVert x - \mu_i \rVert,$ donde $\mu_i$ es la media de todos los elementos que pertenecen a $G_i.$
 
-Para comprender la función objetivo ($\min \sum_{i=1}^K \sum_{x \in G_i} \mid\mid x - \mu_i \mid\mid$) de k-medias se explican los dos componentes principales que son las medias $\mu_i$ y los grupos $G_i.$
+Para comprender la función objetivo ($\min \sum_{i=1}^K \sum_{x \in G_i} \lVert x - \mu_i \rVert$) de k-medias se explican los dos componentes principales que son las medias $\mu_i$ y los grupos $G_i.$
 
 Para ilustrar tanto a $\mu_i$ como a $G_i$ se utilizan los AGEB urbanos de Aguascalientes del conjunto Territorio (@sec-datos-territorio), descritos por los establecimientos del DENUE de cada sector y tamaño, la población y las viviendas. Es la continuación del adelanto de la Introducción (@fig-kmeans-territorio), con la misma selección de variables y la misma estandarización. Los cuatro indicadores censales se dejan fuera del agrupamiento para usarlos después en la interpretación de los grupos.
 
@@ -112,7 +107,7 @@ mu_1 = D[50]
 mu_2 = D[100]
 ```
 
-El elemento $x$ pertenece al grupo $G_i$ si el valor $\mid\mid x - \mu_i\mid\mid$ corresponde al $\min_j \mid\mid x - \mu_j\mid\mid.$ Entonces se requiere calcular $\mid\mid x - \mu_i\mid\mid$ para cada elemento $x \in \mathcal D$ y para cada una de las medias $\mu_i$. Esto se puede realizar con la siguiente instrucción
+El elemento $x$ pertenece al grupo $G_i$ si el valor $\lVert x - \mu_i\rVert$ corresponde al $\min_j \lVert x - \mu_j\rVert.$ Entonces se requiere calcular $\lVert x - \mu_i\rVert$ para cada elemento $x \in \mathcal D$ y para cada una de las medias $\mu_i$. Esto se puede realizar con la siguiente instrucción
 
 ```{python}
 #| echo: true
@@ -127,7 +122,7 @@ dis50_f = Markdown(f'$({dis[50, 0]:0.4f}, {dis[50, 1]:0.4f})$')
 dis100_f = Markdown(f'$({dis[100, 0]:0.4f}, {dis[100, 1]:0.4f})$')
 ```
 
-donde se puede observar que el ciclo itera por cada una de las medias, i.e., `mu_1` y `mu_2`. Después se calcula la norma utilizando la función `linalg.norm` y finalmente se regresa la transpuesta para tener una matriz de `{python} N_f` renglones y dos columnas que corresponden al número de ejemplos en $\mathcal D$ y a las dos medias. Los valores de `dis[50]` y `dis[100]` son `{python} dis50_f` y `{python} dis100_f` respectivamente. Tal y como se espera porque $\mu_1$ corresponde al índice 50 y $\mu_2$ es el índice 100. Estos dos ejemplos, `{python} dis50_f` y `{python} dis100_f`, permiten observar que el argumento mínimo de `dis` identifica al grupo del elemento, haciendo la consideración que el índice 0 representa $G_1$ y el índice 1 es $G_2.$ La siguiente instrucción muestra cómo se realiza esta asignación. 
+donde se puede observar que el ciclo itera por cada una de las medias, es decir, `mu_1` y `mu_2`. Después se calcula la norma utilizando la función `linalg.norm` y finalmente se regresa la transpuesta para tener una matriz de `{python} N_f` renglones y dos columnas que corresponden al número de ejemplos en $\mathcal D$ y a las dos medias. Los valores de `dis[50]` y `dis[100]` son `{python} dis50_f` y `{python} dis100_f` respectivamente. Tal y como se espera porque $\mu_1$ corresponde al índice 50 y $\mu_2$ es el índice 100. Estos dos ejemplos, `{python} dis50_f` y `{python} dis100_f`, permiten observar que el argumento mínimo de `dis` identifica al grupo del elemento, haciendo la consideración que el índice 0 representa $G_1$ y el índice 1 es $G_2.$ La siguiente instrucción muestra cómo se realiza esta asignación. 
 
 ```{python}
 #| echo: true
@@ -163,7 +158,7 @@ fig.set(xlabel=None, ylabel=None)
 Habiendo explicado $\mu_i$ y $G_i$ se procede a describir el procedimiento para calcular los grupos utilizado por k-medias. Este es un procedimiento iterativo que consta de los siguientes pasos. 
 
 1. Se generan $K$ medias de manera aleatoria, donde $\mu_i$ corresponde a $G_i.$
-2. Para cada media, $\mu_i$, se seleccionan los elementos más cercanos, esto es, $x \in G_i$ si $\mid\mid x - \mu_i\mid\mid$ corresponde al $\min_j \mid\mid x - \mu_j\mid\mid.$
+2. Para cada media, $\mu_i$, se seleccionan los elementos más cercanos, esto es, $x \in G_i$ si $\lVert x - \mu_i\rVert$ corresponde al $\min_j \lVert x - \mu_j\rVert.$
 3. Se actualizan las $\mu_i$ con los elementos de $G_i.$
 4. Se regresa al paso 2. 
 
@@ -237,35 +232,35 @@ $$ {#eq-em-paso-m-sigma}
 
 Los pasos E (@eq-em-paso-e) y M (@eq-em-paso-m-pi, @eq-em-paso-m-mu y @eq-em-paso-m-sigma) se repiten hasta que $\ell(\Theta)$ converge o se llega a un número máximo de iteraciones, de manera análoga al criterio de paro de K-medias.
 
-### K-medias como caso particular de EM
+### K-medias como Caso Particular de EM
 
-K-medias corresponde a EM cuando se hacen dos suposiciones sobre el modelo. La primera es que las $K$ distribuciones son Gaussianas con la misma matriz de covarianza y esta es proporcional a la identidad, es decir, $f_{\theta_i} = \mathcal N(\mu_i, \sigma^2 I)$ para todo $i,$ con $\sigma^2$ fija y compartida por los $K$ grupos. La segunda es que todos los grupos son igualmente probables a priori, i.e., $\pi_i = \frac{1}{K}$ para todo $i.$
+K-medias corresponde a EM cuando se hacen dos suposiciones sobre el modelo. La primera es que las $K$ distribuciones son Gaussianas con la misma matriz de covarianza y esta es proporcional a la identidad, es decir, $f_{\theta_i} = \mathcal N(\mu_i, \sigma^2 I)$ para todo $i,$ con $\sigma^2$ fija y compartida por los $K$ grupos. La segunda es que todos los grupos son igualmente probables a priori, es decir, $\pi_i = \frac{1}{K}$ para todo $i.$
 
 Para observar el efecto de estas suposiciones en el **Paso E** (@eq-em-paso-e) se requiere la función de densidad de una Gaussiana multivariada con media $\mu_i$ y matriz de covarianza esférica $\sigma^2 I$, y para $x \in \mathbb R^d$ esta densidad es
 
 $$
-f_{\theta_i}(x) = \mathcal N(x \mid \mu_i, \sigma^2 I) = \frac{1}{(2\pi\sigma^2)^{d/2}} \exp\left(-\frac{1}{2\sigma^2} \mid\mid x - \mu_i \mid\mid^2\right),
+f_{\theta_i}(x) = \mathcal N(x \mid \mu_i, \sigma^2 I) = \frac{1}{(2\pi\sigma^2)^{d/2}} \exp\left(-\frac{1}{2\sigma^2} \lVert x - \mu_i \rVert^2\right),
 $$ {#eq-em-gaussiana-esferica}
 
 donde $(2\pi\sigma^2)^{-d/2}$ es la constante de normalización de la Gaussiana. Se puede observar en la @eq-em-gaussiana-esferica que esta constante depende únicamente de $\sigma^2$ y de $d$, no de $\mu_i$, entonces tiene el mismo valor para las $K$ Gaussianas al ser $\sigma^2$ compartida. Sustituyendo la @eq-em-gaussiana-esferica y $\pi_i = \pi_j = \frac{1}{K}$ en la definición general del **Paso E** (@eq-em-paso-e) se obtiene
 
 $$
-\gamma_i(x) = \frac{\dfrac{1}{K} \cdot \dfrac{1}{(2\pi\sigma^2)^{d/2}} \exp\left(-\dfrac{1}{2\sigma^2} \mid\mid x - \mu_i \mid\mid^2\right)}{\displaystyle\sum_{j=1}^K \dfrac{1}{K} \cdot \dfrac{1}{(2\pi\sigma^2)^{d/2}} \exp\left(-\dfrac{1}{2\sigma^2} \mid\mid x - \mu_j \mid\mid^2\right)}.
+\gamma_i(x) = \frac{\dfrac{1}{K} \cdot \dfrac{1}{(2\pi\sigma^2)^{d/2}} \exp\left(-\dfrac{1}{2\sigma^2} \lVert x - \mu_i \rVert^2\right)}{\displaystyle\sum_{j=1}^K \dfrac{1}{K} \cdot \dfrac{1}{(2\pi\sigma^2)^{d/2}} \exp\left(-\dfrac{1}{2\sigma^2} \lVert x - \mu_j \rVert^2\right)}.
 $$ {#eq-em-gamma-sustitucion}
 
 En la @eq-em-gamma-sustitucion el factor $c = \frac{1}{K} \cdot \frac{1}{(2\pi\sigma^2)^{d/2}}$ es el mismo en el numerador y en cada uno de los $K$ términos de la suma del denominador, dado que no depende ni del grupo $i$ del numerador ni del índice $j$ de la suma. Al ser un factor común se puede sacar de la suma, quedando
 
 $$
-\gamma_i(x) = \frac{c \cdot \exp\left(-\frac{1}{2\sigma^2} \mid\mid x - \mu_i \mid\mid^2\right)}{c \cdot \displaystyle\sum_{j=1}^K \exp\left(-\frac{1}{2\sigma^2} \mid\mid x - \mu_j \mid\mid^2\right)},
+\gamma_i(x) = \frac{c \cdot \exp\left(-\frac{1}{2\sigma^2} \lVert x - \mu_i \rVert^2\right)}{c \cdot \displaystyle\sum_{j=1}^K \exp\left(-\frac{1}{2\sigma^2} \lVert x - \mu_j \rVert^2\right)},
 $$ {#eq-em-gamma-factorizado}
 
 y como $c > 0$, se cancela entre el numerador y el denominador de la @eq-em-gamma-factorizado, es decir, las responsabilidades no dependen ni de $\pi_i$ ni de la constante de normalización de la Gaussiana, sino únicamente de la distancia de $x$ a cada media. Esto se resume en
 
 $$
-\gamma_i(x) = \frac{\exp\left(-\frac{1}{2\sigma^2} \mid\mid x - \mu_i \mid\mid^2\right)}{\sum_{j=1}^K \exp\left(-\frac{1}{2\sigma^2} \mid\mid x - \mu_j \mid\mid^2\right)}.
+\gamma_i(x) = \frac{\exp\left(-\frac{1}{2\sigma^2} \lVert x - \mu_i \rVert^2\right)}{\sum_{j=1}^K \exp\left(-\frac{1}{2\sigma^2} \lVert x - \mu_j \rVert^2\right)}.
 $$ {#eq-em-gamma-kmedias}
 
-Para tomar el límite $\sigma^2 \to 0$ en la @eq-em-gamma-kmedias conviene denotar $d_j = \mid\mid x - \mu_j \mid\mid^2$ y, asumiendo que la media más cercana a $x$ es única, sea $i^*$ el grupo tal que $d_{i^*} = \min_j d_j$. Multiplicando el numerador y el denominador de la @eq-em-gamma-kmedias por $\exp\left(\frac{1}{2\sigma^2} d_{i^*}\right)$, es decir, sacando de la suma del denominador el factor común $\exp\left(-\frac{1}{2\sigma^2} d_{i^*}\right)$ tal como se hizo con $c$ en la @eq-em-gamma-factorizado, se obtiene
+Para tomar el límite $\sigma^2 \to 0$ en la @eq-em-gamma-kmedias conviene denotar $d_j = \lVert x - \mu_j \rVert^2$ y, asumiendo que la media más cercana a $x$ es única, sea $i^*$ el grupo tal que $d_{i^*} = \min_j d_j$. Multiplicando el numerador y el denominador de la @eq-em-gamma-kmedias por $\exp\left(\frac{1}{2\sigma^2} d_{i^*}\right)$, es decir, sacando de la suma del denominador el factor común $\exp\left(-\frac{1}{2\sigma^2} d_{i^*}\right)$ tal como se hizo con $c$ en la @eq-em-gamma-factorizado, se obtiene
 
 $$
 \gamma_i(x) = \frac{\exp\left(-\frac{1}{2\sigma^2} (d_i - d_{i^*})\right)}{\displaystyle\sum_{j=1}^K \exp\left(-\frac{1}{2\sigma^2} (d_j - d_{i^*})\right)}.
@@ -273,7 +268,7 @@ $$ {#eq-em-gamma-diferencias}
 
 En la @eq-em-gamma-diferencias cada exponente está escrito en términos de $d_j - d_{i^*} \geq 0$, dado que $d_{i^*}$ es el mínimo. En particular, para $j = i^*$ el exponente es $0$ y por lo tanto ese término de la suma es $\exp(0) = 1$, sin importar el valor de $\sigma^2$. Para cualquier otro grupo $j \neq i^*$ se tiene $d_j - d_{i^*} > 0$, entonces al tomar el límite $\sigma^2 \to 0$ el exponente $-\frac{1}{2\sigma^2}(d_j - d_{i^*}) \to -\infty$ y en consecuencia ese término tiende a $\exp(-\infty) = 0$. Esto significa que en el límite la suma del denominador de la @eq-em-gamma-diferencias se reduce únicamente al término $j=i^*$, es decir, $\sum_{j=1}^K \exp\left(-\frac{1}{2\sigma^2} (d_j - d_{i^*})\right) \to 1,$ de donde se dice que este término domina la suma, porque todos los demás términos se desprecian frente a él conforme $\sigma^2 \to 0$.
 
-Con esta asignación completa, i.e., $\gamma_i(x) \in \{0, 1\}$, la actualización de $\mu_i$ del **Paso M** (@eq-em-paso-m-mu) se reduce a la media de los elementos de $G_i,$ que corresponde al paso 3 de K-medias. Por lo tanto, K-medias es el algoritmo EM aplicado a una mezcla de Gaussianas con matriz de covarianza esférica compartida, en el límite en que $\sigma^2 \to 0$ y sustituyendo la responsabilidad $\gamma_i(x)$ por la asignación completa al grupo más cercano.
+Con esta asignación completa, es decir, $\gamma_i(x) \in \{0, 1\}$, la actualización de $\mu_i$ del **Paso M** (@eq-em-paso-m-mu) se reduce a la media de los elementos de $G_i,$ que corresponde al paso 3 de K-medias. Por lo tanto, K-medias es el algoritmo EM aplicado a una mezcla de Gaussianas con matriz de covarianza esférica compartida, en el límite en que $\sigma^2 \to 0$ y sustituyendo la responsabilidad $\gamma_i(x)$ por la asignación completa al grupo más cercano.
 
 ## Ejemplo: Tipologías de AGEB {#sec-agrupamiento-ejemplo-territorio}
 
@@ -420,7 +415,7 @@ Otra medida de la calidad de los grupos es el índice de **Calinski-Harabasz** q
 cal_har = metrics.calinski_harabasz_score(D, cl)
 ```
 
-### Comparación con una etiqueta conocida {#sec-agrupamiento-etiqueta}
+### Comparación con una Etiqueta Conocida {#sec-agrupamiento-etiqueta}
 
 En ocasiones sí se cuenta con una etiqueta de referencia para cada elemento, aunque no se haya usado para agrupar, y se puede medir qué tanto se parecen los grupos a esa etiqueta. Para ilustrarlo se usa la matriz de similitud de los instrumentos jurídicos federales (@sec-datos-instrumentos), donde cada instrumento pertenece a una de cuatro colecciones (leyes, reglamentos, lineamientos y tratados). El siguiente código lee los datos, arma la matriz `A` (@sec-datos-instrumentos-matriz), normaliza sus renglones como en la @sec-umap-visualizacion y codifica la colección de $0$ a $3$ en la variable `y`.
 
@@ -546,6 +541,12 @@ fig = sns.lineplot(data=data['Calinski-Harabasz'],
 ### Actividad
 
 Repite la exploración del número de grupos de la @fig-k-means-performance-k con los renglones normalizados de la matriz de instrumentos (`X`), con $K$ de $2$ a $10$. ¿Qué número de grupos favorece cada medida? Para el número que elijas, construye la tabla de contingencia de los grupos contra la colección y busca, con la columna `nombre` de `instrumentos`, qué tienen en común los instrumentos de los grupos más pequeños.
+:::
+
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Construya una tipología social de los AGEB con los cuatro indicadores censales del conjunto Territorio (@sec-datos-territorio), que se encuentra en el archivo `censo_denue_territorio.csv` del release `datos-v1`, en lugar de los establecimientos. Descarte los AGEB que tienen algún indicador vacío, estandarice las columnas de `INDICADORES` con `StandardScaler` y repita la exploración de la @fig-k-means-performance-k con $K$ de $2$ a $10$. Además de las dos medidas, repita K-medias para cada $K$ con cinco valores de `random_state` y compare las particiones con `metrics.adjusted_rand_score` para ver con qué número de grupos el resultado no depende de la semilla. Para el $K$ que elija, construya el perfil de los grupos como en la @tbl-perfil-grupos-territorio, ahora con la media de establecimientos y de población como variables que no entraron al agrupamiento. Discuta qué número de grupos recomendaría a un gobierno estatal que solo puede diseñar tres tipos de intervención y qué se pierde si las medidas favorecen otro número.
 :::
 
 ## Resumen {#sec-resumen-agrupamiento}

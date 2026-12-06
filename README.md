@@ -5,12 +5,15 @@
 ## [https://github.com/mgraffg](https://github.com/mgraffg)
 ## División de Economía Aplicada, Centro de Investigación y Docencia Económicas (CIDE)
 
-# Objetivo 
+# Descripción
 
-Conocer las características de problemas de aprendizaje supervisado y no supervisado,
-y ser capaz de identificar las fortalezas y debilidades de diferentes tipos de algoritmos de aprendizaje de tal manera de que se pueda seleccionar el algoritmo mas adecuado al problema planteado.
+*Aprendizaje Computacional* es un libro de texto de aprendizaje computacional orientado a la política pública, escrito para la electiva *Machine Learning* de la Maestría en Métodos para el Análisis de Políticas Públicas (METPOL) del CIDE. Parte de la regresión que se conoce de econometría y avanza hacia árboles, ensambles, redes neuronales, aprendizaje no supervisado, interpretabilidad, inferencia causal y texto como datos, con código en Python y ejemplos con encuestas y registros administrativos de México.
 
-ver en [ingeotec.github.io/AprendizajeComputacional](https://ingeotec.github.io/AprendizajeComputacional)
+Se lee en [ingeotec.github.io/AprendizajeComputacional](https://ingeotec.github.io/AprendizajeComputacional). Para construirlo localmente se usa `python scripts/render.py`.
+
+# Cómo citar
+
+Los datos para citar el libro (edición 3.0 (METPOL), 2026) están en [`CITATION.cff`](CITATION.cff), y la sección "Cómo citar" del prefacio tiene la entrada de BibTeX correspondiente.
 
 # Ediciones
 

@@ -1,6 +1,6 @@
 # Optimización {#sec-optimizacion}
 
-El **objetivo** de la unidad es conocer y aplicar el método de **Descenso de Gradiente** y **Propagación hacia Atrás** para estimar los parámetros de modelos de clasificación y regresión.
+El **objetivo** del capítulo es conocer y aplicar el método de **Descenso de Gradiente** y **Propagación hacia Atrás** para estimar los parámetros de modelos de clasificación y regresión.
 
 ## Paquetes usados {.unnumbered}
 
@@ -25,16 +25,11 @@ from IPython.display import Markdown
 sns.set_style('whitegrid')
 ```
 
-::: {.content-visible when-format="html"}
-
-{{< video https://www.youtube.com/embed/oxUDZFgdo-U width="560" height="315" >}}
-:::
-
-## Introducción {#sec-intro-10}
+## Introducción {#sec-intro-optimizacion}
 
 Existen diferentes modelos de clasificación y regresión donde no es posible encontrar una solución analítica para estimar los parámetros, por ejemplo en Regresión Logística (@sec-regresion-logistica). Es en este escenario donde se voltea a métodos de optimización iterativos para calcular los parámetros. 
 
-En esta unidad se describe posiblemente el método de optimización más conocido que es **Descenso de Gradiente**. Este método como su nombre lo indica utiliza el gradiente como su ingrediente principal, y se describirá cómo se puede calcular el gradiente utilizando un método gráfico y cómo este método naturalmente realiza **Propagación hacia Atrás**.
+En este capítulo se describe posiblemente el método de optimización más conocido que es **Descenso de Gradiente**. Este método como su nombre lo indica utiliza el gradiente como su ingrediente principal, y se describirá cómo se puede calcular el gradiente utilizando un método gráfico y cómo este método naturalmente realiza **Propagación hacia Atrás**.
 
 ## Descenso por Gradiente {#sec-descenso-gradiente}
 
@@ -133,7 +128,7 @@ _ = plt.tight_layout()
 
 ## Diferenciación Automática {#sec-diferenciacion-automatica}
 
-No en todos los casos es posible encontrar una ecuación cerrada para actualizar los parámetros, y además el trabajo manual que se requiere para encontrar la solución analítica es considerable y depende de la complejidad de la función objetivo que se quiere derivar. Observando el procedimiento para actualizar los parámetros, i.e., $\mathbf w^{t+1} = w^{t-1} - \eta \nabla_{\mathbf w} E$, se concluye que se requiere evaluar $\nabla_{\mathbf w} E$ en un punto en particular, entonces, para solucionar el problema, es suficiente contar con un procedimiento que permita conocer el valor de $\nabla_{\mathbf w} E$ en cualquier punto deseado, y en particular no es necesario conocer la solución analítica de $\nabla_{\mathbf w} E.$ Al procedimiento que encuentra el valor de la derivada de cualquier función en un punto de manera automática se le conoce como diferenciación automática.
+No en todos los casos es posible encontrar una ecuación cerrada para actualizar los parámetros, y además el trabajo manual que se requiere para encontrar la solución analítica es considerable y depende de la complejidad de la función objetivo que se quiere derivar. Observando el procedimiento para actualizar los parámetros, es decir, $\mathbf w^{t+1} = w^{t-1} - \eta \nabla_{\mathbf w} E$, se concluye que se requiere evaluar $\nabla_{\mathbf w} E$ en un punto en particular, entonces, para solucionar el problema, es suficiente contar con un procedimiento que permita conocer el valor de $\nabla_{\mathbf w} E$ en cualquier punto deseado, y en particular no es necesario conocer la solución analítica de $\nabla_{\mathbf w} E.$ Al procedimiento que encuentra el valor de la derivada de cualquier función en un punto de manera automática se le conoce como diferenciación automática.
 
 ### Una Variable
 
@@ -238,6 +233,12 @@ while delta > 0.01:
     delta = jnp.fabs(D[-1] - D[-2]).mean()
 ```
 
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Con una muestra de $2000$ secundarias del conjunto Educación (@sec-datos-educacion), que se encuentra en el archivo `sep_f911_educacion.csv.gz` del release `datos-v1` y se obtiene con `sample(2000, random_state=0)`, ajuste el modelo `func` para predecir la tasa de abandono (`tasa_abandono`) a partir del porcentaje de repetidores (`pct_repetidores`), estandarizado con `StandardScaler` para que la tasa de aprendizaje no dependa de su escala. Además de la función `error`, que suma los errores al cuadrado, escriba una función que calcule la media del error absoluto, $\frac{1}{N}\sum_i \lvert y_i - \hat y_i \rvert$, con operaciones de `jnp` sobre todo el arreglo en lugar de `lax.fori_loop`, y obtenga su gradiente con `grad` sin derivarla a mano. Ajuste $\eta$ y el criterio de paro para cada pérdida, compare las rectas que se obtienen y observe cuál se acerca más a los planteles con abandono muy alto. Discuta qué pérdida preferiría si la predicción se usara para estimar el abandono de un plantel típico y cuál si se usara para no subestimar el abandono de los planteles que más apoyo necesitan.
+:::
+
 
 ## Regresión Logística {#sec-regresion-logistica-optimizacion}
 
@@ -256,7 +257,7 @@ T = jnp.array(normalize.transform(T))
 y_t = jnp.array([1] * X_1.shape[0] + [0] * X_2.shape[0])
 ```
 
-Siguiendo los pasos utilizados en el ejemplo anterior, la primera función a implementar es el modelo, es decir la función sigmoide, i.e., $\textsf{sigmoid}(\mathbf x) = \frac{1}{1 + \exp(- (\mathbf w \cdot \mathbf x + w_0))}.$
+Siguiendo los pasos utilizados en el ejemplo anterior, la primera función a implementar es el modelo, es decir la función sigmoide, es decir, $\textsf{sigmoid}(\mathbf x) = \frac{1}{1 + \exp(- (\mathbf w \cdot \mathbf x + w_0))}.$
 
 ```{python}
 #| echo: true
@@ -344,6 +345,12 @@ suma_entropia_cruzada(_, T, y_t)
 ```
 
 En comparación el error obtenido por diferenciación automática es `{python} error_f`, por supuesto este puede variar cambiando el número de iteraciones. 
+
+::: {.callout-tip collapse="true"}
+### Actividad
+
+Repita el entrenamiento de la regresión logística de esta sección con el problema de tamizaje de diabetes (@sec-datos-salud), que se encuentra en el archivo `ensanut_salud.csv.gz` del release `datos-v1`. La variable objetivo es `diabetes` y, para que la función `modelo` se pueda usar sin cambios, las entradas son solamente `edad` e `imc`, estandarizadas con `StandardScaler`. Entrene con $\eta$ igual a $0.001$, $0.01$, $0.1$, $1$ y $10$ durante $500$ iteraciones (puede envolver `value_and_grad` con `jit` para que cada iteración sea más rápida), dibuje la media de la entropía cruzada contra el número de iteraciones para cada valor y compare los parámetros con los que encuentra `LogisticRegression`. Observe con qué valores de $\eta$ el error todavía baja al terminar las iteraciones y con cuáles oscila o se estanca. Si la regresión se usara para ofrecer la prueba de glucosa al $20\%$ de las personas con mayor probabilidad estimada, discuta cuántas personas cambian de grupo entre el modelo entrenado con la $\eta$ más pequeña y el de `LogisticRegression`, y qué implica eso para decidir cuándo detener el entrenamiento.
+:::
 
 ## Actualización de Parámetros {#sec-actualizacion-parametros}
 

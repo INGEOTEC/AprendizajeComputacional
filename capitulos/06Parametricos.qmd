@@ -1,6 +1,6 @@
 # Métodos Paramétricos {#sec-metodos-parametricos}
 
-El **objetivo** de la unidad es conocer las características de los modelos paramétricos y aplicar máxima verosimilitud para estimar los parámetros del modelo paramétrico en problemas de clasificación.
+El **objetivo** del capítulo es conocer las características de los modelos paramétricos y aplicar máxima verosimilitud para estimar los parámetros del modelo paramétrico en problemas de clasificación.
 
 ## Paquetes usados {.unnumbered}
 
@@ -27,14 +27,9 @@ from IPython.display import Markdown
 np.set_printoptions(precision=4)
 ```
 
-::: {.content-visible when-format="html"}
+## Introducción {#sec-intro-parametricos}
 
-{{< video https://www.youtube.com/embed/Tlwecs3dUPw width="560" height="315" >}}
-:::
-
-## Introducción {#sec-intro-03}
-
-Existen diferentes tipos de algoritmos que se puede utilizar para resolver problemas de aprendizaje supervisado y no supervisado. En particular, esta unidad se enfoca en presentar las técnicas que se pueden caracterizar como métodos paramétricos. 
+Existen diferentes tipos de algoritmos que se puede utilizar para resolver problemas de aprendizaje supervisado y no supervisado. En particular, este capítulo se enfoca en presentar las técnicas que se pueden caracterizar como métodos paramétricos. 
 
 Los métodos paramétricos se identifican por asumir que los datos provienen de una distribución de la cual se desconocen los parámetros y el procedimiento es encontrar los parámetros de la distribución que mejor modelen los datos. Una vez obtenidos los parámetros se cuenta con todos los elementos para utilizar el modelo y predecir la característica para la cual fue entrenada. 
 
@@ -48,11 +43,11 @@ El algoritmo $f$ corresponde a asumir que los datos $\mathcal D$ provienen de un
 
 ## Estimación de Parámetros {#sec-estimacion-parametros-gnal}
 
-Se inicia la descripción de métodos paramétricos presentando el procedimiento general para estimar los parámetros de una distribución. Se cuenta con un conjunto $\mathcal D$ donde los elementos $x \in \mathcal D$ son $x \in \mathbb R^d$. Los elementos $x \in \mathcal D$ tienen una distribución $F$, i.e., $x \sim F$, son independientes y $F$ está definida por la función de densidad de probabilidad $f_{\theta}$, que a su vez está definida por $\theta$ parámetros. Utilizando $\mathcal D$ el objetivo es identificar los parámetros $\theta$ que hacen observar a $\mathcal D$ lo más probable. 
+Se inicia la descripción de métodos paramétricos presentando el procedimiento general para estimar los parámetros de una distribución. Se cuenta con un conjunto $\mathcal D$ donde los elementos $x \in \mathcal D$ son $x \in \mathbb R^d$. Los elementos $x \in \mathcal D$ tienen una distribución $F$, es decir, $x \sim F$, son independientes y $F$ está definida por la función de densidad de probabilidad $f_{\theta}$, que a su vez está definida por $\theta$ parámetros. Utilizando $\mathcal D$ el objetivo es identificar los parámetros $\theta$ que hacen observar a $\mathcal D$ lo más probable. 
 
 ### Verosimilitud {#sec-verosimilitud}
 
-Una solución para maximizar el observar $\mathcal D$ es maximizando la verosimilitud. La verosimilitud es la función distribución conjunta de los elementos en $\mathcal D$, i.e., $f_\theta(x_1, x_2, \ldots, x_N).$ Considerando que las muestras son independientes entonces $f_\theta(x_1, x_2, \ldots, x_N) = \prod_{x \in \mathcal D} f_\theta (x).$ La función de verosimilitud considera la ecuación anterior como una función de los parámetros $\theta,$ es decir,
+Una solución para maximizar el observar $\mathcal D$ es maximizando la verosimilitud. La verosimilitud es la función distribución conjunta de los elementos en $\mathcal D$, es decir, $f_\theta(x_1, x_2, \ldots, x_N).$ Considerando que las muestras son independientes entonces $f_\theta(x_1, x_2, \ldots, x_N) = \prod_{x \in \mathcal D} f_\theta (x).$ La función de verosimilitud considera la ecuación anterior como una función de los parámetros $\theta,$ es decir,
 
 $$
 \mathcal L(\theta) = \prod_{x \in \mathcal D} f_\theta (x),
@@ -154,7 +149,7 @@ a, b = ['&'.join([f'{v:0.4f}' for v in col]) for col in se]
 Markdown(f"Se puede observar que la función `np.cov` se ejecuta utilizando la muestra indicada en la variable `s`. El error estándar (`se`) de $\\hat \\Sigma$ corresponde a $\\begin{{pmatrix}} {a} \\\\ {b} \\\\ \\end{{pmatrix}}.$ Se observa que los elementos fuera de la diagonal tienen un error estándar tal que el cero se encuentra en el intervalo $\\hat \\Sigma \\pm se;$ lo cual indica que el cero es un valor factible. Lo anterior se puede verificar tomando en cuenta que se conoce $\\Sigma$ y que el parámetro real es $0$ para aquellos elementos fuera de la diagonal.")
 ```
 
-## Metodología de Clasificación
+## Metodología de Clasificación {#sec-parametricos-metodologia-clasificacion}
 
 Habiendo descrito el proceso para estimar los parámetros de una distribución, por un lado se presentó de manera teórica con la distribución Bernoulli (ver @sec-distribuccion-de-bernoulli) y de manera práctica con una distribución Gaussiana (ver @sec-estimacion-distribucion-gausiana), se está en la posición de usar todos estos elementos para presentar el proceso completo de clasificación. La metodología general de aprendizaje supervisado (ver @sec-metodologia-general) está definida por cinco pasos, estos pasos se especializan para el problema de clasificación y regresión, utilizando modelos paramétricos, de la siguiente manera. 
 
@@ -169,7 +164,7 @@ La metodología de clasificación se ilustra utilizando el problema sintético (
 
 ::: {.content-visible when-format="html"} 
 ::: {.callout-note}
-### Problema sintético  
+### Problema Sintético
 ```{python}
 #| code-fold: true
 #| echo: true
@@ -213,11 +208,11 @@ T, G, y_t, y_g = train_test_split(X, y,
 
 ## Clasificador {#sec-model-clasificacion}
 
-El inicio de métodos paramétricos es el Teorema de Bayes (@eq-teorema-bayes) $\mathbb P(\mathcal Y \mid \mathcal X) = \frac{ \mathbb P(\mathcal X \mid \mathcal Y) \mathbb P(\mathcal Y)}{\mathbb P(\mathcal X)}$ donde se usa la verosimilitud $\mathbb P(\mathcal X \mid \mathcal Y)$ y la probabilidad a priori $\mathbb P(\mathcal Y)$ para definir la probabilidad a posteriori $\mathbb P(\mathcal Y \mid \mathcal X)$. En métodos paramétricos se asume que se puede modelar la verosimilitud con una distribución particular, que por lo general es una distribución Gaussiana multivariada. Es decir, la variable aleatoria $\mathcal X$ dado $\mathcal Y$ (i.e., $\mathcal X_{\mid \mathcal Y}$) es $\mathcal X_{\mid \mathcal Y} \sim \mathcal N(\mu_{\mathcal Y}, \Sigma_{\mathcal Y}),$ donde se observa que los parámetros de la distribución Gaussiana dependen de la variable aleatoria $\mathcal Y$ y estos pueden ser identificados cuando $\mathcal Y$ tiene un valor específico. 
+El inicio de métodos paramétricos es el Teorema de Bayes (@eq-teorema-bayes) $\mathbb P(\mathcal Y \mid \mathcal X) = \frac{ \mathbb P(\mathcal X \mid \mathcal Y) \mathbb P(\mathcal Y)}{\mathbb P(\mathcal X)}$ donde se usa la verosimilitud $\mathbb P(\mathcal X \mid \mathcal Y)$ y la probabilidad a priori $\mathbb P(\mathcal Y)$ para definir la probabilidad a posteriori $\mathbb P(\mathcal Y \mid \mathcal X)$. En métodos paramétricos se asume que se puede modelar la verosimilitud con una distribución particular, que por lo general es una distribución Gaussiana multivariada. Es decir, la variable aleatoria $\mathcal X$ dado $\mathcal Y$ (es decir, $\mathcal X_{\mid \mathcal Y}$) es $\mathcal X_{\mid \mathcal Y} \sim \mathcal N(\mu_{\mathcal Y}, \Sigma_{\mathcal Y}),$ donde se observa que los parámetros de la distribución Gaussiana dependen de la variable aleatoria $\mathcal Y$ y estos pueden ser identificados cuando $\mathcal Y$ tiene un valor específico. 
 
 ### Estimación de Parámetros {#sec-estimacion-parametros}
 
-Dado que por definición del problema (ver @sec-tres-normales) se conoce que la verosimilitud para cada clase proviene de una Gaussiana, i.e., $\mathcal X_{\mid \mathcal Y} \sim \mathcal N(\mu_{\mathcal Y}, \Sigma_{\mathcal Y}),$ en esta sección se estimarán los parámetros utilizando este conocimiento. 
+Dado que por definición del problema (ver @sec-tres-normales) se conoce que la verosimilitud para cada clase proviene de una Gaussiana, es decir, $\mathcal X_{\mid \mathcal Y} \sim \mathcal N(\mu_{\mathcal Y}, \Sigma_{\mathcal Y}),$ en esta sección se estimarán los parámetros utilizando este conocimiento. 
 
 El primer paso en la estimación de parámetros es calcular la probabilidad a priori $\mathbb P(\mathcal Y)$, el cual corresponde a clasificar el evento sin observar el valor de $\mathcal X.$ Esto se puede modelar mediante una distribución Categórica con parámetros $p_i$ donde $\sum_i^K p_i = 1$. Estos parámetros se pueden estimar utilizando la función `np.unique` de la siguiente manera
 
@@ -572,7 +567,7 @@ error_naive = (y_g != hy_naive).mean()
 
 El clasificador Bayesiano Gaussiano tiene un error de `{python} Markdown(f'${error_qda:0.4f}$')` y el error de Bayesiano Ingenuo es `{python} Markdown(f'${error_naive:0.4f}.$')` Para tener una referencia, un clasificador trivial que siempre responde que la persona no tiene diabetes tiene un error de `{python} Markdown(f'${y_g.mean():0.4f}.$')` Se ha visto que el error es una variable aleatoria, entonces la pregunta es saber si esta diferencia en rendimiento es significativa o es una diferencia que proviene de la aleatoriedad de los datos. 
 
-## Diferencias en Rendimiento 
+## Diferencias en Rendimiento {#sec-parametricos-diferencias-rendimiento}
 
 Una manera de ver si existe una diferencia en rendimiento es calcular la diferencia entre los dos errores de clasificación, esto es 
 
