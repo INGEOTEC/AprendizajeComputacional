@@ -433,7 +433,7 @@ window.Quarto = {
 <p>El <strong>objetivo</strong> del capítulo es aplicar técnicas de reducción de dimensionalidad, para mejorar el aprendizaje y para visualizar los datos</p>
 <section id="paquetes-usados" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="paquetes-usados">Paquetes usados</h2>
-<div id="f073d3e5" class="cell" data-execution_count="1">
+<div id="49355eb3" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler, normalize</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn <span class="im">import</span> decomposition</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> umap</span>
@@ -464,7 +464,7 @@ window.Quarto = {
 <h3 data-number="13.2.1" class="anchored" data-anchor-id="sec-pca-indice-territorio"><span class="header-section-number">13.2.1</span> Ejemplo - Un Índice de Condiciones Sociales</h3>
 <p>Una aplicación clásica de PCA en política pública es resumir varios indicadores sociales en un solo número por unidad territorial, para ordenar las unidades y focalizar programas. El índice de marginación del Consejo Nacional de Población (CONAPO) es el ejemplo más conocido en México. En sus ediciones anteriores a 2020 se calculó con la primera componente principal de un conjunto de indicadores de educación, vivienda, ingreso y tamaño de localidad, y la edición 2020 cambió al método de Distancias Ponderadas al cuadrado (DP2), entre otras razones porque los resultados de PCA no eran comparables en el tiempo <span class="citation" data-cites="conapo2023marginacion">(<a href="19Referencias.html#ref-conapo2023marginacion" role="doc-biblioref">Consejo Nacional de Población 2023</a>)</span>. Esta sección construye una versión didáctica de un índice de este tipo con la primera componente principal. No es el índice oficial, pues usa sólo cuatro indicadores censales de los AGEB urbanos de Aguascalientes del conjunto Territorio (<a href="21ConjuntosDatos.html#sec-datos-territorio" class="quarto-xref"><span>Sección B.1.5</span></a>).</p>
 <p>El siguiente código lee los datos, toma los cuatro indicadores censales y descarta los AGEB que tienen algún indicador vacío. En la última línea los indicadores se estandarizan para tener media <span class="math inline">\(0\)</span> y desviación estándar <span class="math inline">\(1\)</span>, lo que es necesario porque están en escalas diferentes (años de escolaridad y porcentajes).</p>
-<div id="9ba766ec" class="cell" data-execution_count="3">
+<div id="8b1adbf5" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>territorio <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/censo_denue_territorio.csv'</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>INDICADORES <span class="op">=</span> [<span class="st">'grado_promedio_escolaridad'</span>, <span class="st">'pct_viv_internet'</span>,</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>               <span class="st">'pct_sin_servicio_salud'</span>, <span class="st">'pct_jefatura_femenina'</span>]</span>
@@ -472,7 +472,7 @@ window.Quarto = {
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> StandardScaler().fit_transform(datos[INDICADORES])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>El siguiente paso es ajustar PCA, donde se pueden calcular hasta cuatro componentes porque hay cuatro indicadores, y el atributo <code>explained_variance_ratio_</code> contiene la proporción de la varianza que explica cada una.</p>
-<div id="725f04c7" class="cell" data-execution_count="4">
+<div id="f76f8bf4" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pca <span class="op">=</span> decomposition.PCA(n_components<span class="op">=</span><span class="dv">4</span>).fit(D)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pca.explained_variance_ratio_</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="4">
@@ -480,7 +480,7 @@ window.Quarto = {
 </div>
 </div>
 <p>Los pesos de cada componente, es decir, los vectores <span class="math inline">\(\mathbf w_i\)</span>, se encuentran en el atributo <code>components_</code>. Los pesos de la primera componente son los siguientes.</p>
-<div id="78e7e99a" class="cell" data-execution_count="5">
+<div id="c7b51981" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pd.Series(pca.components_[<span class="dv">0</span>], index<span class="op">=</span>INDICADORES)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="5">
 <pre><code>grado_promedio_escolaridad    0.695623
@@ -492,7 +492,7 @@ dtype: float64</code></pre>
 </div>
 <p>Se usan <span class="math inline">\(463\)</span> AGEB, después de descartar los que tienen algún indicador vacío (<span class="math inline">\(1\)</span> en total). La primera componente explica <span class="math inline">\(48.2\%\)</span> de la varianza y la segunda <span class="math inline">\(32.3\%\)</span>, por lo que entre las dos conservan <span class="math inline">\(80.5\%\)</span>. En la primera componente el grado promedio de escolaridad y el porcentaje de viviendas con internet tienen pesos de <span class="math inline">\(0.70\)</span> y <span class="math inline">\(0.70\)</span>, mucho mayores en magnitud que los del porcentaje de población sin servicio de salud (<span class="math inline">\(-0.10\)</span>) y de hogares con jefatura femenina (<span class="math inline">\(0.14\)</span>). Es decir, la primera componente mide sobre todo escolaridad y conectividad. La segunda componente, en cambio, tiene sus pesos mayores en la falta de servicio de salud (<span class="math inline">\(0.71\)</span>) y en la jefatura femenina (<span class="math inline">\(0.70\)</span>), lo que muestra que esos dos indicadores describen otra dimensión de las condiciones del AGEB.</p>
 <p>El signo de una componente principal es arbitrario, pues <span class="math inline">\(\mathbf w_1\)</span> y <span class="math inline">\(-\mathbf w_1\)</span> explican la misma varianza. Para que el índice crezca con el rezago, como el índice de marginación, se elige el signo que hace negativo el peso de la escolaridad, y el índice de cada AGEB es su valor en la primera componente con ese signo.</p>
-<div id="1d3bf880" class="cell" data-execution_count="7">
+<div id="9724cb40" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>signo <span class="op">=</span> <span class="op">-</span>np.sign(pca.components_[<span class="dv">0</span>, <span class="dv">0</span>])</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>indice <span class="op">=</span> signo <span class="op">*</span> pca.transform(D)[:, <span class="dv">0</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -503,17 +503,17 @@ dtype: float64</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>Xn <span class="op">=</span> pca.transform(D)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(<span class="bu">dict</span>(x<span class="op">=</span>signo <span class="op">*</span> Xn[:, <span class="dv">0</span>], y<span class="op">=</span>Xn[:, <span class="dv">1</span>],</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>                       escolaridad<span class="op">=</span>datos.grado_promedio_escolaridad.to_numpy()))</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sns.relplot(df, kind<span class="op">=</span><span class="st">'scatter'</span>, x<span class="op">=</span><span class="st">'x'</span>, y<span class="op">=</span><span class="st">'y'</span>,</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>                  hue<span class="op">=</span><span class="st">'escolaridad'</span>, palette<span class="op">=</span><span class="st">'viridis'</span>)</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>fig.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Primera componente (índice de rezago)'</span>,</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        ylabel<span class="op">=</span><span class="st">'Segunda componente'</span>)</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>fig._legend.set_title(<span class="st">'Escolaridad'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> sns.scatterplot(df, x<span class="op">=</span><span class="st">'x'</span>, y<span class="op">=</span><span class="st">'y'</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>                     hue<span class="op">=</span><span class="st">'escolaridad'</span>, palette<span class="op">=</span><span class="st">'viridis'</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Primera componente (índice de rezago)'</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>       ylabel<span class="op">=</span><span class="st">'Segunda componente'</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>ax.get_legend().set_title(<span class="st">'Escolaridad'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-pca-territorio" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pca-territorio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="13ReduccionDim_files/figure-html/fig-pca-territorio-output-1.png" width="554" height="471" class="figure-img">
+<img src="13ReduccionDim_files/figure-html/fig-pca-territorio-output-1.png" width="583" height="429" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pca-territorio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;13.1: Proyección mediante PCA de los cuatro indicadores censales de los AGEB de Aguascalientes, coloreada por el grado promedio de escolaridad
@@ -528,7 +528,7 @@ Figura&nbsp;13.1: Proyección mediante PCA de los cuatro indicadores censales de
 <section id="sec-umap-visualizacion" class="level2" data-number="13.3">
 <h2 data-number="13.3" class="anchored" data-anchor-id="sec-umap-visualizacion"><span class="header-section-number">13.3</span> UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction</h2>
 <p>En esta sección se presenta el uso de UMAP propuesto por <span class="citation" data-cites="UMAP">McInnes et&nbsp;al. (<a href="19Referencias.html#ref-UMAP" role="doc-biblioref">2020</a>)</span>. UMAP es una técnica no lineal para reducir la dimensión y que con dimensiones bajas (<span class="math inline">\(d=2\)</span>) permite tener una visualización de los datos. El ejemplo que se realizará es dibujar un mapa de los instrumentos jurídicos federales de México (leyes, reglamentos, lineamientos y tratados) a partir de la matriz de similitud del Atlas de LegalIA, descrita en <a href="21ConjuntosDatos.html#sec-datos-instrumentos" class="quarto-xref"><span>Sección B.2</span></a>. En esa matriz, el renglón <span class="math inline">\(i\)</span> describe al instrumento <span class="math inline">\(i\)</span> por los instrumentos donde están los textos más parecidos a los suyos (ver <a href="21ConjuntosDatos.html#sec-datos-instrumentos-matriz" class="quarto-xref"><span>Sección B.2.1</span></a>). Los datos se leen con las siguientes instrucciones y con ellos se arma la matriz densa <code>A</code>.</p>
-<div id="7716452c" class="cell" data-execution_count="10">
+<div id="574905bf" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>instrumentos <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/legalia_instrumentos.csv'</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>similitud <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/legalia_similitud.csv.gz'</span>)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> instrumentos.shape[<span class="dv">0</span>]</span>
@@ -536,7 +536,7 @@ Figura&nbsp;13.1: Proyección mediante PCA de los cuatro indicadores censales de
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>A[similitud.origen, similitud.destino] <span class="op">=</span> similitud.peso</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Cada uno de los <span class="math inline">\(2670\)</span> instrumentos es un vector de <span class="math inline">\(2670\)</span> números. Cada renglón suma los fragmentos contados de su instrumento, y estos van de <span class="math inline">\(3064\)</span> en el caso del Código Civil Federal a unos cuantos, con una mediana de <span class="math inline">\(28\)</span>. Si se usaran los renglones así, la distancia entre dos instrumentos dependería sobre todo de su tamaño. Por eso cada renglón se normaliza para tener norma <span class="math inline">\(1\)</span>, de modo que un código de miles de artículos y un reglamento de veinte quedan comparables y lo que importa es <strong>hacia dónde</strong> apuntan sus fragmentos y no cuántos son.</p>
-<div id="310c7c02" class="cell" data-execution_count="12">
+<div id="6eb5db3d" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> normalize(A)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Con el objetivo de ilustrar la diferencia entre una técnica de proyección lineal como PCA con respecto a una técnica no lineal, la <a href="#fig-pca-instrumentos" class="quarto-xref">Figura&nbsp;<span>13.2</span></a> presenta la proyección de los instrumentos utilizando PCA, con cada punto coloreado según su colección.</p>
@@ -547,19 +547,19 @@ Figura&nbsp;13.1: Proyección mediante PCA de los cuatro indicadores censales de
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>Xn <span class="op">=</span> pca.transform(X)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(Xn, columns<span class="op">=</span>[<span class="st">'x'</span>, <span class="st">'y'</span>])</span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>df[<span class="st">'Colección'</span>] <span class="op">=</span> instrumentos.coleccion</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sns.relplot(df, kind<span class="op">=</span><span class="st">'scatter'</span>, x<span class="op">=</span><span class="st">'x'</span>, y<span class="op">=</span><span class="st">'y'</span>, s<span class="op">=</span><span class="dv">10</span>,</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>                  hue<span class="op">=</span><span class="st">'Colección'</span>, hue_order<span class="op">=</span>COLECCIONES,</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>                  palette<span class="op">=</span>PALETA_COLECCION)</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>fig.tick_params(bottom<span class="op">=</span><span class="va">False</span>, top<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>                left<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>                labelbottom<span class="op">=</span><span class="va">False</span>, labelleft<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>fig.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="va">None</span>, ylabel<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> sns.scatterplot(df, x<span class="op">=</span><span class="st">'x'</span>, y<span class="op">=</span><span class="st">'y'</span>, s<span class="op">=</span><span class="dv">10</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>                     hue<span class="op">=</span><span class="st">'Colección'</span>, hue_order<span class="op">=</span>COLECCIONES,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>                     palette<span class="op">=</span>PALETA_COLECCION)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>ax.tick_params(bottom<span class="op">=</span><span class="va">False</span>, top<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>               left<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>               labelbottom<span class="op">=</span><span class="va">False</span>, labelleft<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="va">None</span>, ylabel<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-pca-instrumentos" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pca-instrumentos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="13ReduccionDim_files/figure-html/fig-pca-instrumentos-output-1.png" width="532" height="429" class="figure-img">
+<img src="13ReduccionDim_files/figure-html/fig-pca-instrumentos-output-1.png" width="540" height="389" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pca-instrumentos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;13.2: Proyección mediante PCA de la matriz de similitud de los instrumentos jurídicos federales
@@ -570,7 +570,7 @@ Figura&nbsp;13.2: Proyección mediante PCA de la matriz de similitud de los inst
 </div>
 <p>Las dos componentes conservan apenas <span class="math inline">\(1.3\%\)</span> de la varianza de los renglones normalizados. La mayoría de los instrumentos queda amontonada en una región pequeña y sólo unos cuantos se alejan a lo largo de los ejes, por lo que la proyección lineal no deja ver cómo se organizan los instrumentos.</p>
 <p>UMAP genera una proyección que intuitivamente trata de preservar la distancia que existe entre los <span class="math inline">\(K\)</span> vecinos cercanos en la dimensión original como en la dimensión destino. Por este motivo un parámetro importante de UMAP es la cantidad de vecinos, que tiene el efecto de priorizar la estructura global o local de los datos. En el siguiente código se realiza una exploración de este parámetro generando una visualización para <span class="math inline">\(K=[4, 8, 16, 32].\)</span> Se usan los mismos parámetros que el Atlas de LegalIA, es decir, la distancia coseno (<code>metric='cosine'</code>), <code>min_dist=0.1</code> y una semilla fija (<code>random_state=0</code>) para que el resultado sea el mismo cada vez que se ejecuta, de modo que las figuras pueden compararse con el <a href="https://ingeotec.github.io/LegalIA/pages/atlas.html">atlas interactivo</a>, aunque no tienen que ser idénticas.</p>
-<div id="979e86eb" class="cell" data-execution_count="15">
+<div id="eb45c9ae" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame()</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> K <span class="kw">in</span> [<span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">16</span>, <span class="dv">32</span>]:</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    reducer <span class="op">=</span> umap.UMAP(n_components<span class="op">=</span><span class="dv">2</span>, n_neighbors<span class="op">=</span>K, min_dist<span class="op">=</span><span class="fl">0.1</span>,</span>
@@ -589,16 +589,17 @@ Figura&nbsp;13.2: Proyección mediante PCA de la matriz de similitud de los inst
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>                  hue<span class="op">=</span><span class="st">'Colección'</span>, hue_order<span class="op">=</span>COLECCIONES,</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>                  palette<span class="op">=</span>PALETA_COLECCION, col<span class="op">=</span><span class="st">'K'</span>, col_wrap<span class="op">=</span><span class="dv">2</span>,</span>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>                  facet_kws<span class="op">=</span><span class="bu">dict</span>(sharex<span class="op">=</span><span class="va">False</span>, sharey<span class="op">=</span><span class="va">False</span>))</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>fig.tick_params(bottom<span class="op">=</span><span class="va">False</span>, top<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>                left<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>                labelbottom<span class="op">=</span><span class="va">False</span>, labelleft<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>fig.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="va">None</span>, ylabel<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>fig.despine(top<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>fig.tick_params(bottom<span class="op">=</span><span class="va">False</span>, top<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>                left<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>                labelbottom<span class="op">=</span><span class="va">False</span>, labelleft<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>fig.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="va">None</span>, ylabel<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-umap-instrumentos-k" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-umap-instrumentos-k-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="13ReduccionDim_files/figure-html/fig-umap-instrumentos-k-output-1.png" width="1027" height="909" class="figure-img">
+<img src="13ReduccionDim_files/figure-html/fig-umap-instrumentos-k-output-1.png" width="1022" height="910" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-umap-instrumentos-k-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;13.3: Proyección mediante UMAP de los instrumentos jurídicos federales variando el número de vecinos
@@ -613,28 +614,27 @@ Figura&nbsp;13.3: Proyección mediante UMAP de los instrumentos jurídicos feder
 <details class="code-fold">
 <summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>k16 <span class="op">=</span> df[df.K <span class="op">==</span> <span class="dv">16</span>].reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sns.relplot(k16, kind<span class="op">=</span><span class="st">'scatter'</span>, x<span class="op">=</span><span class="st">'x'</span>, y<span class="op">=</span><span class="st">'y'</span>, s<span class="op">=</span><span class="dv">8</span>,</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>                  hue<span class="op">=</span><span class="st">'Colección'</span>, hue_order<span class="op">=</span>COLECCIONES,</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>                  palette<span class="op">=</span>PALETA_COLECCION, height<span class="op">=</span><span class="dv">6</span>)</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> fig.ax</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> clave, etiqueta <span class="kw">in</span> [(<span class="st">'cpeum'</span>, <span class="st">'Constitución'</span>),</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>                        (<span class="st">'lgipe'</span>, <span class="st">'LGIPE'</span>),</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>                        (<span class="st">'lonf'</span>, <span class="st">'Nacional Financiera'</span>)]:</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    i <span class="op">=</span> <span class="bu">int</span>(instrumentos.index[instrumentos.clave <span class="op">==</span> clave][<span class="dv">0</span>])</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    ax.scatter(k16.x[i], k16.y[i], s<span class="op">=</span><span class="dv">60</span>, facecolors<span class="op">=</span><span class="st">'none'</span>,</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>               edgecolors<span class="op">=</span><span class="st">'black'</span>)</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    ax.annotate(etiqueta, (k16.x[i], k16.y[i]), xytext<span class="op">=</span>(<span class="dv">5</span>, <span class="dv">5</span>),</span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>                textcoords<span class="op">=</span><span class="st">'offset points'</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>fig.tick_params(bottom<span class="op">=</span><span class="va">False</span>, top<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>                left<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>                labelbottom<span class="op">=</span><span class="va">False</span>, labelleft<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>fig.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="va">None</span>, ylabel<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> sns.scatterplot(k16, x<span class="op">=</span><span class="st">'x'</span>, y<span class="op">=</span><span class="st">'y'</span>, s<span class="op">=</span><span class="dv">8</span>,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>                     hue<span class="op">=</span><span class="st">'Colección'</span>, hue_order<span class="op">=</span>COLECCIONES,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>                     palette<span class="op">=</span>PALETA_COLECCION)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> clave, etiqueta <span class="kw">in</span> [(<span class="st">'cpeum'</span>, <span class="st">'Constitución'</span>),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>                        (<span class="st">'lgipe'</span>, <span class="st">'LGIPE'</span>),</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>                        (<span class="st">'lonf'</span>, <span class="st">'Nacional Financiera'</span>)]:</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    i <span class="op">=</span> <span class="bu">int</span>(instrumentos.index[instrumentos.clave <span class="op">==</span> clave][<span class="dv">0</span>])</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    ax.scatter(k16.x[i], k16.y[i], s<span class="op">=</span><span class="dv">60</span>, facecolors<span class="op">=</span><span class="st">'none'</span>,</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>               edgecolors<span class="op">=</span><span class="st">'black'</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    ax.annotate(etiqueta, (k16.x[i], k16.y[i]), xytext<span class="op">=</span>(<span class="dv">5</span>, <span class="dv">5</span>),</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>                textcoords<span class="op">=</span><span class="st">'offset points'</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>ax.tick_params(bottom<span class="op">=</span><span class="va">False</span>, top<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>               left<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>               labelbottom<span class="op">=</span><span class="va">False</span>, labelleft<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="va">None</span>, ylabel<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-umap-instrumentos-k16" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-umap-instrumentos-k16-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="13ReduccionDim_files/figure-html/fig-umap-instrumentos-k16-output-1.png" width="650" height="525" class="figure-img">
+<img src="13ReduccionDim_files/figure-html/fig-umap-instrumentos-k16-output-1.png" width="540" height="389" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-umap-instrumentos-k16-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;13.4: Proyección mediante UMAP de los instrumentos jurídicos federales con dieciséis vecinos
@@ -1274,11 +1274,11 @@ McInnes, Leland, John Healy, y James Melville. 2020. <em>UMAP: Uniform Manifold 
 <span id="cb15-131"><a href="#cb15-131" aria-hidden="true" tabindex="-1"></a>Xn <span class="op">=</span> pca.transform(D)</span>
 <span id="cb15-132"><a href="#cb15-132" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(<span class="bu">dict</span>(x<span class="op">=</span>signo <span class="op">*</span> Xn[:, <span class="dv">0</span>], y<span class="op">=</span>Xn[:, <span class="dv">1</span>],</span>
 <span id="cb15-133"><a href="#cb15-133" aria-hidden="true" tabindex="-1"></a>                       escolaridad<span class="op">=</span>datos.grado_promedio_escolaridad.to_numpy()))</span>
-<span id="cb15-134"><a href="#cb15-134" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sns.relplot(df, kind<span class="op">=</span><span class="st">'scatter'</span>, x<span class="op">=</span><span class="st">'x'</span>, y<span class="op">=</span><span class="st">'y'</span>,</span>
-<span id="cb15-135"><a href="#cb15-135" aria-hidden="true" tabindex="-1"></a>                  hue<span class="op">=</span><span class="st">'escolaridad'</span>, palette<span class="op">=</span><span class="st">'viridis'</span>)</span>
-<span id="cb15-136"><a href="#cb15-136" aria-hidden="true" tabindex="-1"></a>fig.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Primera componente (índice de rezago)'</span>,</span>
-<span id="cb15-137"><a href="#cb15-137" aria-hidden="true" tabindex="-1"></a>        ylabel<span class="op">=</span><span class="st">'Segunda componente'</span>)</span>
-<span id="cb15-138"><a href="#cb15-138" aria-hidden="true" tabindex="-1"></a>fig._legend.set_title(<span class="st">'Escolaridad'</span>)</span>
+<span id="cb15-134"><a href="#cb15-134" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> sns.scatterplot(df, x<span class="op">=</span><span class="st">'x'</span>, y<span class="op">=</span><span class="st">'y'</span>,</span>
+<span id="cb15-135"><a href="#cb15-135" aria-hidden="true" tabindex="-1"></a>                     hue<span class="op">=</span><span class="st">'escolaridad'</span>, palette<span class="op">=</span><span class="st">'viridis'</span>)</span>
+<span id="cb15-136"><a href="#cb15-136" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Primera componente (índice de rezago)'</span>,</span>
+<span id="cb15-137"><a href="#cb15-137" aria-hidden="true" tabindex="-1"></a>       ylabel<span class="op">=</span><span class="st">'Segunda componente'</span>)</span>
+<span id="cb15-138"><a href="#cb15-138" aria-hidden="true" tabindex="-1"></a>ax.get_legend().set_title(<span class="st">'Escolaridad'</span>)</span>
 <span id="cb15-139"><a href="#cb15-139" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb15-140"><a href="#cb15-140" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-141"><a href="#cb15-141" aria-hidden="true" tabindex="-1"></a>El índice resume cuatro indicadores en uno solo a cambio de perder la información que no está en la primera componente. En este caso esa pérdida es grande, pues la segunda componente explica una parte importante de la varianza y no se refleja en el índice. Además, los pesos dependen de los datos con los que se ajusta PCA, de modo que un índice calculado con otro censo o con otras unidades no es directamente comparable, que es precisamente la limitación que llevó a CONAPO a cambiar de método.</span>
@@ -1323,13 +1323,13 @@ McInnes, Leland, John Healy, y James Melville. 2020. <em>UMAP: Uniform Manifold 
 <span id="cb15-188"><a href="#cb15-188" aria-hidden="true" tabindex="-1"></a>Xn <span class="op">=</span> pca.transform(X)</span>
 <span id="cb15-189"><a href="#cb15-189" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(Xn, columns<span class="op">=</span>[<span class="st">'x'</span>, <span class="st">'y'</span>])</span>
 <span id="cb15-190"><a href="#cb15-190" aria-hidden="true" tabindex="-1"></a>df[<span class="st">'Colección'</span>] <span class="op">=</span> instrumentos.coleccion</span>
-<span id="cb15-191"><a href="#cb15-191" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sns.relplot(df, kind<span class="op">=</span><span class="st">'scatter'</span>, x<span class="op">=</span><span class="st">'x'</span>, y<span class="op">=</span><span class="st">'y'</span>, s<span class="op">=</span><span class="dv">10</span>,</span>
-<span id="cb15-192"><a href="#cb15-192" aria-hidden="true" tabindex="-1"></a>                  hue<span class="op">=</span><span class="st">'Colección'</span>, hue_order<span class="op">=</span>COLECCIONES,</span>
-<span id="cb15-193"><a href="#cb15-193" aria-hidden="true" tabindex="-1"></a>                  palette<span class="op">=</span>PALETA_COLECCION)</span>
-<span id="cb15-194"><a href="#cb15-194" aria-hidden="true" tabindex="-1"></a>fig.tick_params(bottom<span class="op">=</span><span class="va">False</span>, top<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb15-195"><a href="#cb15-195" aria-hidden="true" tabindex="-1"></a>                left<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb15-196"><a href="#cb15-196" aria-hidden="true" tabindex="-1"></a>                labelbottom<span class="op">=</span><span class="va">False</span>, labelleft<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb15-197"><a href="#cb15-197" aria-hidden="true" tabindex="-1"></a>fig.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="va">None</span>, ylabel<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb15-191"><a href="#cb15-191" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> sns.scatterplot(df, x<span class="op">=</span><span class="st">'x'</span>, y<span class="op">=</span><span class="st">'y'</span>, s<span class="op">=</span><span class="dv">10</span>,</span>
+<span id="cb15-192"><a href="#cb15-192" aria-hidden="true" tabindex="-1"></a>                     hue<span class="op">=</span><span class="st">'Colección'</span>, hue_order<span class="op">=</span>COLECCIONES,</span>
+<span id="cb15-193"><a href="#cb15-193" aria-hidden="true" tabindex="-1"></a>                     palette<span class="op">=</span>PALETA_COLECCION)</span>
+<span id="cb15-194"><a href="#cb15-194" aria-hidden="true" tabindex="-1"></a>ax.tick_params(bottom<span class="op">=</span><span class="va">False</span>, top<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb15-195"><a href="#cb15-195" aria-hidden="true" tabindex="-1"></a>               left<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb15-196"><a href="#cb15-196" aria-hidden="true" tabindex="-1"></a>               labelbottom<span class="op">=</span><span class="va">False</span>, labelleft<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb15-197"><a href="#cb15-197" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="va">None</span>, ylabel<span class="op">=</span><span class="va">None</span>)</span>
 <span id="cb15-198"><a href="#cb15-198" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb15-199"><a href="#cb15-199" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-202"><a href="#cb15-202" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
@@ -1364,46 +1364,46 @@ McInnes, Leland, John Healy, y James Melville. 2020. <em>UMAP: Uniform Manifold 
 <span id="cb15-235"><a href="#cb15-235" aria-hidden="true" tabindex="-1"></a>                  hue<span class="op">=</span><span class="st">'Colección'</span>, hue_order<span class="op">=</span>COLECCIONES,</span>
 <span id="cb15-236"><a href="#cb15-236" aria-hidden="true" tabindex="-1"></a>                  palette<span class="op">=</span>PALETA_COLECCION, col<span class="op">=</span><span class="st">'K'</span>, col_wrap<span class="op">=</span><span class="dv">2</span>,</span>
 <span id="cb15-237"><a href="#cb15-237" aria-hidden="true" tabindex="-1"></a>                  facet_kws<span class="op">=</span><span class="bu">dict</span>(sharex<span class="op">=</span><span class="va">False</span>, sharey<span class="op">=</span><span class="va">False</span>))</span>
-<span id="cb15-238"><a href="#cb15-238" aria-hidden="true" tabindex="-1"></a>fig.tick_params(bottom<span class="op">=</span><span class="va">False</span>, top<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb15-239"><a href="#cb15-239" aria-hidden="true" tabindex="-1"></a>                left<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb15-240"><a href="#cb15-240" aria-hidden="true" tabindex="-1"></a>                labelbottom<span class="op">=</span><span class="va">False</span>, labelleft<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb15-241"><a href="#cb15-241" aria-hidden="true" tabindex="-1"></a>fig.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="va">None</span>, ylabel<span class="op">=</span><span class="va">None</span>)</span>
-<span id="cb15-242"><a href="#cb15-242" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb15-243"><a href="#cb15-243" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-246"><a href="#cb15-246" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb15-247"><a href="#cb15-247" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb15-248"><a href="#cb15-248" aria-hidden="true" tabindex="-1"></a>coleccion <span class="op">=</span> instrumentos.coleccion.to_numpy()</span>
-<span id="cb15-249"><a href="#cb15-249" aria-hidden="true" tabindex="-1"></a>cercano <span class="op">=</span> A.argmax(axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb15-250"><a href="#cb15-250" aria-hidden="true" tabindex="-1"></a>tratados <span class="op">=</span> coleccion <span class="op">==</span> <span class="st">'tratados'</span></span>
-<span id="cb15-251"><a href="#cb15-251" aria-hidden="true" tabindex="-1"></a>n_trat_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>tratados<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">$'</span>)</span>
-<span id="cb15-252"><a href="#cb15-252" aria-hidden="true" tabindex="-1"></a>n_trat_trat_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>(coleccion[cercano][tratados] <span class="op">==</span> <span class="st">"tratados"</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">$'</span>)</span>
-<span id="cb15-253"><a href="#cb15-253" aria-hidden="true" tabindex="-1"></a>misma_f <span class="op">=</span> {c: Markdown(<span class="ss">f'$</span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> (coleccion[cercano][coleccion <span class="op">==</span> c] <span class="op">==</span> c)<span class="sc">.</span>mean()<span class="sc">:0.1f}</span><span class="ch">\\</span><span class="ss">%$'</span>)</span>
-<span id="cb15-254"><a href="#cb15-254" aria-hidden="true" tabindex="-1"></a>           <span class="cf">for</span> c <span class="kw">in</span> COLECCIONES}</span>
-<span id="cb15-255"><a href="#cb15-255" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-256"><a href="#cb15-256" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> titulo(nombre):</span>
-<span id="cb15-257"><a href="#cb15-257" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> re.sub(<span class="vs">r'</span><span class="dv">^</span><span class="kw">(</span><span class="pp">[A-ZÁÉÍÓÚÑ]</span><span class="op">+</span><span class="kw">)</span><span class="vs">'</span>, <span class="kw">lambda</span> m: m.group(<span class="dv">1</span>).capitalize(), nombre)</span>
-<span id="cb15-258"><a href="#cb15-258" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-259"><a href="#cb15-259" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> vecino(clave):</span>
-<span id="cb15-260"><a href="#cb15-260" aria-hidden="true" tabindex="-1"></a>    i <span class="op">=</span> <span class="bu">int</span>(instrumentos.index[instrumentos.clave <span class="op">==</span> clave][<span class="dv">0</span>])</span>
-<span id="cb15-261"><a href="#cb15-261" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> i, Markdown(titulo(instrumentos.nombre[cercano[i]]))</span>
-<span id="cb15-262"><a href="#cb15-262" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-263"><a href="#cb15-263" aria-hidden="true" tabindex="-1"></a>i_cpeum, cpeum_vecino_f <span class="op">=</span> vecino(<span class="st">'cpeum'</span>)</span>
-<span id="cb15-264"><a href="#cb15-264" aria-hidden="true" tabindex="-1"></a>i_lonf, lonf_vecino_f <span class="op">=</span> vecino(<span class="st">'lonf'</span>)</span>
-<span id="cb15-265"><a href="#cb15-265" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb15-266"><a href="#cb15-266" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-267"><a href="#cb15-267" aria-hidden="true" tabindex="-1"></a>Que los tratados ocupen una región propia se explica con la matriz. De los <span class="in">`{python} n_trat_f`</span> tratados, en <span class="in">`{python} n_trat_trat_f`</span> el instrumento hacia el que apuntan más fragmentos, es decir, <span class="in">`A[i].argmax()`</span>, es otro tratado. En cambio, esa proporción es de <span class="in">`{python} misma_f['leyes']`</span> para las leyes, <span class="in">`{python} misma_f['reglamentos']`</span> para los reglamentos y <span class="in">`{python} misma_f['lineamientos']`</span> para los lineamientos, que por eso se mezclan entre sí en el mapa.</span>
-<span id="cb15-268"><a href="#cb15-268" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-269"><a href="#cb15-269" aria-hidden="true" tabindex="-1"></a>La @fig-umap-instrumentos-k16 muestra con mayor detalle la visualización con $K=16$, que es con la que abre el atlas, y marca tres instrumentos. El instrumento hacia el que apuntan más fragmentos de la Constitución es la <span class="in">`{python} cpeum_vecino_f`</span>, y en el caso de la Ley Orgánica de Nacional Financiera es la <span class="in">`{python} lonf_vecino_f`</span>. Este último es un ejemplo de las islas de familias que se observan en el mapa, en este caso las leyes orgánicas de los bancos de desarrollo, cuyos textos son muy parecidos entre sí.</span>
-<span id="cb15-270"><a href="#cb15-270" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-273"><a href="#cb15-273" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb15-274"><a href="#cb15-274" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: Proyección mediante UMAP de los instrumentos jurídicos federales con dieciséis vecinos</span></span>
-<span id="cb15-275"><a href="#cb15-275" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-umap-instrumentos-k16</span></span>
-<span id="cb15-276"><a href="#cb15-276" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
-<span id="cb15-277"><a href="#cb15-277" aria-hidden="true" tabindex="-1"></a>k16 <span class="op">=</span> df[df.K <span class="op">==</span> <span class="dv">16</span>].reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb15-278"><a href="#cb15-278" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sns.relplot(k16, kind<span class="op">=</span><span class="st">'scatter'</span>, x<span class="op">=</span><span class="st">'x'</span>, y<span class="op">=</span><span class="st">'y'</span>, s<span class="op">=</span><span class="dv">8</span>,</span>
-<span id="cb15-279"><a href="#cb15-279" aria-hidden="true" tabindex="-1"></a>                  hue<span class="op">=</span><span class="st">'Colección'</span>, hue_order<span class="op">=</span>COLECCIONES,</span>
-<span id="cb15-280"><a href="#cb15-280" aria-hidden="true" tabindex="-1"></a>                  palette<span class="op">=</span>PALETA_COLECCION, height<span class="op">=</span><span class="dv">6</span>)</span>
-<span id="cb15-281"><a href="#cb15-281" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> fig.ax</span>
+<span id="cb15-238"><a href="#cb15-238" aria-hidden="true" tabindex="-1"></a>fig.despine(top<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb15-239"><a href="#cb15-239" aria-hidden="true" tabindex="-1"></a>fig.tick_params(bottom<span class="op">=</span><span class="va">False</span>, top<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb15-240"><a href="#cb15-240" aria-hidden="true" tabindex="-1"></a>                left<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb15-241"><a href="#cb15-241" aria-hidden="true" tabindex="-1"></a>                labelbottom<span class="op">=</span><span class="va">False</span>, labelleft<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb15-242"><a href="#cb15-242" aria-hidden="true" tabindex="-1"></a>fig.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="va">None</span>, ylabel<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb15-243"><a href="#cb15-243" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb15-244"><a href="#cb15-244" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-247"><a href="#cb15-247" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb15-248"><a href="#cb15-248" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb15-249"><a href="#cb15-249" aria-hidden="true" tabindex="-1"></a>coleccion <span class="op">=</span> instrumentos.coleccion.to_numpy()</span>
+<span id="cb15-250"><a href="#cb15-250" aria-hidden="true" tabindex="-1"></a>cercano <span class="op">=</span> A.argmax(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb15-251"><a href="#cb15-251" aria-hidden="true" tabindex="-1"></a>tratados <span class="op">=</span> coleccion <span class="op">==</span> <span class="st">'tratados'</span></span>
+<span id="cb15-252"><a href="#cb15-252" aria-hidden="true" tabindex="-1"></a>n_trat_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>tratados<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">$'</span>)</span>
+<span id="cb15-253"><a href="#cb15-253" aria-hidden="true" tabindex="-1"></a>n_trat_trat_f <span class="op">=</span> Markdown(<span class="ss">f'$</span><span class="sc">{</span>(coleccion[cercano][tratados] <span class="op">==</span> <span class="st">"tratados"</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">$'</span>)</span>
+<span id="cb15-254"><a href="#cb15-254" aria-hidden="true" tabindex="-1"></a>misma_f <span class="op">=</span> {c: Markdown(<span class="ss">f'$</span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> (coleccion[cercano][coleccion <span class="op">==</span> c] <span class="op">==</span> c)<span class="sc">.</span>mean()<span class="sc">:0.1f}</span><span class="ch">\\</span><span class="ss">%$'</span>)</span>
+<span id="cb15-255"><a href="#cb15-255" aria-hidden="true" tabindex="-1"></a>           <span class="cf">for</span> c <span class="kw">in</span> COLECCIONES}</span>
+<span id="cb15-256"><a href="#cb15-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-257"><a href="#cb15-257" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> titulo(nombre):</span>
+<span id="cb15-258"><a href="#cb15-258" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> re.sub(<span class="vs">r'</span><span class="dv">^</span><span class="kw">(</span><span class="pp">[A-ZÁÉÍÓÚÑ]</span><span class="op">+</span><span class="kw">)</span><span class="vs">'</span>, <span class="kw">lambda</span> m: m.group(<span class="dv">1</span>).capitalize(), nombre)</span>
+<span id="cb15-259"><a href="#cb15-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-260"><a href="#cb15-260" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> vecino(clave):</span>
+<span id="cb15-261"><a href="#cb15-261" aria-hidden="true" tabindex="-1"></a>    i <span class="op">=</span> <span class="bu">int</span>(instrumentos.index[instrumentos.clave <span class="op">==</span> clave][<span class="dv">0</span>])</span>
+<span id="cb15-262"><a href="#cb15-262" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> i, Markdown(titulo(instrumentos.nombre[cercano[i]]))</span>
+<span id="cb15-263"><a href="#cb15-263" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-264"><a href="#cb15-264" aria-hidden="true" tabindex="-1"></a>i_cpeum, cpeum_vecino_f <span class="op">=</span> vecino(<span class="st">'cpeum'</span>)</span>
+<span id="cb15-265"><a href="#cb15-265" aria-hidden="true" tabindex="-1"></a>i_lonf, lonf_vecino_f <span class="op">=</span> vecino(<span class="st">'lonf'</span>)</span>
+<span id="cb15-266"><a href="#cb15-266" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb15-267"><a href="#cb15-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-268"><a href="#cb15-268" aria-hidden="true" tabindex="-1"></a>Que los tratados ocupen una región propia se explica con la matriz. De los <span class="in">`{python} n_trat_f`</span> tratados, en <span class="in">`{python} n_trat_trat_f`</span> el instrumento hacia el que apuntan más fragmentos, es decir, <span class="in">`A[i].argmax()`</span>, es otro tratado. En cambio, esa proporción es de <span class="in">`{python} misma_f['leyes']`</span> para las leyes, <span class="in">`{python} misma_f['reglamentos']`</span> para los reglamentos y <span class="in">`{python} misma_f['lineamientos']`</span> para los lineamientos, que por eso se mezclan entre sí en el mapa.</span>
+<span id="cb15-269"><a href="#cb15-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-270"><a href="#cb15-270" aria-hidden="true" tabindex="-1"></a>La @fig-umap-instrumentos-k16 muestra con mayor detalle la visualización con $K=16$, que es con la que abre el atlas, y marca tres instrumentos. El instrumento hacia el que apuntan más fragmentos de la Constitución es la <span class="in">`{python} cpeum_vecino_f`</span>, y en el caso de la Ley Orgánica de Nacional Financiera es la <span class="in">`{python} lonf_vecino_f`</span>. Este último es un ejemplo de las islas de familias que se observan en el mapa, en este caso las leyes orgánicas de los bancos de desarrollo, cuyos textos son muy parecidos entre sí.</span>
+<span id="cb15-271"><a href="#cb15-271" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-274"><a href="#cb15-274" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb15-275"><a href="#cb15-275" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: Proyección mediante UMAP de los instrumentos jurídicos federales con dieciséis vecinos</span></span>
+<span id="cb15-276"><a href="#cb15-276" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-umap-instrumentos-k16</span></span>
+<span id="cb15-277"><a href="#cb15-277" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb15-278"><a href="#cb15-278" aria-hidden="true" tabindex="-1"></a>k16 <span class="op">=</span> df[df.K <span class="op">==</span> <span class="dv">16</span>].reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb15-279"><a href="#cb15-279" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> sns.scatterplot(k16, x<span class="op">=</span><span class="st">'x'</span>, y<span class="op">=</span><span class="st">'y'</span>, s<span class="op">=</span><span class="dv">8</span>,</span>
+<span id="cb15-280"><a href="#cb15-280" aria-hidden="true" tabindex="-1"></a>                     hue<span class="op">=</span><span class="st">'Colección'</span>, hue_order<span class="op">=</span>COLECCIONES,</span>
+<span id="cb15-281"><a href="#cb15-281" aria-hidden="true" tabindex="-1"></a>                     palette<span class="op">=</span>PALETA_COLECCION)</span>
 <span id="cb15-282"><a href="#cb15-282" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> clave, etiqueta <span class="kw">in</span> [(<span class="st">'cpeum'</span>, <span class="st">'Constitución'</span>),</span>
 <span id="cb15-283"><a href="#cb15-283" aria-hidden="true" tabindex="-1"></a>                        (<span class="st">'lgipe'</span>, <span class="st">'LGIPE'</span>),</span>
 <span id="cb15-284"><a href="#cb15-284" aria-hidden="true" tabindex="-1"></a>                        (<span class="st">'lonf'</span>, <span class="st">'Nacional Financiera'</span>)]:</span>
@@ -1412,10 +1412,10 @@ McInnes, Leland, John Healy, y James Melville. 2020. <em>UMAP: Uniform Manifold 
 <span id="cb15-287"><a href="#cb15-287" aria-hidden="true" tabindex="-1"></a>               edgecolors<span class="op">=</span><span class="st">'black'</span>)</span>
 <span id="cb15-288"><a href="#cb15-288" aria-hidden="true" tabindex="-1"></a>    ax.annotate(etiqueta, (k16.x[i], k16.y[i]), xytext<span class="op">=</span>(<span class="dv">5</span>, <span class="dv">5</span>),</span>
 <span id="cb15-289"><a href="#cb15-289" aria-hidden="true" tabindex="-1"></a>                textcoords<span class="op">=</span><span class="st">'offset points'</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
-<span id="cb15-290"><a href="#cb15-290" aria-hidden="true" tabindex="-1"></a>fig.tick_params(bottom<span class="op">=</span><span class="va">False</span>, top<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb15-291"><a href="#cb15-291" aria-hidden="true" tabindex="-1"></a>                left<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb15-292"><a href="#cb15-292" aria-hidden="true" tabindex="-1"></a>                labelbottom<span class="op">=</span><span class="va">False</span>, labelleft<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb15-293"><a href="#cb15-293" aria-hidden="true" tabindex="-1"></a>fig.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="va">None</span>, ylabel<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb15-290"><a href="#cb15-290" aria-hidden="true" tabindex="-1"></a>ax.tick_params(bottom<span class="op">=</span><span class="va">False</span>, top<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb15-291"><a href="#cb15-291" aria-hidden="true" tabindex="-1"></a>               left<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb15-292"><a href="#cb15-292" aria-hidden="true" tabindex="-1"></a>               labelbottom<span class="op">=</span><span class="va">False</span>, labelleft<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb15-293"><a href="#cb15-293" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="va">None</span>, ylabel<span class="op">=</span><span class="va">None</span>)</span>
 <span id="cb15-294"><a href="#cb15-294" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb15-295"><a href="#cb15-295" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-296"><a href="#cb15-296" aria-hidden="true" tabindex="-1"></a>El mapa debe leerse con cuidado, ya que dos instrumentos cercanos tienen textos parecidos, lo que no significa que estén emparentados jurídicamente, pues la matriz es una heurística (@sec-datos-instrumentos-matriz). Además, UMAP preserva las vecindades, pero no las distancias entre grupos lejanos, por lo que la separación entre dos regiones distantes del mapa no se interpreta. Finalmente, como lo muestra la @fig-umap-instrumentos-k, el dibujo cambia con $K$ aunque los datos sean los mismos.</span>
