@@ -198,7 +198,8 @@ El $R^2$ de MCO en el conjunto de prueba es `{python} r2_ols_f`, con un error es
 #| label: fig-regresion-lineal-scatter
 #| fig-cap: Predicción de MCO contra la tasa de abandono observada en el conjunto de prueba.
 #| code-fold: true
-fig, ax = plt.subplots(figsize=(5, 5))
+alto = plt.rcParams['figure.figsize'][1]
+fig, ax = plt.subplots(figsize=(alto, alto))
 sns.scatterplot(x=hy, y=y_g, alpha=0.3, ax=ax)
 lim = [min(y_g.min(), hy.min()), max(y_g.max(), hy.max())]
 ax.plot(lim, lim, color='k')
@@ -225,9 +226,11 @@ La @fig-regresion-ols-reducido compara el rendimiento de los dos modelos en el c
 #| fig-cap: Rendimiento ($R^2$) del modelo completo y del reducido en el conjunto de prueba.
 #| label: fig-regresion-ols-reducido
 r2_ols(hy2, name='Reducido')
-r2_ols.plot(comp_legend='Comparación', winner_legend='Mejor',
-            tie_legend='Equivalente', loser_legend='Diferente',
-            alg_legend='Algoritmo', var_name='Rendimiento')
+grid = r2_ols.plot(comp_legend='Comparación', winner_legend='Mejor',
+                   tie_legend='Equivalente', loser_legend='Diferente',
+                   alg_legend='Algoritmo', var_name='Rendimiento',
+                   height=plt.rcParams['figure.figsize'][1], aspect=1)
+grid.despine(top=False, right=False)
 ```
 
 ```{python}
@@ -369,7 +372,7 @@ caminos = np.array([Ridge(alpha=l).fit(T, y_t).coef_ for l in lambdas])
 #| label: fig-ridge-camino
 #| fig-cap: Coeficientes de Ridge en función de $\lambda$.
 #| code-fold: true
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 ax.plot(lambdas, caminos)
 ax.set_xscale('log')
 _ = ax.set(xlabel='$\\lambda$', ylabel='Coeficiente')
@@ -411,7 +414,7 @@ caminos = np.array([Lasso(alpha=l, max_iter=5000).fit(T, y_t).coef_
 #| label: fig-lasso-camino
 #| fig-cap: Coeficientes de Lasso en función de $\lambda$.
 #| code-fold: true
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 ax.plot(lambdas, caminos)
 ax.set_xscale('log')
 _ = ax.set(xlabel='$\\lambda$', ylabel='Coeficiente')
@@ -421,7 +424,7 @@ _ = ax.set(xlabel='$\\lambda$', ylabel='Coeficiente')
 #| label: fig-lasso-numero-variables
 #| fig-cap: Número de coeficientes distintos de cero de Lasso en función de $\lambda$.
 #| code-fold: true
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 ax.plot(lambdas, (caminos != 0).sum(axis=1))
 ax.set_xscale('log')
 _ = ax.set(xlabel='$\\lambda$', ylabel='Coeficientes distintos de cero')
@@ -522,7 +525,7 @@ La @fig-lambda-validacion muestra el error de validación en función de $\lambd
 #| label: fig-lambda-validacion
 #| fig-cap: Error cuadrático medio de validación cruzada de Lasso en función de $\lambda$. La línea vertical indica el valor óptimo.
 #| code-fold: true
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 ax.plot(lambdas, error_cv)
 ax.axvline(lambda_opt, color='k', linestyle='--')
 ax.set_xscale('log')
@@ -560,9 +563,11 @@ La @fig-regresion-comparacion compara, en el conjunto de prueba, el rendimiento 
 r2_ols(ridge_cv.predict(G), name='Ridge')
 r2_ols(lasso_cv.predict(G), name='Lasso')
 r2_ols(enet_cv.predict(G), name='Elastic Net')
-r2_ols.plot(comp_legend='Comparación', winner_legend='Mejor',
-            tie_legend='Equivalente', loser_legend='Diferente',
-            alg_legend='Algoritmo', var_name='Rendimiento')
+grid = r2_ols.plot(comp_legend='Comparación', winner_legend='Mejor',
+                   tie_legend='Equivalente', loser_legend='Diferente',
+                   alg_legend='Algoritmo', var_name='Rendimiento',
+                   height=plt.rcParams['figure.figsize'][1], aspect=1)
+grid.despine(top=False, right=False)
 ```
 
 Con $N=$ `{python} n_f` y $d=$ `{python} d_f` ninguno de los modelos regularizados supera a MCO. Ridge, Lasso y Elastic Net son estadísticamente equivalentes a él y el único modelo que la figura marca como diferente es el reducido. Con muchos datos y pocas variables MCO ya tiene poca varianza y la regularización tiene poco que corregir. La ganancia de Lasso, cuando existe, es un modelo con menos variables y el mismo rendimiento, que es lo que interesa cuando el modelo se aplica con información que hay que recabar. Aquí es modesta, pues conserva `{python} n_lasso_f` de las `{python} d_f` variables. El $R^2$ es bajo en todos los casos, pues ningún método puede extraer de las características del plantel más información de la que tienen.
@@ -595,9 +600,11 @@ lasso_a = LassoCV(cv=kfold_a, alphas=np.logspace(-3, 1, 30),
 r2_a = r2_score(y_ga, ols_a.predict(G_a), name='MCO', use_tqdm=False)
 r2_a(ridge_a.predict(G_a), name='Ridge')
 r2_a(lasso_a.predict(G_a), name='Lasso')
-r2_a.plot(comp_legend='Comparación', winner_legend='Mejor',
-          tie_legend='Equivalente', loser_legend='Diferente',
-          alg_legend='Algoritmo', var_name='Rendimiento')
+grid = r2_a.plot(comp_legend='Comparación', winner_legend='Mejor',
+                 tie_legend='Equivalente', loser_legend='Diferente',
+                 alg_legend='Algoritmo', var_name='Rendimiento',
+                 height=plt.rcParams['figure.figsize'][1], aspect=1)
+grid.despine(top=False, right=False)
 ```
 
 ```{python}
@@ -717,7 +724,7 @@ Markdown('|`C`|Variables|Cobertura|Precisión|\n|---|---|---|---|\n' + filas)
 #| label: fig-pmt-variables
 #| fig-cap: Cobertura y precisión en el conjunto de prueba contra el número de variables que conserva el modelo.
 #| code-fold: true
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 ax.plot(resultados.variables, resultados.cobertura, marker='o',
         color=PALETTE(1), label='Cobertura')
 ax.plot(resultados.variables, resultados.precision, marker='o',

@@ -18,6 +18,7 @@ from sklearn.metrics import recall_score
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from matplotlib import pylab as plt
 URL_DATOS = ('https://github.com/INGEOTEC/AprendizajeComputacional/'
              'releases/download/datos-v1')
 ```
@@ -225,7 +226,7 @@ df = pd.DataFrame(dict(entropia=np.array(error1),
 df = pd.concat((df, pd.DataFrame(dict(entropia=np.array(error2),
                                       optimizador='adam',
                                       epoca=np.arange(1, 501)))))
-_ = sns.relplot(data=df, x='epoca', y='entropia', hue='optimizador', kind='line')
+_ = sns.lineplot(data=df, x='epoca', y='entropia', hue='optimizador')
 ```  
 
 ```{python}
@@ -581,7 +582,7 @@ La @fig-redes-neuronales-regresion-error muestra cómo el error cuadrático medi
 #| label: fig-redes-neuronales-regresion-error
 df = pd.DataFrame(dict(error=np.array(error),
                        epoca=np.arange(1, len(error) + 1)))
-_ = sns.relplot(data=df, x='epoca', y='error', kind='line')
+_ = sns.lineplot(data=df, x='epoca', y='error')
 ```
 
 Para medir el rendimiento en el conjunto de prueba, las predicciones de la red se regresan a la escala original, es decir, se multiplican por la desviación estándar `sigma` y se suma la media `mu`. Como referencia se ajusta una regresión lineal (@sec-regresion-ols) con los mismos datos de entrenamiento y se obtienen sus predicciones en el conjunto de prueba. 
@@ -612,12 +613,14 @@ El $R^2$ de la red neuronal es `{python} r2_ann_f` con un error estándar de `{p
 #| fig-cap: Rendimiento ($R^2$) de la red neuronal y de la regresión lineal en el conjunto de prueba.
 #| label: fig-redes-neuronales-regresion-compstats
 r2(hy_lr, name='Regresión Lineal')
-r2.plot(comp_legend='Comparación',
-        winner_legend='Mejor',
-        tie_legend='Equivalente',
-        loser_legend='Diferente',
-        alg_legend='Algoritmo',
-        var_name='Rendimiento')
+grid = r2.plot(comp_legend='Comparación',
+               winner_legend='Mejor',
+               tie_legend='Equivalente',
+               loser_legend='Diferente',
+               alg_legend='Algoritmo',
+               var_name='Rendimiento',
+               height=plt.rcParams['figure.figsize'][1], aspect=1)
+grid.despine(top=False, right=False)
 ```
 
 ```{python}
@@ -635,9 +638,9 @@ Finalmente, la @fig-redes-neuronales-regresion-prediccion muestra el valor real 
 #| fig-cap: Valor real contra valor predicho por la red neuronal en el conjunto de prueba.
 #| label: fig-redes-neuronales-regresion-prediccion
 df = pd.DataFrame(dict(real=y_g, predicho=hy_ann))
-g = sns.relplot(data=df, x='real', y='predicho')
+ax = sns.scatterplot(data=df, x='real', y='predicho')
 lim = [df.min().min(), df.max().max()]
-g.ax.plot(lim, lim, linestyle='--', color='gray')
+_ = ax.plot(lim, lim, linestyle='--', color='gray')
 ```
 
 ::: {.callout-tip collapse="true"}
@@ -662,12 +665,14 @@ for ocultas in [(4, 2), (8, 4), (16, 8), (32, 16)]:
         r2_act = r2_score(y_g, hy_act, name=nombre, use_tqdm=False)
     else:
         r2_act(hy_act, name=nombre)
-r2_act.plot(comp_legend='Comparación',
-            winner_legend='Mejor',
-            tie_legend='Equivalente',
-            loser_legend='Diferente',
-            alg_legend='Algoritmo',
-            var_name='Rendimiento')
+grid = r2_act.plot(comp_legend='Comparación',
+                   winner_legend='Mejor',
+                   tie_legend='Equivalente',
+                   loser_legend='Diferente',
+                   alg_legend='Algoritmo',
+                   var_name='Rendimiento',
+                   height=plt.rcParams['figure.figsize'][1], aspect=1)
+grid.despine(top=False, right=False)
 ```
 :::
 

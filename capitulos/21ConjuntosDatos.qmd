@@ -138,7 +138,7 @@ orden = ['sin instrucción', 'primaria incompleta', 'primaria completa',
          'secundaria incompleta', 'secundaria completa',
          'preparatoria incompleta', 'preparatoria completa',
          'profesional incompleta', 'profesional completa', 'posgrado']
-fig, ax = plt.subplots(figsize=(7, 4))
+fig, ax = plt.subplots()
 _ = sns.barplot(pobreza, y='escolaridad_jefe', x='pobre_ingresos',
                 order=orden, errorbar=None, ax=ax, color=PALETTE(1))
 _ = ax.set(xlabel='Proporción bajo la línea de pobreza',
@@ -187,7 +187,7 @@ grupo = pd.cut(seguridad.edad, [17, 29, 44, 59, 120],
                labels=['18 a 29', '30 a 44', '45 a 59', '60 o más'])
 df = pd.DataFrame(dict(grupo=grupo, sexo=seguridad.sexo,
                        victima=seguridad.victima_delito))
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 _ = sns.barplot(df, x='grupo', y='victima', hue='sexo',
                 errorbar=None, palette='Paired', ax=ax)
 _ = ax.set(xlabel='Edad', ylabel='Proporción de víctimas')
@@ -235,7 +235,7 @@ grupo = pd.cut(salud.edad, [19, 29, 39, 49, 59, 69],
 imc = pd.cut(salud.imc, [0, 25, 30, 100],
              labels=['menor a 25', '25 a 30', 'mayor a 30'])
 df = pd.DataFrame(dict(grupo=grupo, imc=imc, diabetes=salud.diabetes))
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 _ = sns.barplot(df, x='grupo', y='diabetes', hue='imc',
                 errorbar=None, palette='Paired', ax=ax)
 _ = ax.set(xlabel='Edad', ylabel='Proporción con diabetes')
@@ -282,7 +282,7 @@ La tasa de abandono tiene media `{python} media_abandono_f` y mediana `{python} 
 #| code-fold: true
 #| fig-cap: Distribución de la tasa de abandono escolar de las secundarias.
 #| label: fig-datos-educacion
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 _ = sns.histplot(educacion, x='tasa_abandono', bins=40, ax=ax,
                  color=PALETTE(1))
 _ = ax.set(xlabel='Tasa de abandono (%)', ylabel='Número de planteles')
@@ -355,7 +355,7 @@ El grado promedio de escolaridad tiene media `{python} media_grado_f`, con un m�
 #| label: fig-datos-territorio
 df = territorio.copy()
 df['establecimientos_por_mil'] = 1000 * df.est_total / df.pob_total
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 _ = sns.scatterplot(df, x='establecimientos_por_mil',
                     y='grado_promedio_escolaridad', ax=ax, alpha=0.6,
                     color=PALETTE(1))
@@ -410,7 +410,7 @@ La proporción de niñas y niños inscritos en la escuela fue `{python} ins_1997
 df = progresa.groupby(['grado', 'progresa'])['inscrito_1998'].mean()
 df = df.reset_index()
 df['Grupo'] = df['progresa'].map({0: 'Control', 1: 'Progresa'})
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 _ = sns.lineplot(df, x='grado', y='inscrito_1998', hue='Grupo',
                  marker='o', ax=ax)
 _ = ax.set(xlabel='Último grado aprobado en 1997',
@@ -525,7 +525,7 @@ tabla = df.pivot_table(index='origen', columns='destino', values='peso',
                        aggfunc='sum', fill_value=0)
 tabla = tabla.loc[colecciones, colecciones]
 tabla = tabla.div(tabla.sum(axis=1), axis=0)
-fig, ax = plt.subplots(figsize=(6, 5))
+fig, ax = plt.subplots()
 _ = sns.heatmap(tabla, annot=True, fmt='0.2f', cmap='Blues', vmin=0, vmax=1,
                 ax=ax)
 _ = ax.set(xlabel='Colección de destino', ylabel='Colección de origen')
@@ -590,9 +590,8 @@ D = np.concatenate((X_1, X_2, X_3))
 clase = [1] * 1000 + [2] * 1000 + [3] * 1000
 D = np.concatenate((D, np.atleast_2d(clase).T), axis=1)
 df = pd.DataFrame(D, columns=['x', 'y', 'clase'])
-_ = sns.relplot(data=df, kind='scatter', x='x',
-                palette=PALETTE,
-                y='y', hue='clase')
+_ = sns.scatterplot(data=df, x='x', y='y', hue='clase',
+                    palette=PALETTE)
 ```               
 
 
@@ -618,9 +617,8 @@ D = np.concatenate((X_1, X_2, X_3))
 clase = [1] * 1000 + [2] * 1000 + [3] * 1000
 D = np.concatenate((D, np.atleast_2d(clase).T), axis=1)
 df = pd.DataFrame(D, columns=['x', 'y', 'clase'])
-_ = sns.relplot(data=df, kind='scatter', x='x',
-                palette=PALETTE,
-                y='y', hue='clase')
+_ = sns.scatterplot(data=df, x='x', y='y', hue='clase',
+                    palette=PALETTE)
 ```   
 
 
@@ -674,13 +672,12 @@ low_dim = pca.transform(D)
 # low_dim = reducer.fit_transform(D)
 df = pd.DataFrame(low_dim, columns=['x', 'y'])
 df['Clase'] = y
-fig = sns.relplot(df, kind='scatter', 
-                  legend='full',
-                   x='x', y='y', hue='Clase')
-fig.tick_params(bottom=False, top=False, 
-                left=False, right=False,
-                labelbottom=False, labelleft=False)
-_ = fig.set(xlabel=None, ylabel=None)
+ax = sns.scatterplot(df, x='x', y='y', hue='Clase',
+                     legend='full')
+ax.tick_params(bottom=False, top=False,
+               left=False, right=False,
+               labelbottom=False, labelleft=False)
+_ = ax.set(xlabel=None, ylabel=None)
 ```
 
 #### Iris {#sec-iris} 
@@ -703,13 +700,12 @@ low_dim = pca.transform(D)
 # low_dim = reducer.fit_transform(D)
 df = pd.DataFrame(low_dim, columns=['x', 'y'])
 df['Clase'] = y
-fig = sns.relplot(df, kind='scatter', 
-                  legend='full', palette=PALETTE,
-                   x='x', y='y', hue='Clase')
-fig.tick_params(bottom=False, top=False, 
-                left=False, right=False,
-                labelbottom=False, labelleft=False)
-_ = fig.set(xlabel=None, ylabel=None)
+ax = sns.scatterplot(df, x='x', y='y', hue='Clase',
+                     legend='full', palette=PALETTE)
+ax.tick_params(bottom=False, top=False,
+               left=False, right=False,
+               labelbottom=False, labelleft=False)
+_ = ax.set(xlabel=None, ylabel=None)
 ```
 
 
@@ -732,13 +728,12 @@ D = StandardScaler().fit_transform(D)
 low_dim = reducer.fit_transform(D)
 df = pd.DataFrame(low_dim, columns=['x', 'y'])
 df['Clase'] = y
-fig = sns.relplot(df, kind='scatter', 
-                  legend='full', palette=PALETTE,
-                   x='x', y='y', hue='Clase')
-fig.tick_params(bottom=False, top=False, 
-                left=False, right=False,
-                labelbottom=False, labelleft=False)
-_ = fig.set(xlabel=None, ylabel=None)
+ax = sns.scatterplot(df, x='x', y='y', hue='Clase',
+                     legend='full', palette=PALETTE)
+ax.tick_params(bottom=False, top=False,
+               left=False, right=False,
+               labelbottom=False, labelleft=False)
+_ = ax.set(xlabel=None, ylabel=None)
 ```
 
 #### Vino
@@ -761,13 +756,12 @@ low_dim = pca.transform(D)
 # low_dim = reducer.fit_transform(D)
 df = pd.DataFrame(low_dim, columns=['x', 'y'])
 df['Clase'] = y
-fig = sns.relplot(df, kind='scatter', 
-                  legend='full', palette=PALETTE,
-                   x='x', y='y', hue='Clase')
-fig.tick_params(bottom=False, top=False, 
-                left=False, right=False,
-                labelbottom=False, labelleft=False)
-_ = fig.set(xlabel=None, ylabel=None)
+ax = sns.scatterplot(df, x='x', y='y', hue='Clase',
+                     legend='full', palette=PALETTE)
+ax.tick_params(bottom=False, top=False,
+               left=False, right=False,
+               labelbottom=False, labelleft=False)
+_ = ax.set(xlabel=None, ylabel=None)
 ```
 
 ### Problemas de Regresión
@@ -793,7 +787,7 @@ La @fig-regresion-trascendental muestra este problema sintético.
 #| label: fig-regresion-trascendental
 df = pd.DataFrame(dict(X=X, y=y))
 df.set_index('X', inplace=True)
-fig = sns.relplot(df, kind='line')
+fig = sns.lineplot(df)
 ```
 
 #### Diabetes {#sec-diabetes}

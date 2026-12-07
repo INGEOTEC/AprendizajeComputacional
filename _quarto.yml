@@ -95,6 +95,22 @@ format:
           \AddToHook{env/longtable/begin}{\small}
           % Más holgura entre palabras antes de dejar una línea fuera del margen.
           \setlength{\emergencystretch}{5em}
+          % \FiguraLimitada ... \FinFiguraLimitada (en bloques {=latex} de un
+          % capítulo) limita las figuras que encierran a 4.5 in x 3 in sin
+          % agrandarlas. Solo actúa donde se invoca; no quitar.
+          \makeatletter
+          \newcommand{\FiguraLimitada}{\begingroup
+            \renewcommand*\pandocbounded[1]{%
+              \sbox\pandoc@box{##1}%
+              \Gscale@div\@tempa{3in}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+              \Gscale@div\@tempb{4.5in}{\wd\pandoc@box}%
+              \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi
+              \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+              \else\usebox{\pandoc@box}\fi}%
+            \NewCommandCopy\FiguraLimitadaIG\includegraphics
+            \RenewDocumentCommand\includegraphics{O{}m}{\pandocbounded{\FiguraLimitadaIG[##1]{##2}}}}
+          \newcommand{\FinFiguraLimitada}{\endgroup}
+          \makeatother
       - file: latex/portada.tex
 
 execute:

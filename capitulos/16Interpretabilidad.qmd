@@ -282,7 +282,7 @@ La probabilidad predicha para el hogar es `{python} prob_x_f` y la predicción p
 #| label: fig-shapley-hogar
 #| fig-cap: "Valores de Shapley de las diez variables que más contribuyen a la predicción del hogar con mayor probabilidad de pobreza."
 top = phi.reindex(phi.abs().sort_values(ascending=False).index[:10])
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 sns.barplot(x=top.to_numpy(), y=top.index, ax=ax)
 ax.set_xlabel(r'$\phi_j(x)$');
 ```
@@ -347,7 +347,9 @@ explicacion = shap.Explanation(valores_shap.values[:, :, 1],
                                base_values=valores_shap.base_values[:, 1],
                                data=G_s.to_numpy(),
                                feature_names=list(X.columns))
-shap.plots.beeswarm(explicacion, max_display=12, show=False)
+shap.plots.beeswarm(explicacion, max_display=12, show=False,
+                    plot_size=tuple(plt.rcParams['figure.figsize']))
+sns.despine(ax=plt.gca(), top=False, right=False, left=False)
 ```
 
 La @fig-shap-resumen tiene un renglón por variable, ordenadas por el promedio del valor absoluto de sus contribuciones, y un punto por hogar. La posición horizontal es la contribución de la variable a la probabilidad de ese hogar y el color es el valor que toma la variable en el hogar, de azul (bajo) a rojo (alto). La figura es a la vez local, porque cada punto es la explicación de un hogar, y global, porque el conjunto de puntos muestra cómo usa el modelo cada variable. Por ejemplo, si los puntos rojos están a la derecha, valores altos de la variable aumentan la probabilidad de pobreza. El promedio del valor absoluto por variable es otra medida de importancia, que se puede comparar con las de la @fig-importancia-variables.
@@ -554,7 +556,7 @@ df = pd.DataFrame(dict(intervalo=intervalo, pobre=y_g,
 df = df.groupby(['intervalo', 'ambito'], observed=True)['pobre'].mean()
 df = df.reset_index()
 df['probabilidad'] = df['intervalo'].apply(lambda x: x.mid).astype(float)
-fig, ax = plt.subplots(figsize=(5, 4))
+fig, ax = plt.subplots()
 _ = sns.lineplot(df, x='probabilidad', y='pobre', hue='ambito',
                  marker='o', ax=ax)
 _ = ax.plot([0, 1], [0, 1], color='gray', linestyle='--')

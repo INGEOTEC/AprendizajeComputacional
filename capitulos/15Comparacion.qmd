@@ -19,6 +19,7 @@ from sklearn.metrics import recall_score
 import numpy as np
 import seaborn as sns
 import pandas as pd
+from matplotlib import pylab as plt
 URL_DATOS = ('https://github.com/INGEOTEC/AprendizajeComputacional/'
              'releases/download/datos-v1')
 pp = partial(pprint, compact=True, width=70, sort_dicts=False)
@@ -395,7 +396,7 @@ Finalmente, el $p_{\text{value}}$ corresponde a la proporción de elementos que 
 #| fig-cap: Distribución de la diferencia de rendimiento
 #| label: fig-comparacion-diff
 
-fig = sns.displot(B, kde=True)
+ax = sns.histplot(B, kde=True)
 ```
 
 ## CompStats {#sec-comparacion-compstats}
@@ -438,7 +439,9 @@ Los intervalos de confianza se pueden visualizar en la @fig-intervalos-compstats
 #| fig-cap: Intervalos de confianza
 #| label: fig-intervalos-compstats
 
-plot_performance(perf)
+grid = plot_performance(perf,
+                        height=plt.rcParams['figure.figsize'][1], aspect=1)
+grid.despine(top=False, right=False)
 ```
 
 ```{python}
@@ -460,7 +463,9 @@ El segundo paso es conocer si la diferencia en rendimiento es significativa, en 
 #| label: fig-comparacion-compstats
 
 diff = difference(perf)
-plot_difference(diff)
+grid = plot_difference(diff,
+                       height=plt.rcParams['figure.figsize'][1], aspect=1)
+grid.despine(top=False, right=False)
 ```
 
 ::: {.callout-tip collapse="true"}
