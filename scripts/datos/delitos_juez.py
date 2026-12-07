@@ -2,7 +2,8 @@
 
 Un modelo generativo de la familia Qwen3.5 decide, sin entrenamiento, si cada
 uno de los 1,800 tuits del corpus reporta un delito, y lo hace con tres
-redacciones del prompt (``PROMPTS``) que piden lo mismo. La forma sigue a
+instrucciones (``PROMPTS``) que son el mismo texto con los incisos en tres
+órdenes, como ``evaluation_prompts`` de Chimalli. La forma sigue a
 ``juez.py`` del proyecto Chimalli: ``pipeline("text-generation")``, cada
 entrada es ``[dict(role='user', content=prompt)]``, generación determinista y
 sin razonamiento (``enable_thinking=False``), y la etiqueta se extrae de la
@@ -45,47 +46,46 @@ COLUMNAS = ("particion", "indice", "modelo", "prompt", "etiqueta")
 ETIQUETAS = ("delito", "no_delito", "unk")
 MAX_NUEVOS = 64
 
-# Las tres redacciones aplican los mismos cuatro criterios de la regla con que
-# se etiquetó el corpus: se puede contestar "¿cuál es el delito?", el mensaje
-# es un hecho, el objetivo del mensaje es el delito (no es una opinión ni usa
-# el delito para comunicar otro evento) y no se trata de un accidente.
+# Las tres instrucciones son el mismo texto y sólo cambia el orden de sus
+# incisos, como ``evaluation_prompts`` de Chimalli: la 1 es la base, la 2 pone
+# el inciso ``no_delito:`` antes que ``delito:`` y la 3 además invierte las
+# opciones de la línea ``Veredicto: [...]``. Así son equivalentes por
+# construcción y cualquier diferencia en la respuesta del juez se debe al orden.
+# Las cuatro condiciones son la regla con que se etiquetó el corpus. El veredicto
+# va antes de la explicación para que MAX_NUEVOS nunca lo corte.
+_CABECERA = (
+    "Eres un evaluador. Tu tarea es determinar si el siguiente mensaje de una "
+    "red social reporta un delito.\n\n"
+    "Un mensaje reporta un delito cuando cumple las cuatro condiciones "
+    "siguientes:\n\n"
+    "1. Se puede contestar la pregunta \"¿cuál es el delito?\".\n"
+    "2. El mensaje describe un hecho.\n"
+    "3. El objetivo del mensaje es el delito, es decir, no es una opinión ni usa "
+    "el delito para comunicar otro evento.\n"
+    "4. No se trata de un accidente.\n\n"
+    "Entrada\n\n"
+    "Mensaje: {mensaje}\n\n"
+    "Criterios\n\n")
+_INCISO_DELITO = "delito: El mensaje cumple las cuatro condiciones.\n\n"
+_INCISO_NO_DELITO = (
+    "no_delito: El mensaje no cumple alguna de las condiciones, es decir:\n"
+    "• no se puede decir cuál es el delito,\n"
+    "• es una opinión y no un hecho,\n"
+    "• usa el delito para comunicar otro evento,\n"
+    "• describe un accidente.\n\n")
+_FORMATO = "Formato de salida\n\n"
+_VEREDICTO = "Veredicto: [{} o {}]\n"
+_EXPLICACION = "Explicación breve: [Una oración que explique la decisión]"
 PROMPTS = (
-    # 1. Regla
-    "Vas a clasificar un mensaje de una red social según la siguiente regla. "
-    "Un mensaje reporta un delito cuando se cumplen las cuatro condiciones: "
-    "se puede contestar la pregunta \"¿cuál es el delito?\", el mensaje "
-    "describe un hecho, el objetivo del mensaje es el delito (no es una "
-    "opinión ni usa el delito para comunicar otro evento) y no se trata de "
-    "un accidente. Si falta cualquiera de ellas, el mensaje no reporta un "
-    "delito.\n\n"
-    "Aplica la regla al siguiente mensaje.\n\n"
-    "Mensaje: {mensaje}\n\n"
-    "Responde en dos líneas. En la primera, justifica tu decisión con una "
-    "oración breve. En la segunda, escribe exactamente \"Veredicto: delito\" "
-    "o \"Veredicto: no_delito\".",
-    # 2. Pregunta
-    "Lee el siguiente mensaje de una red social y contesta primero, en una "
-    "oración breve, la pregunta \"¿cuál es el delito que el mensaje reporta "
-    "como un hecho?\". El veredicto es no_delito cuando la pregunta no tiene "
-    "respuesta, cuando el mensaje es una opinión, cuando el delito sólo "
-    "acompaña a otra noticia o cuando lo ocurrido fue un accidente. En "
-    "cualquier otro caso el veredicto es delito.\n\n"
-    "Mensaje: {mensaje}\n\n"
-    "Responde en dos líneas. En la primera, contesta la pregunta con una "
-    "oración breve. En la segunda, escribe exactamente \"Veredicto: delito\" "
-    "o \"Veredicto: no_delito\".",
-    # 3. Rol
-    "Eres analista de una secretaría de seguridad pública y tu trabajo es "
-    "separar los mensajes de redes sociales que reportan un hecho delictivo "
-    "de los demás. Un mensaje es un reporte cuando se puede decir cuál es el "
-    "delito, cuenta un hecho, su propósito es informar sobre ese delito (no "
-    "es una opinión ni lo usa para hablar de otro evento) y no describe un "
-    "accidente. Si falta cualquiera de estas condiciones, el mensaje no es un "
-    "reporte.\n\n"
-    "Mensaje: {mensaje}\n\n"
-    "Responde en dos líneas. En la primera, explica tu decisión con una "
-    "oración breve. En la segunda, escribe exactamente \"Veredicto: delito\" "
-    "o \"Veredicto: no_delito\".",
+    # 1. Base
+    _CABECERA + _INCISO_DELITO + _INCISO_NO_DELITO + _FORMATO
+    + _VEREDICTO.format("delito", "no_delito") + _EXPLICACION,
+    # 2. Incisos de criterios invertidos
+    _CABECERA + _INCISO_NO_DELITO + _INCISO_DELITO + _FORMATO
+    + _VEREDICTO.format("delito", "no_delito") + _EXPLICACION,
+    # 3. Incisos de criterios y opciones del veredicto invertidos
+    _CABECERA + _INCISO_NO_DELITO + _INCISO_DELITO + _FORMATO
+    + _VEREDICTO.format("no_delito", "delito") + _EXPLICACION,
 )
 
 # Tolerante a mayúsculas, asteriscos, corchetes y "no delito" con espacio o
@@ -95,14 +95,23 @@ PROMPTS = (
 PATRON_VEREDICTO = re.compile(
     r"(?i)\bveredicto\s*\**\s*(?:es\b\s*)?:?\s*[\*\[\"'`\s]*"
     r"(no[\s_-]*delito|delito)\b")
+# La copia literal del corchete de formato ("Veredicto: [delito o no_delito]",
+# en cualquier orden) no es un veredicto: leerla dependería del orden del
+# corchete, que es justo lo que cambia entre la instrucción 2 y la 3. Se
+# sustituye por "[?]" antes de buscar el veredicto.
+PATRON_CORCHETE = re.compile(
+    r"(?i)\[\s*(?:no[\s_-]*delito|delito)\s+o\s+(?:no[\s_-]*delito|delito)"
+    r"\s*\]")
 
 
 def extraer_veredicto(respuesta: str) -> str:
     """``delito``, ``no_delito`` o ``unk`` a partir de la respuesta del modelo.
 
     Se usa sólo lo que sigue al último ``</think>`` y, si hay varios
-    veredictos, el último."""
+    veredictos, el último. Una copia del corchete de formato
+    (``Veredicto: [delito o no_delito]``) no cuenta como veredicto."""
     respuesta = respuesta.split("</think>")[-1]
+    respuesta = PATRON_CORCHETE.sub("[?]", respuesta)
     encontrados = PATRON_VEREDICTO.findall(respuesta)
     if not encontrados:
         return "unk"
