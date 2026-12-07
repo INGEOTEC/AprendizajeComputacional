@@ -225,7 +225,7 @@ df = pd.DataFrame(dict(entropia=np.array(error1),
 df = pd.concat((df, pd.DataFrame(dict(entropia=np.array(error2),
                                       optimizador='adam',
                                       epoca=np.arange(1, 501)))))
-_ = sns.relplot(data=df, x='epoca', y='entropia', hue='optimizador', kind='line')
+_ = sns.lineplot(data=df, x='epoca', y='entropia', hue='optimizador')
 ```  
 
 ```{python}
@@ -581,7 +581,7 @@ La @fig-redes-neuronales-regresion-error muestra cómo el error cuadrático medi
 #| label: fig-redes-neuronales-regresion-error
 df = pd.DataFrame(dict(error=np.array(error),
                        epoca=np.arange(1, len(error) + 1)))
-_ = sns.relplot(data=df, x='epoca', y='error', kind='line')
+_ = sns.lineplot(data=df, x='epoca', y='error')
 ```
 
 Para medir el rendimiento en el conjunto de prueba, las predicciones de la red se regresan a la escala original, es decir, se multiplican por la desviación estándar `sigma` y se suma la media `mu`. Como referencia se ajusta una regresión lineal (@sec-regresion-ols) con los mismos datos de entrenamiento y se obtienen sus predicciones en el conjunto de prueba. 
@@ -607,17 +607,26 @@ r2_ann_se_f = Markdown(f'${r2.se:0.4f}.$')
 
 El $R^2$ de la red neuronal es `{python} r2_ann_f` con un error estándar de `{python} r2_ann_se_f` Para compararla con la regresión lineal se agregan sus predicciones al mismo objeto y se grafican, el resultado se muestra en la @fig-redes-neuronales-regresion-compstats.
 
+```{=latex}
+\FiguraLimitada
+```
+
 ```{python}
 #| echo: true
 #| fig-cap: Rendimiento ($R^2$) de la red neuronal y de la regresión lineal en el conjunto de prueba.
 #| label: fig-redes-neuronales-regresion-compstats
 r2(hy_lr, name='Regresión Lineal')
-r2.plot(comp_legend='Comparación',
-        winner_legend='Mejor',
-        tie_legend='Equivalente',
-        loser_legend='Diferente',
-        alg_legend='Algoritmo',
-        var_name='Rendimiento')
+grid = r2.plot(comp_legend='Comparación',
+               winner_legend='Mejor',
+               tie_legend='Equivalente',
+               loser_legend='Diferente',
+               alg_legend='Algoritmo',
+               var_name='Rendimiento')
+grid.despine(top=False, right=False)
+```
+
+```{=latex}
+\FinFiguraLimitada
 ```
 
 ```{python}
@@ -635,15 +644,19 @@ Finalmente, la @fig-redes-neuronales-regresion-prediccion muestra el valor real 
 #| fig-cap: Valor real contra valor predicho por la red neuronal en el conjunto de prueba.
 #| label: fig-redes-neuronales-regresion-prediccion
 df = pd.DataFrame(dict(real=y_g, predicho=hy_ann))
-g = sns.relplot(data=df, x='real', y='predicho')
+ax = sns.scatterplot(data=df, x='real', y='predicho')
 lim = [df.min().min(), df.max().max()]
-g.ax.plot(lim, lim, linestyle='--', color='gray')
+_ = ax.plot(lim, lim, linestyle='--', color='gray')
 ```
 
 ::: {.callout-tip collapse="true"}
 ### Actividad 
 
 Comparar el rendimiento ($R^2$) en el conjunto de prueba de redes neuronales con diferente número de neuronas en las capas ocultas, es decir, modificando los valores $32$ y $16$ de la lista `d`, tal y como se muestra en la @fig-actividad-redes-regresion. Utilizar los mismos datos de abandono escolar, la misma partición y el mismo procedimiento de entrenamiento descrito en esta sección. El rendimiento se compara con `CompStats`. 
+
+```{=latex}
+\FiguraLimitada
+```
 
 ```{python}
 #| echo: false
@@ -662,12 +675,17 @@ for ocultas in [(4, 2), (8, 4), (16, 8), (32, 16)]:
         r2_act = r2_score(y_g, hy_act, name=nombre, use_tqdm=False)
     else:
         r2_act(hy_act, name=nombre)
-r2_act.plot(comp_legend='Comparación',
-            winner_legend='Mejor',
-            tie_legend='Equivalente',
-            loser_legend='Diferente',
-            alg_legend='Algoritmo',
-            var_name='Rendimiento')
+grid = r2_act.plot(comp_legend='Comparación',
+                   winner_legend='Mejor',
+                   tie_legend='Equivalente',
+                   loser_legend='Diferente',
+                   alg_legend='Algoritmo',
+                   var_name='Rendimiento')
+grid.despine(top=False, right=False)
+```
+
+```{=latex}
+\FinFiguraLimitada
 ```
 :::
 

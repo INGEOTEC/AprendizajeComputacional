@@ -113,11 +113,11 @@ El AGEB con el índice más alto, es decir, con más rezago, tiene un grado prom
 Xn = pca.transform(D)
 df = pd.DataFrame(dict(x=signo * Xn[:, 0], y=Xn[:, 1],
                        escolaridad=datos.grado_promedio_escolaridad.to_numpy()))
-fig = sns.relplot(df, kind='scatter', x='x', y='y',
-                  hue='escolaridad', palette='viridis')
-fig.set(xlabel='Primera componente (índice de rezago)',
-        ylabel='Segunda componente')
-fig._legend.set_title('Escolaridad')
+ax = sns.scatterplot(df, x='x', y='y',
+                     hue='escolaridad', palette='viridis')
+ax.set(xlabel='Primera componente (índice de rezago)',
+       ylabel='Segunda componente')
+ax.get_legend().set_title('Escolaridad')
 ```
 
 El índice resume cuatro indicadores en uno solo a cambio de perder la información que no está en la primera componente. En este caso esa pérdida es grande, pues la segunda componente explica una parte importante de la varianza y no se refleja en el índice. Además, los pesos dependen de los datos con los que se ajusta PCA, de modo que un índice calculado con otro censo o con otras unidades no es directamente comparable, que es precisamente la limitación que llevó a CONAPO a cambiar de método.
@@ -162,13 +162,13 @@ pca = decomposition.PCA(n_components=2).fit(X)
 Xn = pca.transform(X)
 df = pd.DataFrame(Xn, columns=['x', 'y'])
 df['Colección'] = instrumentos.coleccion
-fig = sns.relplot(df, kind='scatter', x='x', y='y', s=10,
-                  hue='Colección', hue_order=COLECCIONES,
-                  palette=PALETA_COLECCION)
-fig.tick_params(bottom=False, top=False,
-                left=False, right=False,
-                labelbottom=False, labelleft=False)
-fig.set(xlabel=None, ylabel=None)
+ax = sns.scatterplot(df, x='x', y='y', s=10,
+                     hue='Colección', hue_order=COLECCIONES,
+                     palette=PALETA_COLECCION)
+ax.tick_params(bottom=False, top=False,
+               left=False, right=False,
+               labelbottom=False, labelleft=False)
+ax.set(xlabel=None, ylabel=None)
 ```
 
 ```{python}
@@ -203,6 +203,7 @@ fig = sns.relplot(df, kind='scatter', x='x', y='y', s=5,
                   hue='Colección', hue_order=COLECCIONES,
                   palette=PALETA_COLECCION, col='K', col_wrap=2,
                   facet_kws=dict(sharex=False, sharey=False))
+fig.despine(top=False, right=False)
 fig.tick_params(bottom=False, top=False,
                 left=False, right=False,
                 labelbottom=False, labelleft=False)
@@ -239,10 +240,9 @@ La @fig-umap-instrumentos-k16 muestra con mayor detalle la visualización con $K
 #| label: fig-umap-instrumentos-k16
 #| code-fold: true
 k16 = df[df.K == 16].reset_index(drop=True)
-fig = sns.relplot(k16, kind='scatter', x='x', y='y', s=8,
-                  hue='Colección', hue_order=COLECCIONES,
-                  palette=PALETA_COLECCION, height=6)
-ax = fig.ax
+ax = sns.scatterplot(k16, x='x', y='y', s=8,
+                     hue='Colección', hue_order=COLECCIONES,
+                     palette=PALETA_COLECCION)
 for clave, etiqueta in [('cpeum', 'Constitución'),
                         ('lgipe', 'LGIPE'),
                         ('lonf', 'Nacional Financiera')]:
@@ -251,10 +251,10 @@ for clave, etiqueta in [('cpeum', 'Constitución'),
                edgecolors='black')
     ax.annotate(etiqueta, (k16.x[i], k16.y[i]), xytext=(5, 5),
                 textcoords='offset points', fontsize=9)
-fig.tick_params(bottom=False, top=False,
-                left=False, right=False,
-                labelbottom=False, labelleft=False)
-fig.set(xlabel=None, ylabel=None)
+ax.tick_params(bottom=False, top=False,
+               left=False, right=False,
+               labelbottom=False, labelleft=False)
+ax.set(xlabel=None, ylabel=None)
 ```
 
 El mapa debe leerse con cuidado, ya que dos instrumentos cercanos tienen textos parecidos, lo que no significa que estén emparentados jurídicamente, pues la matriz es una heurística (@sec-datos-instrumentos-matriz). Además, UMAP preserva las vecindades, pero no las distancias entre grupos lejanos, por lo que la separación entre dos regiones distantes del mapa no se interpreta. Finalmente, como lo muestra la @fig-umap-instrumentos-k, el dibujo cambia con $K$ aunque los datos sean los mismos.

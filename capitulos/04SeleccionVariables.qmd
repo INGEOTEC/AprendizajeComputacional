@@ -213,7 +213,7 @@ La @fig-seleccion-por-modelo muestra el $R^2$ en validación cruzada desde el mo
 #| fig-cap: Rendimiento ($R^2$) en validación cruzada variando el número de variables seleccionadas.
 #| label: fig-seleccion-por-modelo
 #| code-fold: true
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 ax.plot(perf_sel.numero, perf_sel.r2)
 _ = ax.set(xlabel='Número de variables', ylabel='$R^2$ de validación')
 ```
@@ -275,13 +275,22 @@ r2_tod_f = Markdown(f"${res.loc['Todas', 'r2']:0.4f}$")
 
 La @tbl-seleccion-comparacion presenta el número de variables y el $R^2$ de cada procedimiento. La selección basada en estadísticas usa `{python} n_est_f` variables y alcanza un $R^2$ de `{python} r2_est_f`, la selección hacia adelante usa `{python} n_ade_f` y alcanza `{python} r2_ade_f`, `SelectFromModel` usa `{python} n_mod_f` y alcanza `{python} r2_mod_f` y Lasso usa `{python} n_las_f` y alcanza `{python} r2_las_f`. Con todas las variables el $R^2$ es `{python} r2_tod_f`. La @fig-seleccion-comparacion muestra los mismos valores con su intervalo de confianza obtenido con bootstrap y señala los procedimientos cuya diferencia con el mejor es estadísticamente significativa.
 
+```{=latex}
+\FiguraLimitada
+```
+
 ```{python}
 #| echo: true
 #| fig-cap: Rendimiento ($R^2$) en el conjunto de prueba de la regresión lineal ajustada con las variables que selecciona cada procedimiento.
 #| label: fig-seleccion-comparacion
-r2_comp.plot(comp_legend='Comparación', winner_legend='Mejor',
-             tie_legend='Equivalente', loser_legend='Diferente',
-             alg_legend='Algoritmo', var_name='Rendimiento')
+grid = r2_comp.plot(comp_legend='Comparación', winner_legend='Mejor',
+                    tie_legend='Equivalente', loser_legend='Diferente',
+                    alg_legend='Algoritmo', var_name='Rendimiento')
+grid.despine(top=False, right=False)
+```
+
+```{=latex}
+\FinFiguraLimitada
 ```
 
 Para saber si los procedimientos eligen las mismas variables, la @tbl-seleccion-comparte cuenta, para cada par de procedimientos, cuántas variables comparten, de manera que la diagonal es el número de variables que selecciona cada uno.

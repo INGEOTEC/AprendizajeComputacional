@@ -109,8 +109,7 @@ D = np.concatenate((X_1, X_2, X_3))
 clase = [1] * 1000 + [2] * 1000 + [3] * 1000
 D = np.concatenate((D, np.atleast_2d(clase).T), axis=1)
 df = pd.DataFrame(D, columns=['x', 'y', 'clase'])
-_ = sns.relplot(data=df, kind='scatter', x='x',
-                y='y', hue='clase')     
+_ = sns.scatterplot(data=df, x='x', y='y', hue='clase')     
 ```               
 
 El resultado del código anterior se muestra en la @fig-gaussian-3classes, donde se puede visualizar las tres nubes de puntos, donde el color indica la clase.
@@ -128,10 +127,9 @@ ejemplo = multivariate_normal(mean=[5, 5],
                               cov=[[20, -5], [-5, 2]])
 X_e = ejemplo.rvs(size=1000)
 df = pd.DataFrame(X_e, columns=['x', 'y'])
-fig = sns.relplot(data=df, kind='scatter', x='x',
-                y='y')
-fig.ax.set_xlim(-20, 20)
-fig.ax.set_ylim(-20, 20)
+ax = sns.scatterplot(data=df, x='x', y='y')
+ax.set_xlim(-20, 20)
+ax.set_ylim(-20, 20)
 ```                         
 :::
 
@@ -193,8 +191,7 @@ Teniendo las predicciones y los valores reales de las clases, lo que se busca es
 _ = [dict(x=x, y=y, error=error) 
      for (x, y), error in zip(X, y != prediccion)]
 df_error = pd.DataFrame(_)
-_ = sns.relplot(data=df_error, kind='scatter',
-                x='x', y='y', hue='error')
+_ = sns.scatterplot(data=df_error, x='x', y='y', hue='error')
 ```
 
 La @fig-gaussian-3classes-error muestra todos los datos generados, en color azul se muestran aquellos datos que fueron correctamente clasificados y en color naranja (error igual a True) se muestran aquellos ejemplos donde el proceso de clasificación cometió un error. 
@@ -252,7 +249,7 @@ El error estándar corresponde a la distribución que tiene la estimación del p
 #| label: fig-gaussian-3classes-distribucion
 #| fig-cap: "Distribución del error de clasificación"
 #| echo: true
-_ = sns.displot(B, kde=True)
+_ = sns.histplot(B, kde=True)
 ```
 
 La @fig-gaussian-3classes-distribucion muestra el histograma de la estimación del error en el ejemplo analizado.
@@ -403,10 +400,9 @@ La @fig-2-guasiana-alargada-x muestra el conjunto de datos donde se realizará e
 
 df = pd.DataFrame(X, columns=['x', 'y'])
 df['Clase'] = y
-fig = sns.relplot(data=df, kind='scatter', x='x',
-                y='y', hue='Clase')
-# fig.ax.set_xlim(-20, 20)
-# fig.ax.set_ylim(-20, 20)
+ax = sns.scatterplot(data=df, x='x', y='y', hue='Clase')
+# ax.set_xlim(-20, 20)
+# ax.set_ylim(-20, 20)
 ```
 
 Para no introducir ningún error adicional con la estimación de parámetros, se utilizan los parámetros con los que se generaron los datos para calcular $\mathbb P(\mathcal Y \mid \mathcal X)$ tal y como lo muestra el siguiente código. 
@@ -473,6 +469,7 @@ palette = dict(P=color[0], N=color[1], E=color[3])
 fig = sns.relplot(data=pd.concat((df, df2)), kind='scatter', x='x',
                   palette=palette,
                   y='y', hue='Clase', col='Conjunto')
+fig.despine(top=False, right=False)
 ```
 
 
@@ -528,6 +525,7 @@ df2['Conjunto'] = 'Reducido'
 fig = sns.relplot(data=pd.concat((df, df2)), kind='scatter', x='x',
                   palette=palette,
                   y='y', hue='Clase', col='Conjunto')
+fig.despine(top=False, right=False)
 ```
 
 ::: 
@@ -665,7 +663,7 @@ La @fig-costo-umbral muestra el costo esperado en el conjunto de prueba para una
 #| code-fold: true
 umbrales = np.linspace(0.01, 0.99, 99)
 costos = [evalua(prob > u)['costo'] for u in umbrales]
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 ax.plot(umbrales, costos, color=PALETTE(1))
 ax.axvline(umbral, color=PALETTE(5), linestyle='--', label='Umbral teórico')
 ax.legend()
@@ -681,7 +679,7 @@ Cada umbral define un programa distinto y, para quien diseña el programa, las d
 #| fig-cap: Cobertura contra filtraciones ($1-$ precisión) en el conjunto de prueba al variar el umbral. Los puntos son las reglas con umbral $0.5$ y con el umbral óptimo para $\lambda_{\text{incl}}=1$ y $\lambda_{\text{excl}}=3$.
 #| code-fold: true
 prec, cob, _ = precision_recall_curve(yp_g, prob)
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 ax.plot(1 - prec, cob, color=PALETTE(1))
 for color, (nombre, r) in zip([PALETTE(3), PALETTE(5)], reglas.iterrows()):
     ax.plot(1 - r.precision, r.cobertura, 'o', color=color, label=nombre)
@@ -767,7 +765,7 @@ La banda de verificación es `{python} banda_f`, y en ella cae `{python} frac_ve
 ps = np.linspace(0, 1, 201)
 riesgos = np.c_[L_INCL * (1 - ps), L_EXCL * ps, np.full_like(ps, L_VER)]
 mejor = riesgos.argmin(axis=1)
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 for i, nombre in enumerate(['Incluir', 'Excluir', 'Verificar']):
     ax.plot(ps, riesgos[:, i], color=PALETTE(2 * i + 1), label=nombre)
     ax.fill_between(ps, 0, riesgos.min(axis=1), where=mejor == i,
@@ -797,7 +795,7 @@ for c in cocientes:
                       cobertura=aciertos / (yp_g == 1).sum(),
                       filtraciones=1 - aciertos / incluir.sum()))
 filas = pd.DataFrame(filas)
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 ax.plot(filas.cociente, filas.cobertura, marker='o',
         color=PALETTE(1), label='Cobertura')
 ax.plot(filas.cociente, filas.filtraciones, marker='o',

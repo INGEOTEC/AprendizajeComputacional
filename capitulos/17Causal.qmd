@@ -563,7 +563,7 @@ df = df.groupby('grado').mean()
 df['Experimento'] = efecto_por_grupo(G['grado'].to_numpy(), y_g, w_g)['efecto']
 df = df.reset_index().melt(id_vars='grado', var_name='Estimación',
                            value_name='efecto')
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 _ = sns.lineplot(df, x='grado', y='efecto', hue='Estimación',
                  style='Estimación', markers=True, ax=ax)
 _ = ax.axhline(0, color='gray', linewidth=0.8)
@@ -717,7 +717,7 @@ perfiles_ef = perfiles.assign(efecto=inf['point_estimate'].to_numpy(),
 #| code-fold: true
 #| label: fig-bosque-causal
 #| fig-cap: "Efecto de Progresa en la inscripción estimado por el bosque causal para una niña y un niño inscritos en 1997, según el último grado aprobado, con su intervalo de confianza del 95%."
-fig, ax = plt.subplots(figsize=(6, 4))
+fig, ax = plt.subplots()
 for m, nombre in [(0, 'Niños'), (1, 'Niñas')]:
     p = perfiles_ef[perfiles_ef.mujer == m]
     _ = ax.plot(p.grado, p.efecto, marker='o', label=nombre)

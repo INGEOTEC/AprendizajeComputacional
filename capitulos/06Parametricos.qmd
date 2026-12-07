@@ -434,7 +434,7 @@ utils.USE_TQDM = False
 df = pd.DataFrame(dict(y=y_g, Estimador=hy))
 perf = performance(df, score=lambda y, hy: (y != hy).mean())
 sns.set_style('whitegrid')
-fig = sns.displot(data=perf.calls['Estimador'], kde=True)
+ax = sns.histplot(data=perf.calls['Estimador'], kde=True)
 ```
 
 El error estándar calculado con los datos mostrados en la figura anterior es `{python} Markdown(f'${np.std(perf.calls["Estimador"]):0.4f}$')`
@@ -615,7 +615,7 @@ El histograma de los datos que se tienen en la variable `B` se observa en la @fi
 #| fig-cap: Diferencia entre Clasificadores Bayesianos
 #| code-fold: true
 sns.set_style('whitegrid')
-fig = sns.displot(B, kde=True)
+ax = sns.histplot(B, kde=True)
 ```
 
 Se puede conocer la probabilidad de manera exacta calculando el área bajo la curva a la izquierda del cero, este sería el valor $p$, si este es menor a 0.05 quiere decir que se tiene una confianza mayor del 95% de que los rendimientos son diferentes. Para este ejemplo, el área se calcula con el siguiente código
@@ -642,6 +642,10 @@ teniendo el valor de `{python} p_value_f`, lo que significa que se tiene una con
 ::: {.callout-note}
 El error es el complemento de la exactitud (@sec-accuracy), utilizando la librería [CompStats](https://compstats.readthedocs.io/en/latest/metrics_api.html) (@Nava2024), en particular la función que implementa la exactitud, se puede medir el rendimiento de los dos algoritmos tal y como se muestra en el siguiente código. En la primera línea se mide el rendimiento de QDA y en la segunda el rendimiento que corresponde a Bayesiano Ingenuo. La última línea grafica el rendimiento. 
 
+```{=latex}
+\FiguraLimitada
+```
+
 ```{python}
 #| echo: true
 #| fig-cap: Rendimiento entre QDA y Bayesiano Ingenuo.
@@ -649,12 +653,17 @@ El error es el complemento de la exactitud (@sec-accuracy), utilizando la librer
 
 score = accuracy_score(y_g, hy_qda, name='QDA')
 score(hy_naive, name='Bayesiano Ingenuo')
-score.plot(comp_legend='Comparación',
-           winner_legend='Mejor',
-           tie_legend='Equivalente',
-           loser_legend='Diferente',
-           alg_legend='Algoritmo',
-           var_name='Rendimiento')
+grid = score.plot(comp_legend='Comparación',
+                  winner_legend='Mejor',
+                  tie_legend='Equivalente',
+                  loser_legend='Diferente',
+                  alg_legend='Algoritmo',
+                  var_name='Rendimiento')
+grid.despine(top=False, right=False)
+```
+
+```{=latex}
+\FinFiguraLimitada
 ```
 
 En la @fig-redimiento-acc se observa el rendimiento, con su intervalo de confianza al 95%. También se incluye, el resultado de comparar estadísticamente (95%) la diferencia de rendimiento mediante el color. 
@@ -666,6 +675,10 @@ En la @fig-redimiento-acc se observa el rendimiento, con su intervalo de confian
 
 Incluir en la comparación anterior, del tamizaje de diabetes, el algoritmo Analizador Discriminante Lineal, tal y como se muestra en la @fig-redimiento-acc-act. ¿Es el rendimiento de LDA estadísticamente diferente al de QDA y al de Bayesiano Ingenuo?
 
+```{=latex}
+\FiguraLimitada
+```
+
 ```{python}
 #| echo: false
 #| fig-cap: Rendimiento entre QDA y Bayesiano Ingenuo.
@@ -673,12 +686,17 @@ Incluir en la comparación anterior, del tamizaje de diabetes, el algoritmo Anal
 
 score(LinearDiscriminantAnalysis().fit(T, y_t).predict(G),
       name='LDA')
-score.plot(comp_legend='Comparación',
-           winner_legend='Mejor',
-           tie_legend='Equivalente',
-           loser_legend='Diferente',
-           alg_legend='Algoritmo',
-           var_name='Rendimiento')
+grid = score.plot(comp_legend='Comparación',
+                  winner_legend='Mejor',
+                  tie_legend='Equivalente',
+                  loser_legend='Diferente',
+                  alg_legend='Algoritmo',
+                  var_name='Rendimiento')
+grid.despine(top=False, right=False)
+```
+
+```{=latex}
+\FinFiguraLimitada
 ```
 
 :::
