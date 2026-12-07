@@ -33,6 +33,7 @@ from EvoMSA import BoWT
 from transformers import AutoTokenizer
 from encexp.utils import load_dataset, MODELS, Download
 from CompStats.metrics import macro_recall
+from matplotlib import pylab as plt
 URL_DATOS = ('https://github.com/INGEOTEC/AprendizajeComputacional/'
              'releases/download/datos-v1')
 pp = partial(pprint, compact=True, width=70, sort_dicts=False)
@@ -908,20 +909,12 @@ n_bajo_f = ent(sum(exac[m] < base for m in JUECES))
 
 La @fig-texto-delitos compara los siete sistemas en el conjunto de prueba. El juez con mayor macro-recall es `{python} mejor_juez_f`, con `{python} rec_mj_f`, y el número de clasificadores entrenados que lo superan es `{python} n_supera_f`, aunque el juez no vio ningún ejemplo. Sobre todo el corpus, la exactitud del voto es `{python} exac_f['qwen3.5-0.8b']`, `{python} exac_f['qwen3.5-2b']` y `{python} exac_f['qwen3.5-4b']` para los jueces de 0.8B, 2B y 4B, contestar siempre `no_delito` da `{python} base_f` y el número de jueces por debajo de esa regla trivial es `{python} n_bajo_f`, porque los jueces dicen `delito` con más frecuencia de la que ocurre (@tbl-texto-juez).
 
-```{=latex}
-\FiguraLimitada
-```
-
 ```{python}
 #| label: fig-texto-delitos
 #| fig-cap: "Macro-recall con su intervalo de confianza de los cuatro clasificadores y del voto de mayoría de los tres jueces en el conjunto de prueba de Delitos."
 #| code-fold: true
-grid = perf.plot()
+grid = perf.plot(height=plt.rcParams['figure.figsize'][1], aspect=1)
 grid.despine(top=False, right=False)
-```
-
-```{=latex}
-\FinFiguraLimitada
 ```
 
 ```{python}

@@ -194,23 +194,16 @@ r2_ols_se_f = Markdown(f'${r2_ols.se:0.4f}$')
 
 El $R^2$ de MCO en el conjunto de prueba es `{python} r2_ols_f`, con un error estándar de `{python} r2_ols_se_f`. Es un valor bajo en términos absolutos, pues las características del plantel que registra el Formato 911 explican una parte pequeña de las diferencias en la tasa de abandono, lo cual es frecuente en problemas sociales. La @fig-regresion-lineal-scatter presenta las predicciones contra los valores reales, junto con la recta identidad que correspondería a un modelo sin error.
 
-```{=latex}
-\FiguraLimitada
-```
-
 ```{python}
 #| label: fig-regresion-lineal-scatter
 #| fig-cap: Predicción de MCO contra la tasa de abandono observada en el conjunto de prueba.
 #| code-fold: true
-fig, ax = plt.subplots(figsize=(5, 5))
+alto = plt.rcParams['figure.figsize'][1]
+fig, ax = plt.subplots(figsize=(alto, alto))
 sns.scatterplot(x=hy, y=y_g, alpha=0.3, ax=ax)
 lim = [min(y_g.min(), hy.min()), max(y_g.max(), hy.max())]
 ax.plot(lim, lim, color='k')
 _ = ax.set(xlabel='Predicción', ylabel='Tasa de abandono')
-```
-
-```{=latex}
-\FinFiguraLimitada
 ```
 
 Las predicciones están comprimidas en un rango estrecho alrededor de la media, mientras que las tasas observadas llegan a valores mucho mayores. El modelo subestima a la mayoría de los planteles con tasas altas, que son justamente los que un programa quisiera identificar.
@@ -228,10 +221,6 @@ hy2 = m2.predict(G[:, mask])
 
 La @fig-regresion-ols-reducido compara el rendimiento de los dos modelos en el conjunto de prueba.
 
-```{=latex}
-\FiguraLimitada
-```
-
 ```{python}
 #| echo: true
 #| fig-cap: Rendimiento ($R^2$) del modelo completo y del reducido en el conjunto de prueba.
@@ -239,12 +228,9 @@ La @fig-regresion-ols-reducido compara el rendimiento de los dos modelos en el c
 r2_ols(hy2, name='Reducido')
 grid = r2_ols.plot(comp_legend='Comparación', winner_legend='Mejor',
                    tie_legend='Equivalente', loser_legend='Diferente',
-                   alg_legend='Algoritmo', var_name='Rendimiento')
+                   alg_legend='Algoritmo', var_name='Rendimiento',
+                   height=plt.rcParams['figure.figsize'][1], aspect=1)
 grid.despine(top=False, right=False)
-```
-
-```{=latex}
-\FinFiguraLimitada
 ```
 
 ```{python}
@@ -570,10 +556,6 @@ n_enet_f = Markdown(f'${int((enet_cv.coef_ != 0).sum())}$')
 
 La @fig-regresion-comparacion compara, en el conjunto de prueba, el rendimiento de MCO y del modelo reducido (@sec-regresion-ols-reducido) con el de Ridge, Lasso y Elastic Net con el $\lambda$ seleccionado por validación cruzada.
 
-```{=latex}
-\FiguraLimitada
-```
-
 ```{python}
 #| echo: true
 #| fig-cap: Rendimiento ($R^2$) de MCO, del modelo reducido y de los modelos regularizados en el conjunto de prueba.
@@ -583,12 +565,9 @@ r2_ols(lasso_cv.predict(G), name='Lasso')
 r2_ols(enet_cv.predict(G), name='Elastic Net')
 grid = r2_ols.plot(comp_legend='Comparación', winner_legend='Mejor',
                    tie_legend='Equivalente', loser_legend='Diferente',
-                   alg_legend='Algoritmo', var_name='Rendimiento')
+                   alg_legend='Algoritmo', var_name='Rendimiento',
+                   height=plt.rcParams['figure.figsize'][1], aspect=1)
 grid.despine(top=False, right=False)
-```
-
-```{=latex}
-\FinFiguraLimitada
 ```
 
 Con $N=$ `{python} n_f` y $d=$ `{python} d_f` ninguno de los modelos regularizados supera a MCO. Ridge, Lasso y Elastic Net son estadísticamente equivalentes a él y el único modelo que la figura marca como diferente es el reducido. Con muchos datos y pocas variables MCO ya tiene poca varianza y la regularización tiene poco que corregir. La ganancia de Lasso, cuando existe, es un modelo con menos variables y el mismo rendimiento, que es lo que interesa cuando el modelo se aplica con información que hay que recabar. Aquí es modesta, pues conserva `{python} n_lasso_f` de las `{python} d_f` variables. El $R^2$ es bajo en todos los casos, pues ningún método puede extraer de las características del plantel más información de la que tienen.
@@ -597,10 +576,6 @@ Con $N=$ `{python} n_f` y $d=$ `{python} d_f` ninguno de los modelos regularizad
 ### Actividad
 
 Repita el procedimiento del capítulo (MCO, Ridge y Lasso con $\lambda$ seleccionado por validación cruzada, y comparación con `CompStats`) con el conjunto de Territorio (@sec-datos-territorio). El objetivo es `grado_promedio_escolaridad` y se descartan `clave_ageb`, `municipio`, `pct_viv_internet`, `pct_sin_servicio_salud` y `pct_jefatura_femenina`. Con un número pequeño de renglones y de variables la regularización debe notarse más que en Educación. Conteste las siguientes preguntas. ¿Qué sectores de establecimientos selecciona Lasso? ¿Cambian si se repite con otra partición?
-
-```{=latex}
-\FiguraLimitada
-```
 
 ```{python}
 #| echo: false
@@ -627,12 +602,9 @@ r2_a(ridge_a.predict(G_a), name='Ridge')
 r2_a(lasso_a.predict(G_a), name='Lasso')
 grid = r2_a.plot(comp_legend='Comparación', winner_legend='Mejor',
                  tie_legend='Equivalente', loser_legend='Diferente',
-                 alg_legend='Algoritmo', var_name='Rendimiento')
+                 alg_legend='Algoritmo', var_name='Rendimiento',
+                 height=plt.rcParams['figure.figsize'][1], aspect=1)
 grid.despine(top=False, right=False)
-```
-
-```{=latex}
-\FinFiguraLimitada
 ```
 
 ```{python}

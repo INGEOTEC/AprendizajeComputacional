@@ -339,10 +339,6 @@ G_s = G.sample(100, random_state=0)
 valores_shap = explicador(G_s.to_numpy())
 ```
 
-```{=latex}
-\FiguraLimitada
-```
-
 ```{python}
 #| code-fold: true
 #| label: fig-shap-resumen
@@ -351,12 +347,9 @@ explicacion = shap.Explanation(valores_shap.values[:, :, 1],
                                base_values=valores_shap.base_values[:, 1],
                                data=G_s.to_numpy(),
                                feature_names=list(X.columns))
-shap.plots.beeswarm(explicacion, max_display=12, show=False)
+shap.plots.beeswarm(explicacion, max_display=12, show=False,
+                    plot_size=tuple(plt.rcParams['figure.figsize']))
 sns.despine(ax=plt.gca(), top=False, right=False, left=False)
-```
-
-```{=latex}
-\FinFiguraLimitada
 ```
 
 La @fig-shap-resumen tiene un renglón por variable, ordenadas por el promedio del valor absoluto de sus contribuciones, y un punto por hogar. La posición horizontal es la contribución de la variable a la probabilidad de ese hogar y el color es el valor que toma la variable en el hogar, de azul (bajo) a rojo (alto). La figura es a la vez local, porque cada punto es la explicación de un hogar, y global, porque el conjunto de puntos muestra cómo usa el modelo cada variable. Por ejemplo, si los puntos rojos están a la derecha, valores altos de la variable aumentan la probabilidad de pobreza. El promedio del valor absoluto por variable es otra medida de importancia, que se puede comparar con las de la @fig-importancia-variables.
