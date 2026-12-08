@@ -453,7 +453,7 @@ window.Quarto = {
 <p>El <strong>objetivo</strong> del capítulo es conocer cómo se transforma un texto en datos que los algoritmos de aprendizaje computacional pueden procesar, desde la segmentación y el modelo de lenguaje hasta las representaciones vectoriales, y aplicar esas representaciones para clasificar textos, reconocer entidades nombradas y usar un modelo de lenguaje como juez, midiendo la confiabilidad de sus etiquetas.</p>
 <section id="paquetes-usados" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="paquetes-usados">Paquetes usados</h2>
-<div id="939dfb54" class="cell" data-execution_count="2">
+<div id="daeadcc2" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> Counter</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dataclasses <span class="im">import</span> dataclass</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> partial</span>
@@ -487,11 +487,11 @@ window.Quarto = {
 <section id="sec-texto-segmentacion" class="level2" data-number="18.2">
 <h2 data-number="18.2" class="anchored" data-anchor-id="sec-texto-segmentacion"><span class="header-section-number">18.2</span> Segmentación</h2>
 <p>El primer paso de cualquier procesamiento de texto es partirlo en segmentos, que pueden ser palabras, secuencias de caracteres o fragmentos de palabras. Para ilustrar las alternativas se usa el siguiente texto:</p>
-<div id="1fee08bc" class="cell" data-execution_count="4">
+<div id="679bf06a" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>txt <span class="op">=</span> <span class="st">'buenos días, bienvenidos al curso de Procesamiento de Lenguaje Natural.'</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La librería <span class="math inline">\(\mu\)</span>TC <span class="citation" data-cites="microTC">(<a href="19Referencias.html#ref-microTC" role="doc-biblioref">Tellez et&nbsp;al. 2018</a>)</span> segmenta con reglas y su clase <code>TextModel</code> recibe en el parámetro <code>token_list</code> el esquema de segmentación, en el que los números negativos indican gramas de palabras y los positivos gramas de caracteres. El valor <span class="math inline">\(-1\)</span> corresponde a las palabras, como se muestra a continuación:</p>
-<div id="a202ea01" class="cell" data-execution_count="5">
+<div id="8d9c0511" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>palabras <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>])</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pp(palabras.tokenize(txt))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -500,7 +500,7 @@ window.Quarto = {
 </div>
 </div>
 <p>El resultado tiene <span class="math inline">\(10\)</span> segmentos y muestra las normalizaciones que <code>TextModel</code> aplica antes de segmentar, pues el texto pasa a minúsculas, pierde los diacríticos (<code>días</code> se convierte en <code>dias</code>) y pierde los signos de puntuación. Los gramas de caracteres se obtienen al recorrer el texto con una ventana de tamaño fijo, que en el siguiente código es de cuatro caracteres, y se muestran los primeros diez:</p>
-<div id="dda589b1" class="cell" data-execution_count="7">
+<div id="af10bb00" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>qgramas <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="dv">4</span>])</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>pp(qgramas.tokenize(txt)[:<span class="dv">10</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -509,7 +509,7 @@ window.Quarto = {
 </div>
 </div>
 <p>El texto produce <span class="math inline">\(68\)</span> gramas de caracteres, todos con el prefijo <code>q:</code> que los distingue de las palabras, y el carácter <code>~</code> representa un espacio, de manera que <code>q:s~di</code> es el grama que une el final de <code>buenos</code> con el inicio de <code>dias</code>. Los gramas de caracteres hacen que dos palabras con la misma raíz o con un error de ortografía compartan buena parte de sus segmentos. Los gramas de palabras, en cambio, unen <span class="math inline">\(n\)</span> palabras consecutivas y conservan algo del orden del texto, por ejemplo los bigramas que se obtienen con <span class="math inline">\(-2\)</span>:</p>
-<div id="bd4d42ab" class="cell" data-execution_count="9">
+<div id="bd0cf728" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>bigramas <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">2</span>])</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>pp(bigramas.tokenize(txt))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -519,7 +519,7 @@ window.Quarto = {
 </div>
 </div>
 <p>En la práctica se combinan varios esquemas, por ejemplo bigramas, palabras y gramas de caracteres de tamaño cuatro, y la representación del texto es la unión de todos los segmentos:</p>
-<div id="dc53c5b1" class="cell" data-execution_count="10">
+<div id="b0ecf078" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>combinacion <span class="op">=</span> TextModel(token_list<span class="op">=</span>[<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">4</span>])</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(combinacion.tokenize(txt))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="10">
@@ -527,7 +527,7 @@ window.Quarto = {
 </div>
 </div>
 <p>Estos segmentadores producen un vocabulario que no tiene límite, porque cada palabra nueva, cada nombre propio y cada error de ortografía agregan segmentos. En el otro extremo están los segmentadores de los modelos de lenguaje modernos, que tienen un vocabulario fijo de subpalabras y representan cualquier texto como una secuencia de elementos de ese vocabulario. El siguiente código carga el segmentador del modelo <a href="https://huggingface.co/guillermoruiz/bilmaLAT">bilmaLAT</a>, entrenado con publicaciones en español de América Latina, y lo aplica al texto:</p>
-<div id="e17ed480" class="cell" data-execution_count="11">
+<div id="fb79f5c6" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>bilmaLAT <span class="op">=</span> AutoTokenizer.from_pretrained(<span class="st">'guillermoruiz/bilmaLAT'</span>)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>codigo <span class="op">=</span> bilmaLAT(txt)[<span class="st">'input_ids'</span>]</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>pp(codigo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -537,14 +537,14 @@ window.Quarto = {
 </div>
 </div>
 <p>Cada número es el índice de un segmento en un vocabulario de <span class="math inline">\(30{,}000\)</span> elementos. Algunos segmentos son palabras completas y otros son partes de una palabra, y el método <code>decode</code> recupera el texto a partir de los índices:</p>
-<div id="54ade94c" class="cell" data-execution_count="13">
+<div id="7ce44bee" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>bilmaLAT.decode(codigo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="13">
 <pre><code>'[CLS] buenos días, bienvenidos al curso de Procesamiento de Lenguaje Natural. [SEP]'</code></pre>
 </div>
 </div>
 <p>El segmentador agregó la marca <code>[CLS]</code> al inicio y <code>[SEP]</code> al final, que los modelos de lenguaje usan para delimitar la secuencia. La ventaja del vocabulario fijo se ve con una palabra que no está en él, como <code>buenox</code>, porque en lugar de un segmento desconocido el segmentador la parte en piezas que sí conoce, de manera que <code>buenos días</code> produce <span class="math inline">\(4\)</span> índices y <code>buenox días</code> produce <span class="math inline">\(5\)</span>, como se muestra a continuación:</p>
-<div id="8b82c8ae" class="cell" data-execution_count="15">
+<div id="725b7412" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>bilmaLAT.convert_ids_to_tokens(bilmaLAT(<span class="st">'buenox días'</span>)[<span class="st">'input_ids'</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="15">
 <pre><code>['[CLS]', 'bueno', '##x', 'días', '[SEP]']</code></pre>
@@ -554,17 +554,17 @@ window.Quarto = {
 <section id="sec-texto-vocabulario" class="level2" data-number="18.3">
 <h2 data-number="18.3" class="anchored" data-anchor-id="sec-texto-vocabulario"><span class="header-section-number">18.3</span> Crecimiento del Vocabulario</h2>
 <p>El tamaño del vocabulario determina el número de variables de la representación, así que conviene saber cómo crece con la cantidad de texto que se lee. Para medirlo se usa un conjunto de publicaciones en español del proyecto <a href="https://github.com/INGEOTEC/dialectid">dialectid</a>, que se descarga con la función <code>load_dataset</code>:</p>
-<div id="32995a19" class="cell" data-execution_count="16">
+<div id="c092616d" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>dataset <span class="op">=</span> load_dataset(lang<span class="op">=</span><span class="st">'es'</span>, dataset<span class="op">=</span><span class="st">'dev'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>El conjunto tiene <span class="math inline">\(101{,}409\)</span> publicaciones, cada una guardada en un diccionario con la llave <code>text</code>. Las publicaciones ya vienen anonimizadas, pues los usuarios mencionados se sustituyen por <code>_usr</code> y las ligas por <code>_url</code>. El siguiente código segmenta todo el conjunto con los tres segmentadores, de palabras, de gramas de caracteres y de bilmaLAT:</p>
-<div id="f7cce307" class="cell" data-execution_count="18">
+<div id="8a550bcf" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>seg_palabras <span class="op">=</span> [palabras.tokenize(x) <span class="cf">for</span> x <span class="kw">in</span> dataset]</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>seg_qgramas <span class="op">=</span> [qgramas.tokenize(x) <span class="cf">for</span> x <span class="kw">in</span> dataset]</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>seg_bilma <span class="op">=</span> [bilmaLAT(x[<span class="st">'text'</span>])[<span class="st">'input_ids'</span>] <span class="cf">for</span> x <span class="kw">in</span> dataset]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La función <code>dinamica_vocabulario</code> recorre las publicaciones segmentadas, actualiza el vocabulario con los segmentos de cada una y guarda el número acumulado de segmentos leídos junto con el tamaño del vocabulario en ese momento:</p>
-<div id="33f0be8e" class="cell" data-execution_count="19">
+<div id="838d399d" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dinamica_vocabulario(segmentos, tipo):</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    voc <span class="op">=</span> <span class="bu">set</span>()</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> []</span>
@@ -603,7 +603,7 @@ Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos
 </div>
 </div>
 <p>La ley de Herdan describe este crecimiento como <span class="math inline">\(\mid V \mid = k N^{\beta}\)</span>, donde <span class="math inline">\(\mid V \mid\)</span> es el tamaño del vocabulario, <span class="math inline">\(N\)</span> el número de segmentos leídos, y <span class="math inline">\(k\)</span> y <span class="math inline">\(\beta\)</span> son parámetros. Al tomar logaritmos se obtiene <span class="math inline">\(\log \mid V \mid = \log k + \beta \log N\)</span>, que es un modelo lineal, por lo que <span class="math inline">\(\beta\)</span> se estima con una regresión lineal de mínimos cuadrados como las de <a href="03Regresion.html#sec-regresion-ols" class="quarto-xref"><span>Sección 3.3</span></a>:</p>
-<div id="9a29df3a" class="cell" data-execution_count="21">
+<div id="24f1d92a" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>herdan <span class="op">=</span> {tipo: np.polyfit(np.log(d.Segmentos), np.log(d.Vocabulario), <span class="dv">1</span>)[<span class="dv">0</span>]</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>          <span class="cf">for</span> tipo, d <span class="kw">in</span> vocabulario.groupby(<span class="st">'Tipo'</span>)}</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -620,7 +620,7 @@ Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos
 \mathbb P(w_i \mid w_{i-1}) = \frac{c(w_{i-1}, w_i)}{c(w_{i-1})},
 \tag{18.1}\]</span></span></p>
 <p>donde <span class="math inline">\(c(w_{i-1}, w_i)\)</span> es el número de veces que aparece la secuencia de los dos segmentos y <span class="math inline">\(c(w_{i-1})\)</span> el número de veces que aparece la historia. El siguiente código cuenta esas frecuencias en el conjunto segmentado con bilmaLAT, guarda el vocabulario en <code>voc</code> y une los índices de cada ventana con el carácter <code>|</code>:</p>
-<div id="813bde95" class="cell" data-execution_count="23">
+<div id="f0189730" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">2</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>voc <span class="op">=</span> Counter()</span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>sentence <span class="op">=</span> Counter()</span>
@@ -633,7 +633,7 @@ Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos
 <span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> lst <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N <span class="op">-</span> <span class="dv">1</span>)])])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Los diez bigramas más frecuentes muestran que el modelo aprende tanto las marcas propias de las publicaciones, como las menciones y ligas al principio o al final, como las combinaciones más comunes del español:</p>
-<div id="dcbd2350" class="cell" data-execution_count="24">
+<div id="7628ca45" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>pp([bilmaLAT.decode(<span class="bu">list</span>(<span class="bu">map</span>(<span class="bu">int</span>, k.split(<span class="st">'|'</span>))))</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k, v <span class="kw">in</span> sentence.most_common(<span class="dv">10</span>)])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -646,7 +646,7 @@ Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos
 \mathbb P(w_i \mid w_{i-1}) = \frac{c(w_{i-1}, w_i) + k}{c(w_{i-1}) + k \mid V \mid},
 \]</span></p>
 <p>donde el término <span class="math inline">\(k \mid V \mid\)</span> del denominador hace que las probabilidades de todos los segmentos posibles sigan sumando uno. La función <code>prob</code> implementa esta ecuación para un texto de dos segmentos:</p>
-<div id="5f4659dd" class="cell" data-execution_count="26">
+<div id="c592eaa1" class="cell" data-execution_count="26">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> prob(txt, k<span class="op">=</span><span class="fl">0.01</span>):</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    code <span class="op">=</span> bilmaLAT(txt)[<span class="st">'input_ids'</span>][<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    num <span class="op">=</span> sentence[<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, code))] <span class="op">+</span> k</span>
@@ -659,7 +659,7 @@ Figura&nbsp;18.1: Tamaño del vocabulario contra el número de segmentos leídos
 </div>
 </div>
 <p>Con el suavizado la probabilidad de <code>buenos días</code> es <span class="math inline">\(0.1708\)</span>, menor que sin suavizado porque una parte de la masa de probabilidad se reparte entre las parejas que no se observaron, y la de <code>buenox</code> es <span class="math inline">\(7.77 \times 10^{-6}\)</span>, pequeña pero distinta de cero. Para una secuencia de cualquier longitud se recorre el texto con una ventana de tamaño <span class="math inline">\(N\)</span> y se multiplican las probabilidades. Como el producto de muchos números menores que uno se vuelve tan pequeño que la computadora lo redondea a cero, en su lugar se suma el logaritmo de cada probabilidad, y para comparar textos de distinta longitud se divide entre el número de segmentos. La función <code>log_prob</code> hace este cálculo:</p>
-<div id="2bdf10d8" class="cell" data-execution_count="28">
+<div id="58a6664e" class="cell" data-execution_count="28">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> log_prob(tokens, k<span class="op">=</span><span class="dv">1</span>, average<span class="op">=</span><span class="va">True</span>):</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    acc <span class="op">=</span> <span class="dv">0</span></span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> code <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N)]):</span>
@@ -717,7 +717,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <section id="sec-texto-delitos" class="level3" data-number="18.5.1">
 <h3 data-number="18.5.1" class="anchored" data-anchor-id="sec-texto-delitos"><span class="header-section-number">18.5.1</span> El Corpus Delitos</h3>
 <p>El corpus <a href="https://ingeotec.github.io/Delitos">Delitos</a>, cuya ficha está en <a href="21ConjuntosDatos.html#sec-datos-delitos" class="quarto-xref"><span>Sección B.3.1</span></a>, reúne publicaciones en español de una red social etiquetadas por tres personas. Una publicación es positiva cuando se puede contestar la pregunta “¿cuál es el delito?”, describe un hecho, su objetivo es el delito y no se trata de un accidente, de manera que una opinión sobre la inseguridad es negativa. El siguiente código descarga el corpus a la carpeta de datos de <code>encexp</code>, lo descomprime con su clave y lee los conjuntos de entrenamiento y de prueba:</p>
-<div id="aec7cdc1" class="cell" data-execution_count="32">
+<div id="3f943371" class="cell" data-execution_count="32">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>archivo <span class="op">=</span> join(MODELS, <span class="st">'delitos.zip'</span>)</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> isfile(archivo):</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    Download(<span class="st">'https://github.com/INGEOTEC/Delitos/releases/download/Datos/delitos.zip'</span>,</span>
@@ -734,7 +734,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <section id="sec-texto-clasificador-lm" class="level3" data-number="18.5.2">
 <h3 data-number="18.5.2" class="anchored" data-anchor-id="sec-texto-clasificador-lm"><span class="header-section-number">18.5.2</span> Clasificador con Modelos de Lenguaje</h3>
 <p>El modelo de lenguaje de <a href="#sec-texto-modelo-lenguaje" class="quarto-xref"><span>Sección 18.4</span></a> da directamente un clasificador, porque basta con estimar un modelo con los textos de cada clase y asignar a un texto nuevo la clase cuyo modelo le da la mayor probabilidad, que es la regla de <a href="05Teoria_Decision.html" class="quarto-xref"><span>Capítulo 5</span></a> con probabilidades a priori iguales. La clase <code>Modelo</code> reúne el conteo de frecuencias y el logaritmo de la probabilidad, y recibe el segmentador como argumento:</p>
-<div id="8db45653" class="cell" data-execution_count="34">
+<div id="bbdf1116" class="cell" data-execution_count="34">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ventanas(tokens, n):</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [<span class="st">'|'</span>.join(<span class="bu">map</span>(<span class="bu">str</span>, lst)) <span class="cf">for</span> lst <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>[tokens[i:] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n)])]</span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -763,7 +763,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <span id="cb30-26"><a href="#cb30-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> np.<span class="bu">sum</span>(np.log(num)) <span class="op">-</span> np.<span class="bu">sum</span>(np.log(den))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La clase <code>ClModelo</code> estima un <code>Modelo</code> por clase y predice la clase con el mayor logaritmo de la probabilidad. El siguiente código la entrena y mide su macro-recall en prueba con <code>macro_recall</code> de CompStats, que además estima el error estándar por bootstrap y guarda las predicciones para comparar con otros clasificadores:</p>
-<div id="560e552c" class="cell" data-execution_count="35">
+<div id="cd230012" class="cell" data-execution_count="35">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span></span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ClModelo:</span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    segmentador: <span class="bu">object</span></span>
@@ -792,7 +792,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <section id="sec-texto-bolsa-palabras" class="level3" data-number="18.5.3">
 <h3 data-number="18.5.3" class="anchored" data-anchor-id="sec-texto-bolsa-palabras"><span class="header-section-number">18.5.3</span> Bolsa de Palabras</h3>
 <p>La bolsa de palabras representa un texto con un vector que tiene una componente por cada segmento del vocabulario, cuyo valor es distinto de cero solo cuando el segmento aparece en el texto. La clase <code>BoWT</code> de EvoMSA <span class="citation" data-cites="EvoMSA">(<a href="19Referencias.html#ref-EvoMSA" role="doc-biblioref">Graff et&nbsp;al. 2020</a>)</span> implementa una bolsa de palabras ya estimada para español, que segmenta con <code>TextModel</code> de <a href="#sec-texto-segmentacion" class="quarto-xref"><span>Sección 18.2</span></a> como se muestra con la palabra <em>casa</em>:</p>
-<div id="a17cdc6e" class="cell" data-execution_count="37">
+<div id="898a1442" class="cell" data-execution_count="37">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>bow <span class="op">=</span> BoWT(lang<span class="op">=</span><span class="st">'es'</span>)</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>pp(bow.bow.tokenize(<span class="st">'casa'</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -801,7 +801,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 </div>
 </div>
 <p>La representación combina la palabra con gramas de caracteres, y el peso de cada componente es su TF-IDF, que crece con la frecuencia del segmento en el texto y decrece con el número de textos en que aparece. Cada vector tiene <span class="math inline">\(131{,}072\)</span> componentes y norma uno, así que el producto punto entre dos vectores es su similitud coseno:</p>
-<div id="bbd02776" class="cell" data-execution_count="39">
+<div id="107f5c2b" class="cell" data-execution_count="39">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>casa, hogar, manzana <span class="op">=</span> [bow.transform([w]) <span class="cf">for</span> w <span class="kw">in</span> [<span class="st">'casa'</span>, <span class="st">'hogar'</span>, <span class="st">'manzana'</span>]]</span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>pp((<span class="bu">round</span>(<span class="bu">float</span>((casa <span class="op">@</span> hogar.T).toarray()[<span class="dv">0</span>, <span class="dv">0</span>]), <span class="dv">4</span>),</span>
 <span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">round</span>(<span class="bu">float</span>((casa <span class="op">@</span> manzana.T).toarray()[<span class="dv">0</span>, <span class="dv">0</span>]), <span class="dv">4</span>)))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -810,7 +810,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 </div>
 </div>
 <p>La similitud entre <em>casa</em> y <em>hogar</em> es cero porque no comparten ningún segmento, aunque signifiquen casi lo mismo, mientras que <em>casa</em> y <em>manzana</em> tienen una similitud distinta de cero porque comparten <code>q:a~</code>, de manera que la bolsa de palabras mide el parecido léxico. Para clasificar se encadena con una máquina de soporte vectorial lineal (<a href="08Lineal.html#sec-svm" class="quarto-xref"><span>Sección 8.3</span></a>), con pesos que compensan el desbalance de las clases:</p>
-<div id="3b320e9b" class="cell" data-execution_count="41">
+<div id="553a2659" class="cell" data-execution_count="41">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>cl_bow <span class="op">=</span> make_pipeline(BoWT(lang<span class="op">=</span><span class="st">'es'</span>),</span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>                       LinearSVC(class_weight<span class="op">=</span><span class="st">'balanced'</span>, dual<span class="op">=</span><span class="st">'auto'</span>)).fit(D, y)</span>
 <span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> perf(cl_bow.predict(Dtest), name<span class="op">=</span><span class="st">'Bolsa de palabras'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -820,7 +820,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <section id="sec-texto-vectores" class="level3" data-number="18.5.4">
 <h3 data-number="18.5.4" class="anchored" data-anchor-id="sec-texto-vectores"><span class="header-section-number">18.5.4</span> Vectores de Palabras</h3>
 <p>Los vectores de palabras asignan a cada palabra un vector denso, aprendido de manera que las palabras que aparecen en contextos parecidos tengan vectores parecidos. El modelo <code>es_core_news_lg</code> de spaCy trae vectores de este tipo para español, y el siguiente código lo carga y calcula las similitudes de <em>casa</em> con <em>hogar</em> y <em>manzana</em>:</p>
-<div id="adcfb073" class="cell" data-execution_count="43">
+<div id="3c158054" class="cell" data-execution_count="43">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>pln <span class="op">=</span> spacy.load(<span class="st">'es_core_news_lg'</span>,</span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>                 disable<span class="op">=</span>[<span class="st">'tok2vec'</span>, <span class="st">'morphologizer'</span>, <span class="st">'parser'</span>,</span>
 <span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>                          <span class="st">'attribute_ruler'</span>, <span class="st">'lemmatizer'</span>, <span class="st">'ner'</span>])</span>
@@ -831,7 +831,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 </div>
 </div>
 <p>La similitud entre <em>casa</em> y <em>hogar</em> es <span class="math inline">\(0.6238\)</span>, mayor que la de <em>casa</em> y <em>manzana</em>, que es <span class="math inline">\(0.3444\)</span>. Para representar un texto completo se suman los vectores normalizados de sus palabras que están en el vocabulario y el resultado se normaliza, lo que hace la clase <code>spaCyTransform</code>, que sigue la interfaz de scikit-learn para encadenarse con el mismo clasificador lineal:</p>
-<div id="bf77db19" class="cell" data-execution_count="45">
+<div id="9489a89d" class="cell" data-execution_count="45">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span></span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> spaCyTransform:</span>
 <span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>    pln: <span class="bu">object</span></span>
@@ -859,7 +859,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <h2 data-number="18.6" class="anchored" data-anchor-id="sec-texto-codificador"><span class="header-section-number">18.6</span> Un Modelo de Lenguaje como Codificador</h2>
 <p>Un modelo de lenguaje moderno es una red neuronal (<a href="12Redes.html" class="quarto-xref"><span>Capítulo 12</span></a>) entrenada para predecir segmentos con enormes cantidades de texto, y usado como codificador recibe un texto completo y regresa un vector que depende del contexto y del orden de las palabras. El libro ya usó vectores de este tipo en la matriz de instrumentos jurídicos de <a href="21ConjuntosDatos.html#sec-datos-instrumentos" class="quarto-xref"><span>Sección B.2</span></a>, y aquí se usa el modelo más pequeño de la misma familia, <a href="https://huggingface.co/Qwen/Qwen3-Embedding-0.6B">Qwen3-Embedding-0.6B</a> <span class="citation" data-cites="zhang2025qwen3embedding">(<a href="19Referencias.html#ref-zhang2025qwen3embedding" role="doc-biblioref">Zhang et&nbsp;al. 2025</a>)</span>.</p>
 <p>Como calcular estos vectores es lento sin una tarjeta gráfica, se calcularon una sola vez en un equipo que la tiene con el script <code>scripts/datos/delitos_qwen.py</code>, cuya parte esencial es el siguiente código, que no se ejecuta al construir el libro:</p>
-<div id="93ce78c3" class="cell" data-execution_count="47">
+<div id="514c4882" class="cell" data-execution_count="47">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> pipeline</span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>pipe <span class="op">=</span> pipeline(<span class="st">'feature-extraction'</span>, model<span class="op">=</span><span class="st">'Qwen/Qwen3-Embedding-0.6B'</span>,</span>
@@ -871,7 +871,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.stack([s[<span class="dv">0</span>][<span class="op">-</span><span class="dv">1</span>].<span class="bu">float</span>().cpu().numpy() <span class="cf">for</span> s <span class="kw">in</span> salidas])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>El vector de un texto es el estado del último segmento (<code>s[0][-1]</code>), porque el modelo procesa los segmentos de izquierda a derecha y solo el último ha visto el texto completo. En cada lote los textos cortos se rellenan hasta igualar al más largo, y el relleno va a la izquierda para que la última posición sea el último segmento real del texto. El archivo publicado tiene la partición, el índice y las componentes del vector de cada publicación:</p>
-<div id="bf10315a" class="cell" data-execution_count="48">
+<div id="581529fb" class="cell" data-execution_count="48">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>qwen <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/delitos_qwen3_embedding.csv.gz'</span>)</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>columnas <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> qwen.columns <span class="cf">if</span> c.startswith(<span class="st">'v'</span>)]</span>
 <span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -888,7 +888,7 @@ Figura&nbsp;18.2: Distribución del promedio del logaritmo de la probabilidad de
 <span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> perf(cl_qwen.predict(X_qwen_test), name<span class="op">=</span><span class="st">'Qwen'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Cada vector tiene <span class="math inline">\(1{,}024\)</span> componentes y, al ordenar por índice, los renglones quedan en el mismo orden que <code>D</code> y <code>Dtest</code>. El macro-recall del clasificador lineal con estos vectores es <span class="math inline">\(0.8621\)</span>. La diferencia entre parecido léxico y parecido de significado se ve al buscar, con cada representación, la publicación de <code>D</code> más parecida a una publicación de referencia:</p>
-<div id="18da742f" class="cell" data-execution_count="50">
+<div id="6e191d2a" class="cell" data-execution_count="50">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>ref <span class="op">=</span> <span class="dv">227</span></span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>X_bow <span class="op">=</span> bow.transform(D)</span>
 <span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>X_spacy <span class="op">=</span> spaCyTransform(pln).transform(D)</span>
@@ -966,7 +966,7 @@ Tabla&nbsp;18.1: Macro-recall y error estándar de los cuatro clasificadores en 
 <section id="sec-texto-entidades" class="level2" data-number="18.7">
 <h2 data-number="18.7" class="anchored" data-anchor-id="sec-texto-entidades"><span class="header-section-number">18.7</span> Entidades Nombradas</h2>
 <p>Una entidad nombrada es un segmento de texto que se refiere a algo identificable con un nombre propio, como una persona, un lugar o una organización, y reconocerlas permite saber, por ejemplo, en qué colonias se concentran los reportes ciudadanos sin leerlos uno por uno. El modelo <code>es_core_news_lg</code> incluye un reconocedor, que el siguiente código carga solo con ese componente:</p>
-<div id="d9d6567d" class="cell" data-execution_count="53">
+<div id="20bb0954" class="cell" data-execution_count="53">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>ner <span class="op">=</span> spacy.load(<span class="st">'es_core_news_lg'</span>,</span>
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>                 exclude<span class="op">=</span>[<span class="st">'tok2vec'</span>, <span class="st">'morphologizer'</span>, <span class="st">'parser'</span>, <span class="st">'senter'</span>,</span>
 <span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>                          <span class="st">'attribute_ruler'</span>, <span class="st">'lemmatizer'</span>])</span>
@@ -976,7 +976,7 @@ Tabla&nbsp;18.1: Macro-recall y error estándar de los cuatro clasificadores en 
 </div>
 </div>
 <p>Los tipos son lugares (<code>LOC</code>), organizaciones (<code>ORG</code>), personas (<code>PER</code>) y otras entidades (<code>MISC</code>), y el atributo <code>ents</code> de un texto procesado tiene las entidades encontradas, con su texto en <code>text</code> y su tipo en <code>label_</code>:</p>
-<div id="06bf056d" class="cell" data-execution_count="54">
+<div id="68fb3bbd" class="cell" data-execution_count="54">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>ejemplos <span class="op">=</span> [<span class="st">'esperando el uber en la colonia Roma'</span>,</span>
 <span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>            <span class="st">'estoy en el Angel de la Independencia buscando que comer'</span>,</span>
 <span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">'estoy en el angel de la independencia buscando que comer'</span>]</span>
@@ -987,7 +987,7 @@ Tabla&nbsp;18.1: Macro-recall y error estándar de los cuatro clasificadores en 
 </div>
 </div>
 <p>El reconocedor le asigna a “uber” la etiqueta PER y al “Angel de la Independencia” la etiqueta MISC, aunque el primero es una empresa y el segundo un lugar, y en la frase en minúsculas encuentra <span class="math inline">\(0\)</span> entidades. El modelo se entrenó con texto formal, en el que las mayúsculas marcan los nombres propios, y en las redes sociales esa pista falla con frecuencia. El siguiente código cuenta las entidades de cada tipo en las publicaciones de entrenamiento:</p>
-<div id="3023ab1d" class="cell" data-execution_count="56">
+<div id="75625376" class="cell" data-execution_count="56">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>entidades <span class="op">=</span> Counter()</span>
 <span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>lugares <span class="op">=</span> Counter()</span>
 <span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> doc <span class="kw">in</span> ner.pipe([x[<span class="st">'text'</span>] <span class="cf">for</span> x <span class="kw">in</span> D]):</span>
@@ -1049,69 +1049,69 @@ Tabla&nbsp;18.2: Número de entidades de cada tipo en las publicaciones de entre
 <p>Los clasificadores anteriores necesitan ejemplos etiquetados por personas, que son caros de conseguir. Un modelo de lenguaje generativo permite darle la regla de etiquetado y un texto en una instrucción, llamada <em>prompt</em>, y pedirle la etiqueta sin mostrarle ningún ejemplo. Este uso se llama modelo como juez (<em>LLM-as-a-Judge</em>), es común para evaluar las respuestas de otros modelos <span class="citation" data-cites="zheng2023judging">(<a href="19Referencias.html#ref-zheng2023judging" role="doc-biblioref">Zheng et&nbsp;al. 2023</a>)</span> y se usa cada vez más para codificar texto, y para un análisis de política la pregunta es si sus etiquetas son una medición confiable.</p>
 <section id="sec-texto-juez-prompts" class="level3" data-number="18.8.1">
 <h3 data-number="18.8.1" class="anchored" data-anchor-id="sec-texto-juez-prompts"><span class="header-section-number">18.8.1</span> El Juez y sus Prompts</h3>
-<p>Se usaron como jueces tres modelos de la familia Qwen3.5, de 0.8, 2 y 4 mil millones de parámetros, cada uno con tres prompts que aplican la misma regla con distinta redacción. La generación es determinista, de manera que las diferencias entre las respuestas de un juez vienen solo de la redacción del prompt. El cálculo se hizo en un equipo con tarjeta gráfica con <code>scripts/datos/delitos_juez.py</code>, y el siguiente código, que no se ejecuta al construir el libro, muestra los prompts, la llamada al modelo y la extracción del veredicto:</p>
-<div id="c71f7768" class="cell" data-execution_count="59">
+<p>Se usaron como jueces tres modelos de la familia Qwen3.5, de 0.8, 2 y 4 mil millones de parámetros, cada uno con tres prompts que son el mismo texto con sus incisos en distinto orden. El prompt 1 describe la regla, presenta el mensaje, da los criterios con el inciso <code>delito</code> antes del inciso <code>no_delito</code> y pide una línea de formato <code>Veredicto: [delito o no_delito]</code>, el prompt 2 invierte el orden de los dos incisos de los criterios y el prompt 3 además invierte las dos opciones de la línea de formato, de manera que los tres piden exactamente lo mismo. Como la generación es determinista, las diferencias entre las respuestas de un juez vienen solo del orden de los incisos. El cálculo se hizo en un equipo con tarjeta gráfica con <code>scripts/datos/delitos_juez.py</code>, y el siguiente código, que no se ejecuta al construir el libro, muestra los prompts, la llamada al modelo y la extracción del veredicto:</p>
+<div id="53d079fa" class="cell" data-execution_count="59">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
 <span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> GenerationConfig, pipeline</span>
 <span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>PROMPTS <span class="op">=</span> (</span>
-<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Regla</span></span>
-<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Vas a clasificar un mensaje de una red social según la siguiente regla. "</span></span>
-<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Un mensaje reporta un delito cuando se cumplen las cuatro condiciones: "</span></span>
-<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"se puede contestar la pregunta </span><span class="ch">\"</span><span class="st">¿cuál es el delito?</span><span class="ch">\"</span><span class="st">, el mensaje "</span></span>
-<span id="cb50-9"><a href="#cb50-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"describe un hecho, el objetivo del mensaje es el delito (no es una "</span></span>
-<span id="cb50-10"><a href="#cb50-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"opinión ni usa el delito para comunicar otro evento) y no se trata de "</span></span>
-<span id="cb50-11"><a href="#cb50-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"un accidente. Si falta cualquiera de ellas, el mensaje no reporta un "</span></span>
-<span id="cb50-12"><a href="#cb50-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"delito.</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb50-13"><a href="#cb50-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Aplica la regla al siguiente mensaje.</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb50-14"><a href="#cb50-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mensaje: </span><span class="sc">{mensaje}</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb50-15"><a href="#cb50-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Responde en dos líneas. En la primera, justifica tu decisión con una "</span></span>
-<span id="cb50-16"><a href="#cb50-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"oración breve. En la segunda, escribe exactamente </span><span class="ch">\"</span><span class="st">Veredicto: delito</span><span class="ch">\"</span><span class="st"> "</span></span>
-<span id="cb50-17"><a href="#cb50-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"o </span><span class="ch">\"</span><span class="st">Veredicto: no_delito</span><span class="ch">\"</span><span class="st">."</span>,</span>
-<span id="cb50-18"><a href="#cb50-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Pregunta</span></span>
-<span id="cb50-19"><a href="#cb50-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Lee el siguiente mensaje de una red social y contesta primero, en una "</span></span>
-<span id="cb50-20"><a href="#cb50-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"oración breve, la pregunta </span><span class="ch">\"</span><span class="st">¿cuál es el delito que el mensaje reporta "</span></span>
-<span id="cb50-21"><a href="#cb50-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"como un hecho?</span><span class="ch">\"</span><span class="st">. El veredicto es no_delito cuando la pregunta no tiene "</span></span>
-<span id="cb50-22"><a href="#cb50-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"respuesta, cuando el mensaje es una opinión, cuando el delito sólo "</span></span>
-<span id="cb50-23"><a href="#cb50-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"acompaña a otra noticia o cuando lo ocurrido fue un accidente. En "</span></span>
-<span id="cb50-24"><a href="#cb50-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"cualquier otro caso el veredicto es delito.</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb50-25"><a href="#cb50-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mensaje: </span><span class="sc">{mensaje}</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb50-26"><a href="#cb50-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Responde en dos líneas. En la primera, contesta la pregunta con una "</span></span>
-<span id="cb50-27"><a href="#cb50-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"oración breve. En la segunda, escribe exactamente </span><span class="ch">\"</span><span class="st">Veredicto: delito</span><span class="ch">\"</span><span class="st"> "</span></span>
-<span id="cb50-28"><a href="#cb50-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"o </span><span class="ch">\"</span><span class="st">Veredicto: no_delito</span><span class="ch">\"</span><span class="st">."</span>,</span>
-<span id="cb50-29"><a href="#cb50-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Rol</span></span>
-<span id="cb50-30"><a href="#cb50-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Eres analista de una secretaría de seguridad pública y tu trabajo es "</span></span>
-<span id="cb50-31"><a href="#cb50-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"separar los mensajes de redes sociales que reportan un hecho delictivo "</span></span>
-<span id="cb50-32"><a href="#cb50-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"de los demás. Un mensaje es un reporte cuando se puede decir cuál es el "</span></span>
-<span id="cb50-33"><a href="#cb50-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"delito, cuenta un hecho, su propósito es informar sobre ese delito (no "</span></span>
-<span id="cb50-34"><a href="#cb50-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"es una opinión ni lo usa para hablar de otro evento) y no describe un "</span></span>
-<span id="cb50-35"><a href="#cb50-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">"accidente. Si falta cualquiera de estas condiciones, el mensaje no es un "</span></span>
-<span id="cb50-36"><a href="#cb50-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">"reporte.</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb50-37"><a href="#cb50-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mensaje: </span><span class="sc">{mensaje}</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb50-38"><a href="#cb50-38" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Responde en dos líneas. En la primera, explica tu decisión con una "</span></span>
-<span id="cb50-39"><a href="#cb50-39" aria-hidden="true" tabindex="-1"></a>    <span class="st">"oración breve. En la segunda, escribe exactamente </span><span class="ch">\"</span><span class="st">Veredicto: delito</span><span class="ch">\"</span><span class="st"> "</span></span>
-<span id="cb50-40"><a href="#cb50-40" aria-hidden="true" tabindex="-1"></a>    <span class="st">"o </span><span class="ch">\"</span><span class="st">Veredicto: no_delito</span><span class="ch">\"</span><span class="st">."</span>,</span>
-<span id="cb50-41"><a href="#cb50-41" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb50-42"><a href="#cb50-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb50-43"><a href="#cb50-43" aria-hidden="true" tabindex="-1"></a>PATRON_VEREDICTO <span class="op">=</span> re.<span class="bu">compile</span>(</span>
-<span id="cb50-44"><a href="#cb50-44" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"</span><span class="fu">(?i)</span><span class="dv">\b</span><span class="vs">veredicto</span><span class="dv">\s</span><span class="op">*</span><span class="ch">\*</span><span class="op">*</span><span class="dv">\s</span><span class="op">*</span>(?:<span class="vs">es</span><span class="dv">\b\s</span><span class="op">*</span>)<span class="op">?</span><span class="vs">:</span><span class="op">?</span><span class="dv">\s</span><span class="op">*</span><span class="pp">[</span><span class="ch">\*\[\"</span><span class="pp">'`</span><span class="dv">\s</span><span class="pp">]</span><span class="op">*</span><span class="vs">"</span></span>
-<span id="cb50-45"><a href="#cb50-45" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"</span><span class="kw">(</span><span class="vs">no</span><span class="pp">[</span><span class="dv">\s</span><span class="pp">_-]</span><span class="op">*</span><span class="vs">delito</span><span class="cf">|</span><span class="vs">delito</span><span class="kw">)</span><span class="dv">\b</span><span class="vs">"</span>)</span>
-<span id="cb50-46"><a href="#cb50-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb50-47"><a href="#cb50-47" aria-hidden="true" tabindex="-1"></a>pipe <span class="op">=</span> pipeline(<span class="st">'text-generation'</span>, model<span class="op">=</span><span class="st">'Qwen/Qwen3.5-4B'</span>,</span>
-<span id="cb50-48"><a href="#cb50-48" aria-hidden="true" tabindex="-1"></a>                device_map<span class="op">=</span><span class="st">'auto'</span>, dtype<span class="op">=</span><span class="st">'auto'</span>)</span>
-<span id="cb50-49"><a href="#cb50-49" aria-hidden="true" tabindex="-1"></a>pipe.tokenizer.padding_side <span class="op">=</span> <span class="st">'left'</span></span>
-<span id="cb50-50"><a href="#cb50-50" aria-hidden="true" tabindex="-1"></a>cfg <span class="op">=</span> GenerationConfig.from_pretrained(<span class="st">'Qwen/Qwen3.5-4B'</span>)</span>
-<span id="cb50-51"><a href="#cb50-51" aria-hidden="true" tabindex="-1"></a>cfg.do_sample <span class="op">=</span> <span class="va">False</span></span>
-<span id="cb50-52"><a href="#cb50-52" aria-hidden="true" tabindex="-1"></a>cfg.max_new_tokens <span class="op">=</span> <span class="dv">64</span></span>
-<span id="cb50-53"><a href="#cb50-53" aria-hidden="true" tabindex="-1"></a>entradas <span class="op">=</span> [[<span class="bu">dict</span>(role<span class="op">=</span><span class="st">'user'</span>, content<span class="op">=</span>PROMPTS[<span class="dv">0</span>].<span class="bu">format</span>(mensaje<span class="op">=</span>x[<span class="st">'text'</span>]))]</span>
-<span id="cb50-54"><a href="#cb50-54" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> x <span class="kw">in</span> D <span class="op">+</span> Dtest]</span>
-<span id="cb50-55"><a href="#cb50-55" aria-hidden="true" tabindex="-1"></a>salidas <span class="op">=</span> pipe(entradas, generation_config<span class="op">=</span>cfg,</span>
-<span id="cb50-56"><a href="#cb50-56" aria-hidden="true" tabindex="-1"></a>               tokenizer_encode_kwargs<span class="op">=</span><span class="bu">dict</span>(enable_thinking<span class="op">=</span><span class="va">False</span>))</span>
-<span id="cb50-57"><a href="#cb50-57" aria-hidden="true" tabindex="-1"></a>respuestas <span class="op">=</span> [s[<span class="dv">0</span>][<span class="st">'generated_text'</span>][<span class="op">-</span><span class="dv">1</span>][<span class="st">'content'</span>] <span class="cf">for</span> s <span class="kw">in</span> salidas]</span>
-<span id="cb50-58"><a href="#cb50-58" aria-hidden="true" tabindex="-1"></a>veredictos <span class="op">=</span> [PATRON_VEREDICTO.findall(r) <span class="cf">for</span> r <span class="kw">in</span> respuestas]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>CABECERA <span class="op">=</span> (</span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Eres un evaluador. Tu tarea es determinar si el siguiente mensaje de una "</span></span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"red social reporta un delito.</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Un mensaje reporta un delito cuando cumple las cuatro condiciones "</span></span>
+<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"siguientes:</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb50-9"><a href="#cb50-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. Se puede contestar la pregunta </span><span class="ch">\"</span><span class="st">¿cuál es el delito?</span><span class="ch">\"</span><span class="st">.</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb50-10"><a href="#cb50-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. El mensaje describe un hecho.</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb50-11"><a href="#cb50-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. El objetivo del mensaje es el delito, es decir, no es una opinión ni usa "</span></span>
+<span id="cb50-12"><a href="#cb50-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"el delito para comunicar otro evento.</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb50-13"><a href="#cb50-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"4. No se trata de un accidente.</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb50-14"><a href="#cb50-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Entrada</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb50-15"><a href="#cb50-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mensaje: </span><span class="sc">{mensaje}</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb50-16"><a href="#cb50-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Criterios</span><span class="ch">\n\n</span><span class="st">"</span>)</span>
+<span id="cb50-17"><a href="#cb50-17" aria-hidden="true" tabindex="-1"></a>INCISO_DELITO <span class="op">=</span> <span class="st">"delito: El mensaje cumple las cuatro condiciones.</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb50-18"><a href="#cb50-18" aria-hidden="true" tabindex="-1"></a>INCISO_NO_DELITO <span class="op">=</span> (</span>
+<span id="cb50-19"><a href="#cb50-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"no_delito: El mensaje no cumple alguna de las condiciones, es decir:</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb50-20"><a href="#cb50-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"• no se puede decir cuál es el delito,</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb50-21"><a href="#cb50-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"• es una opinión y no un hecho,</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb50-22"><a href="#cb50-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"• usa el delito para comunicar otro evento,</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb50-23"><a href="#cb50-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"• describe un accidente.</span><span class="ch">\n\n</span><span class="st">"</span>)</span>
+<span id="cb50-24"><a href="#cb50-24" aria-hidden="true" tabindex="-1"></a>FORMATO <span class="op">=</span> <span class="st">"Formato de salida</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb50-25"><a href="#cb50-25" aria-hidden="true" tabindex="-1"></a>VEREDICTO <span class="op">=</span> <span class="st">"Veredicto: [</span><span class="sc">{}</span><span class="st"> o </span><span class="sc">{}</span><span class="st">]</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb50-26"><a href="#cb50-26" aria-hidden="true" tabindex="-1"></a>EXPLICACION <span class="op">=</span> <span class="st">"Explicación breve: [Una oración que explique la decisión]"</span></span>
+<span id="cb50-27"><a href="#cb50-27" aria-hidden="true" tabindex="-1"></a>PROMPTS <span class="op">=</span> (</span>
+<span id="cb50-28"><a href="#cb50-28" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Base</span></span>
+<span id="cb50-29"><a href="#cb50-29" aria-hidden="true" tabindex="-1"></a>    CABECERA <span class="op">+</span> INCISO_DELITO <span class="op">+</span> INCISO_NO_DELITO <span class="op">+</span> FORMATO</span>
+<span id="cb50-30"><a href="#cb50-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> VEREDICTO.<span class="bu">format</span>(<span class="st">"delito"</span>, <span class="st">"no_delito"</span>) <span class="op">+</span> EXPLICACION,</span>
+<span id="cb50-31"><a href="#cb50-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Incisos de criterios invertidos</span></span>
+<span id="cb50-32"><a href="#cb50-32" aria-hidden="true" tabindex="-1"></a>    CABECERA <span class="op">+</span> INCISO_NO_DELITO <span class="op">+</span> INCISO_DELITO <span class="op">+</span> FORMATO</span>
+<span id="cb50-33"><a href="#cb50-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> VEREDICTO.<span class="bu">format</span>(<span class="st">"delito"</span>, <span class="st">"no_delito"</span>) <span class="op">+</span> EXPLICACION,</span>
+<span id="cb50-34"><a href="#cb50-34" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Incisos de criterios y opciones del veredicto invertidos</span></span>
+<span id="cb50-35"><a href="#cb50-35" aria-hidden="true" tabindex="-1"></a>    CABECERA <span class="op">+</span> INCISO_NO_DELITO <span class="op">+</span> INCISO_DELITO <span class="op">+</span> FORMATO</span>
+<span id="cb50-36"><a href="#cb50-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> VEREDICTO.<span class="bu">format</span>(<span class="st">"no_delito"</span>, <span class="st">"delito"</span>) <span class="op">+</span> EXPLICACION,</span>
+<span id="cb50-37"><a href="#cb50-37" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb50-38"><a href="#cb50-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-39"><a href="#cb50-39" aria-hidden="true" tabindex="-1"></a>PATRON_VEREDICTO <span class="op">=</span> re.<span class="bu">compile</span>(</span>
+<span id="cb50-40"><a href="#cb50-40" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"</span><span class="fu">(?i)</span><span class="dv">\b</span><span class="vs">veredicto</span><span class="dv">\s</span><span class="op">*</span><span class="ch">\*</span><span class="op">*</span><span class="dv">\s</span><span class="op">*</span>(?:<span class="vs">es</span><span class="dv">\b\s</span><span class="op">*</span>)<span class="op">?</span><span class="vs">:</span><span class="op">?</span><span class="dv">\s</span><span class="op">*</span><span class="pp">[</span><span class="ch">\*\[\"</span><span class="pp">'`</span><span class="dv">\s</span><span class="pp">]</span><span class="op">*</span><span class="vs">"</span></span>
+<span id="cb50-41"><a href="#cb50-41" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"</span><span class="kw">(</span><span class="vs">no</span><span class="pp">[</span><span class="dv">\s</span><span class="pp">_-]</span><span class="op">*</span><span class="vs">delito</span><span class="cf">|</span><span class="vs">delito</span><span class="kw">)</span><span class="dv">\b</span><span class="vs">"</span>)</span>
+<span id="cb50-42"><a href="#cb50-42" aria-hidden="true" tabindex="-1"></a>PATRON_CORCHETE <span class="op">=</span> re.<span class="bu">compile</span>(</span>
+<span id="cb50-43"><a href="#cb50-43" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"</span><span class="fu">(?i)</span><span class="ch">\[</span><span class="dv">\s</span><span class="op">*</span>(?:<span class="vs">no</span><span class="pp">[</span><span class="dv">\s</span><span class="pp">_-]</span><span class="op">*</span><span class="vs">delito</span><span class="cf">|</span><span class="vs">delito</span>)<span class="dv">\s</span><span class="op">+</span><span class="vs">o</span><span class="dv">\s</span><span class="op">+</span>(?:<span class="vs">no</span><span class="pp">[</span><span class="dv">\s</span><span class="pp">_-]</span><span class="op">*</span><span class="vs">delito</span><span class="cf">|</span><span class="vs">delito</span>)<span class="vs">"</span></span>
+<span id="cb50-44"><a href="#cb50-44" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"</span><span class="dv">\s</span><span class="op">*</span><span class="ch">\]</span><span class="vs">"</span>)</span>
+<span id="cb50-45"><a href="#cb50-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-46"><a href="#cb50-46" aria-hidden="true" tabindex="-1"></a>pipe <span class="op">=</span> pipeline(<span class="st">'text-generation'</span>, model<span class="op">=</span><span class="st">'Qwen/Qwen3.5-4B'</span>,</span>
+<span id="cb50-47"><a href="#cb50-47" aria-hidden="true" tabindex="-1"></a>                device_map<span class="op">=</span><span class="st">'auto'</span>, dtype<span class="op">=</span><span class="st">'auto'</span>)</span>
+<span id="cb50-48"><a href="#cb50-48" aria-hidden="true" tabindex="-1"></a>pipe.tokenizer.padding_side <span class="op">=</span> <span class="st">'left'</span></span>
+<span id="cb50-49"><a href="#cb50-49" aria-hidden="true" tabindex="-1"></a>cfg <span class="op">=</span> GenerationConfig.from_pretrained(<span class="st">'Qwen/Qwen3.5-4B'</span>)</span>
+<span id="cb50-50"><a href="#cb50-50" aria-hidden="true" tabindex="-1"></a>cfg.do_sample <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb50-51"><a href="#cb50-51" aria-hidden="true" tabindex="-1"></a>cfg.max_new_tokens <span class="op">=</span> <span class="dv">64</span></span>
+<span id="cb50-52"><a href="#cb50-52" aria-hidden="true" tabindex="-1"></a>entradas <span class="op">=</span> [[<span class="bu">dict</span>(role<span class="op">=</span><span class="st">'user'</span>, content<span class="op">=</span>PROMPTS[<span class="dv">0</span>].<span class="bu">format</span>(mensaje<span class="op">=</span>x[<span class="st">'text'</span>]))]</span>
+<span id="cb50-53"><a href="#cb50-53" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> x <span class="kw">in</span> D <span class="op">+</span> Dtest]</span>
+<span id="cb50-54"><a href="#cb50-54" aria-hidden="true" tabindex="-1"></a>salidas <span class="op">=</span> pipe(entradas, generation_config<span class="op">=</span>cfg,</span>
+<span id="cb50-55"><a href="#cb50-55" aria-hidden="true" tabindex="-1"></a>               tokenizer_encode_kwargs<span class="op">=</span><span class="bu">dict</span>(enable_thinking<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb50-56"><a href="#cb50-56" aria-hidden="true" tabindex="-1"></a>respuestas <span class="op">=</span> [s[<span class="dv">0</span>][<span class="st">'generated_text'</span>][<span class="op">-</span><span class="dv">1</span>][<span class="st">'content'</span>] <span class="cf">for</span> s <span class="kw">in</span> salidas]</span>
+<span id="cb50-57"><a href="#cb50-57" aria-hidden="true" tabindex="-1"></a>veredictos <span class="op">=</span> [PATRON_VEREDICTO.findall(PATRON_CORCHETE.sub(<span class="st">'[?]'</span>, r))</span>
+<span id="cb50-58"><a href="#cb50-58" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> r <span class="kw">in</span> respuestas]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>La expresión regular convierte la línea final de la respuesta en <code>delito</code> o <code>no_delito</code>, y cuando no hay un veredicto legible la etiqueta es <code>unk</code>. El archivo publicado tiene un renglón por publicación, modelo y prompt, y se reorganiza con una columna por prompt:</p>
-<div id="8a776c37" class="cell" data-execution_count="60">
+<p>La expresión regular <code>PATRON_VEREDICTO</code> convierte la primera línea de la respuesta en <code>delito</code> o <code>no_delito</code>, y cuando no hay un veredicto legible la etiqueta es <code>unk</code>. Antes de buscar el veredicto, <code>PATRON_CORCHETE</code> sustituye por <code>[?]</code> una copia literal del corchete de formato, porque un juez que repite <code>[delito o no_delito]</code> no está decidiendo y leer esa copia dependería justo del orden que cambia entre los prompts 2 y 3. El archivo publicado tiene un renglón por publicación, modelo y prompt, y se reorganiza con una columna por prompt:</p>
+<div id="a0fbd227" class="cell" data-execution_count="60">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>juez <span class="op">=</span> pd.read_csv(<span class="ss">f'</span><span class="sc">{</span>URL_DATOS<span class="sc">}</span><span class="ss">/delitos_juez.csv.gz'</span>)</span>
 <span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>etiquetas <span class="op">=</span> juez.pivot_table(index<span class="op">=</span>[<span class="st">'modelo'</span>, <span class="st">'particion'</span>, <span class="st">'indice'</span>],</span>
 <span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>                             columns<span class="op">=</span><span class="st">'prompt'</span>, values<span class="op">=</span><span class="st">'etiqueta'</span>,</span>
@@ -1148,8 +1148,8 @@ Tabla&nbsp;18.2: Número de entidades de cada tipo en las publicaciones de entre
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">1</th>
-<td>delito</td>
-<td>delito</td>
+<td>no_delito</td>
+<td>no_delito</td>
 <td>no_delito</td>
 </tr>
 <tr class="odd">
@@ -1179,12 +1179,12 @@ Tabla&nbsp;18.2: Número de entidades de cada tipo en las publicaciones de entre
 </section>
 <section id="sec-texto-juez-consistencia" class="level3" data-number="18.8.2">
 <h3 data-number="18.8.2" class="anchored" data-anchor-id="sec-texto-juez-consistencia"><span class="header-section-number">18.8.2</span> Consistencia</h3>
-<p>Si los tres prompts piden lo mismo, un juez confiable debería dar la misma etiqueta con los tres. La consistencia de un juez es la proporción de textos en los que sus tres etiquetas coinciden, esto es,</p>
+<p>Como los tres prompts piden lo mismo, un juez confiable debería dar la misma etiqueta con los tres. La consistencia de un juez es la proporción de textos en los que sus tres etiquetas coinciden, esto es,</p>
 <p><span id="eq-texto-consistencia"><span class="math display">\[
 C = \frac{1}{n} \sum_{i=1}^{n} \mathbb I\left(e_{i1} = e_{i2} = e_{i3}\right),
 \tag{18.2}\]</span></span></p>
 <p>donde <span class="math inline">\(e_{ik}\)</span> es la etiqueta que el juez le da al texto <span class="math inline">\(i\)</span> con el prompt <span class="math inline">\(k\)</span> y <span class="math inline">\(\mathbb I\)</span> vale uno cuando la condición se cumple. Una etiqueta <code>unk</code> cuenta como distinta, porque una respuesta ilegible también es una forma de inconsistencia. Como el juez no se entrena, la consistencia se mide en todo el corpus, con un intervalo de confianza por bootstrap (<a href="15Comparacion.html#sec-bootstrap-error-estandar" class="quarto-xref"><span>Sección 15.2.3</span></a>), y se compara con la misma proporción calculada con las tres personas:</p>
-<div id="ca71b34d" class="cell" data-execution_count="61">
+<div id="0979129a" class="cell" data-execution_count="61">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>consistente <span class="op">=</span> etiquetas.nunique(axis<span class="op">=</span><span class="dv">1</span>) <span class="op">==</span> <span class="dv">1</span></span>
 <span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>anotaciones <span class="op">=</span> np.array([x[<span class="st">'annotations'</span>] <span class="cf">for</span> x <span class="kw">in</span> D <span class="op">+</span> Dtest])</span>
 <span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>unanime <span class="op">=</span> (anotaciones <span class="op">==</span> anotaciones[:, :<span class="dv">1</span>]).<span class="bu">all</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
@@ -1234,30 +1234,30 @@ Tabla&nbsp;18.3: Proporción de etiquetas delito con cada prompt, proporción de
 <tbody>
 <tr class="odd">
 <td>qwen3.5-0.8b</td>
-<td><span class="math inline">\(0.4300\)</span></td>
-<td><span class="math inline">\(0.9978\)</span></td>
-<td><span class="math inline">\(0.8339\)</span></td>
-<td><span class="math inline">\(0.0065\)</span></td>
-<td><span class="math inline">\(0.3833\)</span></td>
-<td><span class="math inline">\([0.3628, 0.4056]\)</span></td>
+<td><span class="math inline">\(0.0139\)</span></td>
+<td><span class="math inline">\(0.9933\)</span></td>
+<td><span class="math inline">\(0.9983\)</span></td>
+<td><span class="math inline">\(0.0006\)</span></td>
+<td><span class="math inline">\(0.0150\)</span></td>
+<td><span class="math inline">\([0.0094, 0.0206]\)</span></td>
 </tr>
 <tr class="even">
 <td>qwen3.5-2b</td>
-<td><span class="math inline">\(0.5600\)</span></td>
-<td><span class="math inline">\(0.8156\)</span></td>
-<td><span class="math inline">\(0.3728\)</span></td>
-<td><span class="math inline">\(0.0017\)</span></td>
-<td><span class="math inline">\(0.4900\)</span></td>
-<td><span class="math inline">\([0.4683, 0.5122]\)</span></td>
+<td><span class="math inline">\(0.6906\)</span></td>
+<td><span class="math inline">\(0.7939\)</span></td>
+<td><span class="math inline">\(0.8056\)</span></td>
+<td><span class="math inline">\(0.0000\)</span></td>
+<td><span class="math inline">\(0.8778\)</span></td>
+<td><span class="math inline">\([0.8639, 0.8928]\)</span></td>
 </tr>
 <tr class="odd">
 <td>qwen3.5-4b</td>
-<td><span class="math inline">\(0.3011\)</span></td>
-<td><span class="math inline">\(0.5317\)</span></td>
-<td><span class="math inline">\(0.1811\)</span></td>
-<td><span class="math inline">\(0.0030\)</span></td>
-<td><span class="math inline">\(0.6256\)</span></td>
-<td><span class="math inline">\([0.6028, 0.6467]\)</span></td>
+<td><span class="math inline">\(0.1078\)</span></td>
+<td><span class="math inline">\(0.0567\)</span></td>
+<td><span class="math inline">\(0.1722\)</span></td>
+<td><span class="math inline">\(0.0000\)</span></td>
+<td><span class="math inline">\(0.8839\)</span></td>
+<td><span class="math inline">\([0.8689, 0.8978]\)</span></td>
 </tr>
 <tr class="even">
 <td>Personas</td>
@@ -1275,7 +1275,7 @@ Tabla&nbsp;18.3: Proporción de etiquetas delito con cada prompt, proporción de
 </figure>
 </div>
 </div>
-<p>La <a href="#tbl-texto-juez" class="quarto-xref">Tabla&nbsp;<span>18.3</span></a> y la <a href="#fig-texto-juez" class="quarto-xref">Figura&nbsp;<span>18.3</span></a> muestran que la consistencia es <span class="math inline">\(0.3833\)</span> para el juez de 0.8B, <span class="math inline">\(0.4900\)</span> para el de 2B y <span class="math inline">\(0.6256\)</span> para el de 4B, de manera que crece con el tamaño del modelo. Con las tres personas la proporción es <span class="math inline">\(0.9517\)</span>, y el número de jueces cuyo intervalo queda por completo debajo de esa referencia es <span class="math inline">\(3\)</span>. La proporción de <code>unk</code> es a lo más <span class="math inline">\(0.0111\)</span> para cualquier juez y prompt, así que la inconsistencia viene de que la proporción de etiquetas <code>delito</code> cambia de un prompt a otro, y en el juez de 4B la diferencia entre el prompt que más dice <code>delito</code> y el que menos lo dice es <span class="math inline">\(0.3506\)</span>.</p>
+<p>La <a href="#tbl-texto-juez" class="quarto-xref">Tabla&nbsp;<span>18.3</span></a> y la <a href="#fig-texto-juez" class="quarto-xref">Figura&nbsp;<span>18.3</span></a> muestran que la consistencia es <span class="math inline">\(0.0150\)</span> para el juez de 0.8B, <span class="math inline">\(0.8778\)</span> para el de 2B y <span class="math inline">\(0.8839\)</span> para el de 4B, de manera que crece con el tamaño del modelo. Con las tres personas la proporción es <span class="math inline">\(0.9517\)</span>, y el número de jueces cuyo intervalo queda por completo debajo de esa referencia es <span class="math inline">\(3\)</span>. La proporción de <code>unk</code> es a lo más <span class="math inline">\(0.0017\)</span> para cualquier juez y prompt, así que la inconsistencia viene de que la proporción de etiquetas <code>delito</code> cambia de un prompt a otro. En el juez de 0.8B esa proporción es <span class="math inline">\(0.0139\)</span>, <span class="math inline">\(0.9933\)</span> y <span class="math inline">\(0.9983\)</span> con los prompts 1, 2 y 3, de manera que su etiqueta depende más del orden de los incisos que del mensaje, y en el juez de 4B la diferencia entre el prompt que más dice <code>delito</code> y el que menos lo dice es <span class="math inline">\(0.1156\)</span>.</p>
 <div id="cell-fig-texto-juez" class="cell" data-execution_count="64">
 <details class="code-fold">
 <summary>Código</summary>
@@ -1304,12 +1304,12 @@ Figura&nbsp;18.3: Consistencia de cada juez con su intervalo de confianza al 95%
 <section id="sec-texto-juez-acierto" class="level3" data-number="18.8.3">
 <h3 data-number="18.8.3" class="anchored" data-anchor-id="sec-texto-juez-acierto"><span class="header-section-number">18.8.3</span> Consistencia y Acierto</h3>
 <p>La consistencia no dice si la respuesta del juez es correcta, y para medir el acierto las etiquetas de cada juez se resumen con un voto de mayoría, en el que <code>unk</code> cuenta como <code>no_delito</code>, y el voto en el conjunto de prueba se agrega al objeto <code>perf</code> de los clasificadores:</p>
-<div id="3c8c7db2" class="cell" data-execution_count="65">
+<div id="e8832679" class="cell" data-execution_count="65">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>voto <span class="op">=</span> ((etiquetas <span class="op">==</span> <span class="st">'delito'</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>) <span class="op">&gt;=</span> <span class="dv">2</span>).astype(<span class="bu">int</span>)</span>
 <span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> [<span class="st">'qwen3.5-0.8b'</span>, <span class="st">'qwen3.5-2b'</span>, <span class="st">'qwen3.5-4b'</span>]:</span>
 <span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>    _ <span class="op">=</span> perf(voto.loc[m].loc[<span class="st">'prueba'</span>].to_numpy(), name<span class="op">=</span><span class="ss">f'Juez </span><span class="sc">{</span>m<span class="sc">}</span><span class="ss">'</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>La <a href="#fig-texto-delitos" class="quarto-xref">Figura&nbsp;<span>18.4</span></a> compara los siete sistemas en el conjunto de prueba. El juez con mayor macro-recall es qwen3.5-4b, con <span class="math inline">\(0.8718\)</span>, y el número de clasificadores entrenados que lo superan es <span class="math inline">\(0\)</span>, aunque el juez no vio ningún ejemplo. Sobre todo el corpus, la exactitud del voto es <span class="math inline">\(0.3600\)</span>, <span class="math inline">\(0.6883\)</span> y <span class="math inline">\(0.8939\)</span> para los jueces de 0.8B, 2B y 4B, contestar siempre <code>no_delito</code> da <span class="math inline">\(0.7506\)</span> y el número de jueces por debajo de esa regla trivial es <span class="math inline">\(2\)</span>, porque los jueces dicen <code>delito</code> con más frecuencia de la que ocurre (<a href="#tbl-texto-juez" class="quarto-xref">Tabla&nbsp;<span>18.3</span></a>).</p>
+<p>La <a href="#fig-texto-delitos" class="quarto-xref">Figura&nbsp;<span>18.4</span></a> compara los siete sistemas en el conjunto de prueba. El juez con mayor macro-recall es qwen3.5-4b, con <span class="math inline">\(0.7022\)</span>, y el número de clasificadores entrenados que lo superan es <span class="math inline">\(3\)</span>, aunque el juez no vio ningún ejemplo. Sobre todo el corpus, la exactitud del voto es <span class="math inline">\(0.2567\)</span>, <span class="math inline">\(0.4617\)</span> y <span class="math inline">\(0.8522\)</span> para los jueces de 0.8B, 2B y 4B, contestar siempre <code>no_delito</code> da <span class="math inline">\(0.7506\)</span> y el número de jueces por debajo de esa regla trivial es <span class="math inline">\(2\)</span>. La proporción de etiquetas <code>delito</code> del voto es <span class="math inline">\(0.9928\)</span>, <span class="math inline">\(0.7878\)</span> y <span class="math inline">\(0.1072\)</span> para los mismos jueces, contra <span class="math inline">\(0.2494\)</span> en el corpus, de manera que los jueces que quedan debajo de la regla trivial dicen <code>delito</code> con más frecuencia de la que ocurre (<a href="#tbl-texto-juez" class="quarto-xref">Tabla&nbsp;<span>18.3</span></a>).</p>
 <div id="cell-fig-texto-delitos" class="cell" data-execution_count="67">
 <details class="code-fold">
 <summary>Código</summary>
@@ -1329,7 +1329,7 @@ Figura&nbsp;18.4: Macro-recall con su intervalo de confianza de los cuatro clasi
 </div>
 </div>
 </div>
-<p>La consistencia y el acierto están relacionados, pero son propiedades distintas. El número de jueces cuya exactitud es mayor entre los textos en que fueron consistentes que entre los demás es <span class="math inline">\(2\)</span>, con <span class="math inline">\(0.3275\)</span> contra <span class="math inline">\(0.3802\)</span> en el de 0.8B, <span class="math inline">\(0.7358\)</span> contra <span class="math inline">\(0.6427\)</span> en el de 2B y <span class="math inline">\(0.9716\)</span> contra <span class="math inline">\(0.7641\)</span> en el de 4B. Aun así, el juez de 4B fue consistente en <span class="math inline">\(1{,}126\)</span> textos y se equivocó en <span class="math inline">\(32\)</span> de ellos con los tres prompts.</p>
+<p>La consistencia y el acierto están relacionados, pero son propiedades distintas. El número de jueces cuya exactitud es mayor entre los textos en que fueron consistentes que entre los demás es <span class="math inline">\(3\)</span>, con <span class="math inline">\(0.8519\)</span> contra <span class="math inline">\(0.2476\)</span> en el de 0.8B, <span class="math inline">\(0.4981\)</span> contra <span class="math inline">\(0.2000\)</span> en el de 2B y <span class="math inline">\(0.9019\)</span> contra <span class="math inline">\(0.4737\)</span> en el de 4B. El juez de 0.8B fue consistente en solo <span class="math inline">\(27\)</span> textos, por lo que su primera cifra se calcula con muy pocos casos y no permite concluir nada sobre ese juez. Aun así, el juez de 2B fue consistente en <span class="math inline">\(1{,}580\)</span> textos y se equivocó en <span class="math inline">\(793\)</span> de ellos con los tres prompts, y el de 4B fue consistente en <span class="math inline">\(1{,}591\)</span> y se equivocó en <span class="math inline">\(156\)</span>.</p>
 <div class="cell" data-execution_count="69">
 <div id="tbl-texto-juez-humanos" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="69">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -1354,13 +1354,13 @@ Tabla&nbsp;18.4: Número de publicaciones según si el juez de 4B fue consistent
 <tbody>
 <tr class="odd">
 <td>Consistente</td>
-<td><span class="math inline">\(1103\)</span> (exactitud <span class="math inline">\(0.9801\)</span>)</td>
-<td><span class="math inline">\(23\)</span> (exactitud <span class="math inline">\(0.5652\)</span>)</td>
+<td><span class="math inline">\(1516\)</span> (exactitud <span class="math inline">\(0.9070\)</span>)</td>
+<td><span class="math inline">\(75\)</span> (exactitud <span class="math inline">\(0.8000\)</span>)</td>
 </tr>
 <tr class="even">
 <td>Inconsistente</td>
-<td><span class="math inline">\(610\)</span> (exactitud <span class="math inline">\(0.7902\)</span>)</td>
-<td><span class="math inline">\(64\)</span> (exactitud <span class="math inline">\(0.5156\)</span>)</td>
+<td><span class="math inline">\(197\)</span> (exactitud <span class="math inline">\(0.4619\)</span>)</td>
+<td><span class="math inline">\(12\)</span> (exactitud <span class="math inline">\(0.6667\)</span>)</td>
 </tr>
 </tbody>
 </table>
@@ -1369,12 +1369,12 @@ Tabla&nbsp;18.4: Número de publicaciones según si el juez de 4B fue consistent
 </figure>
 </div>
 </div>
-<p>La <a href="#tbl-texto-juez-humanos" class="quarto-xref">Tabla&nbsp;<span>18.4</span></a> cruza la consistencia del juez de 4B con el acuerdo de las personas. Entre las publicaciones en que las personas no coincidieron, el juez fue consistente en una proporción <span class="math inline">\(0.2644\)</span>, menor que la proporción <span class="math inline">\(0.6439\)</span> entre aquellas en que sí coincidieron. La consistencia es necesaria para confiar en una medición, porque un juez que cambia de respuesta con la redacción no mide algo estable, pero no es suficiente, porque no garantiza que la respuesta repetida sea correcta.</p>
+<p>La <a href="#tbl-texto-juez-humanos" class="quarto-xref">Tabla&nbsp;<span>18.4</span></a> cruza la consistencia del juez de 4B con el acuerdo de las personas. Entre las publicaciones en que las personas no coincidieron, el juez fue consistente en una proporción <span class="math inline">\(0.8621\)</span>, menor que la proporción <span class="math inline">\(0.8850\)</span> entre aquellas en que sí coincidieron. La consistencia es necesaria para confiar en una medición, porque un juez que cambia de respuesta con el orden de los incisos no mide algo estable, pero no es suficiente, porque no garantiza que la respuesta repetida sea correcta.</p>
 </section>
 <section id="sec-texto-juez-recomendaciones" class="level3" data-number="18.8.4">
 <h3 data-number="18.8.4" class="anchored" data-anchor-id="sec-texto-juez-recomendaciones"><span class="header-section-number">18.8.4</span> Qué Hacer con un Juez Inconsistente</h3>
-<p>Antes de usar las etiquetas de un juez hay que medir su consistencia con varias redacciones de la misma regla, porque un solo prompt oculta la variación que muestra la <a href="#tbl-texto-juez" class="quarto-xref">Tabla&nbsp;<span>18.3</span></a>. Conviene preferir el juez más pequeño que sea suficientemente consistente, resumir sus etiquetas con un voto de mayoría y revisar a mano los textos en que no coincide consigo mismo, que concentran buena parte de los casos difíciles.</p>
-<p>La consistencia no sustituye a la validación, por lo que siempre hace falta una muestra etiquetada por personas para medir el acierto del juez, y lo mismo vale para toda medición obtenida de texto. Una etiqueta producida por un juez tiene error de medición, y si entra a un análisis posterior, por ejemplo como resultado en una evaluación de programas, ese error se propaga y puede sesgar las conclusiones.</p>
+<p>Antes de usar las etiquetas de un juez hay que medir su consistencia con varias versiones de la misma instrucción que solo cambien el orden de sus incisos, porque un solo prompt oculta la variación que muestra la <a href="#tbl-texto-juez" class="quarto-xref">Tabla&nbsp;<span>18.3</span></a>. Conviene preferir el juez más pequeño que sea suficientemente consistente, resumir sus etiquetas con un voto de mayoría y revisar a mano los textos en que no coincide consigo mismo, que concentran buena parte de los casos difíciles.</p>
+<p>La consistencia no sustituye a la validación, como muestran los jueces de 2B y 4B, cuya consistencia es <span class="math inline">\(0.8778\)</span> y <span class="math inline">\(0.8839\)</span> mientras que la exactitud de su voto es <span class="math inline">\(0.4617\)</span> y <span class="math inline">\(0.8522\)</span>, por lo que siempre hace falta una muestra etiquetada por personas para medir el acierto del juez, y lo mismo vale para toda medición obtenida de texto. Una etiqueta producida por un juez tiene error de medición, y si entra a un análisis posterior, por ejemplo como resultado en una evaluación de programas, ese error se propaga y puede sesgar las conclusiones.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -1387,7 +1387,7 @@ Tabla&nbsp;18.4: Número de publicaciones según si el juez de 4B fue consistent
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Repetir el cálculo de la consistencia de la <a href="#tbl-texto-juez" class="quarto-xref">Tabla&nbsp;<span>18.3</span></a> con cada par de prompts y explicar por qué la consistencia con dos prompts nunca es menor que con tres. El resultado esperado para el juez de 4B es <span class="math inline">\(0.7400\)</span> con los prompts 1 y 2, <span class="math inline">\(0.8644\)</span> con los prompts 1 y 3 y <span class="math inline">\(0.6406\)</span> con los prompts 2 y 3.</p>
+<p>Repetir el cálculo de la consistencia de la <a href="#tbl-texto-juez" class="quarto-xref">Tabla&nbsp;<span>18.3</span></a> con cada par de prompts y explicar por qué la consistencia con dos prompts nunca es menor que con tres. El resultado esperado para el juez de 4B es <span class="math inline">\(0.9489\)</span> con los prompts 1 y 2, <span class="math inline">\(0.9344\)</span> con los prompts 1 y 3 y <span class="math inline">\(0.8844\)</span> con los prompts 2 y 3.</p>
 </div>
 </div>
 </div>
@@ -1403,7 +1403,7 @@ Tabla&nbsp;18.4: Número de publicaciones según si el juez de 4B fue consistent
 </div>
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Elegir un conjunto de textos del tema de política pública del proyecto del curso, como respuestas abiertas de una encuesta o reportes ciudadanos, y escribir la regla con la que una persona decidiría su etiqueta. Redactar la regla de tres maneras que pidan lo mismo, como en <a href="#sec-texto-juez-prompts" class="quarto-xref"><span>Sección 18.8.1</span></a>, y describir cómo se validarían las etiquetas de un juez, con el tamaño de la muestra etiquetada por personas y la medida de comparación.</p>
+<p>Elegir un conjunto de textos del tema de política pública del proyecto del curso, como respuestas abiertas de una encuesta o reportes ciudadanos, y escribir una instrucción con la regla con la que una persona decidiría su etiqueta y un inciso por cada etiqueta. Armar tres versiones de esa instrucción que solo cambien el orden de los incisos y de las opciones del formato de salida, como en <a href="#sec-texto-juez-prompts" class="quarto-xref"><span>Sección 18.8.1</span></a>, y describir cómo se validarían las etiquetas de un juez, con el tamaño de la muestra etiquetada por personas y la medida de comparación.</p>
 </div>
 </div>
 </div>
@@ -1413,7 +1413,7 @@ Tabla&nbsp;18.4: Número de publicaciones según si el juez de 4B fue consistent
 <h2 data-number="18.9" class="anchored" data-anchor-id="sec-resumen-texto"><span class="header-section-number">18.9</span> Resumen</h2>
 <p>En este capítulo se presentó cómo convertir un texto en datos para los algoritmos de aprendizaje computacional. La segmentación puede usar reglas sobre palabras y gramas de caracteres, con un vocabulario que crece sin límite según la ley de Herdan, o un vocabulario fijo de subpalabras, y un modelo de lenguaje asigna una probabilidad a cada secuencia de segmentos que, en su versión más simple, se estima con frecuencias y un suavizado.</p>
 <p>Las representaciones de un texto para clasificarlo van de un modelo de lenguaje por clase, que da un clasificador bayesiano fácil de interpretar, a la bolsa de palabras, que mide parecido léxico, los vectores de palabras, que capturan significado pero ignoran el contexto y el orden, y los vectores de un modelo de lenguaje usado como codificador, que dependen del texto completo. El reconocimiento de entidades nombradas indica de qué personas, lugares y organizaciones hablan los documentos, con más errores en el texto informal.</p>
-<p>Un modelo de lenguaje también puede actuar como juez y etiquetar textos sin ejemplos, pero sus etiquetas son una medición cuya confiabilidad hay que comprobar. La consistencia entre prompts que piden lo mismo es una condición necesaria, y el acierto solo se conoce con una muestra etiquetada por personas. Toda medida obtenida de texto hereda los sesgos de quién escribe, de quién etiqueta y del modelo que juzga, y antes de usarla en una decisión conviene revisar a quién afectan sus errores (<a href="16Interpretabilidad.html" class="quarto-xref"><span>Capítulo 16</span></a>).</p>
+<p>Un modelo de lenguaje también puede actuar como juez y etiquetar textos sin ejemplos, pero sus etiquetas son una medición cuya confiabilidad hay que comprobar. La consistencia entre prompts que piden lo mismo y solo cambian el orden de sus incisos es una condición necesaria, y el acierto solo se conoce con una muestra etiquetada por personas. Toda medida obtenida de texto hereda los sesgos de quién escribe, de quién etiqueta y del modelo que juzga, y antes de usarla en una decisión conviene revisar a quién afectan sus errores (<a href="16Interpretabilidad.html" class="quarto-xref"><span>Capítulo 16</span></a>).</p>
 
 
 <!-- -->
@@ -2630,7 +2630,7 @@ Zheng, Lianmin, Wei-Lin Chiang, Ying Sheng, et&nbsp;al. 2023. <span>«Judging <s
 <span id="cb56-846"><a href="#cb56-846" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb56-847"><a href="#cb56-847" aria-hidden="true" tabindex="-1"></a><span class="fu">### El Juez y sus Prompts {#sec-texto-juez-prompts}</span></span>
 <span id="cb56-848"><a href="#cb56-848" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-849"><a href="#cb56-849" aria-hidden="true" tabindex="-1"></a>Se usaron como jueces tres modelos de la familia Qwen3.5, de 0.8, 2 y 4 mil millones de parámetros, cada uno con tres prompts que aplican la misma regla con distinta redacción. La generación es determinista, de manera que las diferencias entre las respuestas de un juez vienen solo de la redacción del prompt. El cálculo se hizo en un equipo con tarjeta gráfica con <span class="in">`scripts/datos/delitos_juez.py`</span>, y el siguiente código, que no se ejecuta al construir el libro, muestra los prompts, la llamada al modelo y la extracción del veredicto:</span>
+<span id="cb56-849"><a href="#cb56-849" aria-hidden="true" tabindex="-1"></a>Se usaron como jueces tres modelos de la familia Qwen3.5, de 0.8, 2 y 4 mil millones de parámetros, cada uno con tres prompts que son el mismo texto con sus incisos en distinto orden. El prompt 1 describe la regla, presenta el mensaje, da los criterios con el inciso <span class="in">`delito`</span> antes del inciso <span class="in">`no_delito`</span> y pide una línea de formato <span class="in">`Veredicto: [delito o no_delito]`</span>, el prompt 2 invierte el orden de los dos incisos de los criterios y el prompt 3 además invierte las dos opciones de la línea de formato, de manera que los tres piden exactamente lo mismo. Como la generación es determinista, las diferencias entre las respuestas de un juez vienen solo del orden de los incisos. El cálculo se hizo en un equipo con tarjeta gráfica con <span class="in">`scripts/datos/delitos_juez.py`</span>, y el siguiente código, que no se ejecuta al construir el libro, muestra los prompts, la llamada al modelo y la extracción del veredicto:</span>
 <span id="cb56-850"><a href="#cb56-850" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb56-853"><a href="#cb56-853" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
 <span id="cb56-854"><a href="#cb56-854" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
@@ -2638,64 +2638,64 @@ Zheng, Lianmin, Wei-Lin Chiang, Ying Sheng, et&nbsp;al. 2023. <span>«Judging <s
 <span id="cb56-856"><a href="#cb56-856" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
 <span id="cb56-857"><a href="#cb56-857" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> GenerationConfig, pipeline</span>
 <span id="cb56-858"><a href="#cb56-858" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-859"><a href="#cb56-859" aria-hidden="true" tabindex="-1"></a>PROMPTS <span class="op">=</span> (</span>
-<span id="cb56-860"><a href="#cb56-860" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Regla</span></span>
-<span id="cb56-861"><a href="#cb56-861" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Vas a clasificar un mensaje de una red social según la siguiente regla. "</span></span>
-<span id="cb56-862"><a href="#cb56-862" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Un mensaje reporta un delito cuando se cumplen las cuatro condiciones: "</span></span>
-<span id="cb56-863"><a href="#cb56-863" aria-hidden="true" tabindex="-1"></a>    <span class="st">"se puede contestar la pregunta </span><span class="ch">\"</span><span class="st">¿cuál es el delito?</span><span class="ch">\"</span><span class="st">, el mensaje "</span></span>
-<span id="cb56-864"><a href="#cb56-864" aria-hidden="true" tabindex="-1"></a>    <span class="st">"describe un hecho, el objetivo del mensaje es el delito (no es una "</span></span>
-<span id="cb56-865"><a href="#cb56-865" aria-hidden="true" tabindex="-1"></a>    <span class="st">"opinión ni usa el delito para comunicar otro evento) y no se trata de "</span></span>
-<span id="cb56-866"><a href="#cb56-866" aria-hidden="true" tabindex="-1"></a>    <span class="st">"un accidente. Si falta cualquiera de ellas, el mensaje no reporta un "</span></span>
-<span id="cb56-867"><a href="#cb56-867" aria-hidden="true" tabindex="-1"></a>    <span class="st">"delito.</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb56-868"><a href="#cb56-868" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Aplica la regla al siguiente mensaje.</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb56-869"><a href="#cb56-869" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mensaje: </span><span class="sc">{mensaje}</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb56-870"><a href="#cb56-870" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Responde en dos líneas. En la primera, justifica tu decisión con una "</span></span>
-<span id="cb56-871"><a href="#cb56-871" aria-hidden="true" tabindex="-1"></a>    <span class="st">"oración breve. En la segunda, escribe exactamente </span><span class="ch">\"</span><span class="st">Veredicto: delito</span><span class="ch">\"</span><span class="st"> "</span></span>
-<span id="cb56-872"><a href="#cb56-872" aria-hidden="true" tabindex="-1"></a>    <span class="st">"o </span><span class="ch">\"</span><span class="st">Veredicto: no_delito</span><span class="ch">\"</span><span class="st">."</span>,</span>
-<span id="cb56-873"><a href="#cb56-873" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Pregunta</span></span>
-<span id="cb56-874"><a href="#cb56-874" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Lee el siguiente mensaje de una red social y contesta primero, en una "</span></span>
-<span id="cb56-875"><a href="#cb56-875" aria-hidden="true" tabindex="-1"></a>    <span class="st">"oración breve, la pregunta </span><span class="ch">\"</span><span class="st">¿cuál es el delito que el mensaje reporta "</span></span>
-<span id="cb56-876"><a href="#cb56-876" aria-hidden="true" tabindex="-1"></a>    <span class="st">"como un hecho?</span><span class="ch">\"</span><span class="st">. El veredicto es no_delito cuando la pregunta no tiene "</span></span>
-<span id="cb56-877"><a href="#cb56-877" aria-hidden="true" tabindex="-1"></a>    <span class="st">"respuesta, cuando el mensaje es una opinión, cuando el delito sólo "</span></span>
-<span id="cb56-878"><a href="#cb56-878" aria-hidden="true" tabindex="-1"></a>    <span class="st">"acompaña a otra noticia o cuando lo ocurrido fue un accidente. En "</span></span>
-<span id="cb56-879"><a href="#cb56-879" aria-hidden="true" tabindex="-1"></a>    <span class="st">"cualquier otro caso el veredicto es delito.</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb56-880"><a href="#cb56-880" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mensaje: </span><span class="sc">{mensaje}</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb56-881"><a href="#cb56-881" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Responde en dos líneas. En la primera, contesta la pregunta con una "</span></span>
-<span id="cb56-882"><a href="#cb56-882" aria-hidden="true" tabindex="-1"></a>    <span class="st">"oración breve. En la segunda, escribe exactamente </span><span class="ch">\"</span><span class="st">Veredicto: delito</span><span class="ch">\"</span><span class="st"> "</span></span>
-<span id="cb56-883"><a href="#cb56-883" aria-hidden="true" tabindex="-1"></a>    <span class="st">"o </span><span class="ch">\"</span><span class="st">Veredicto: no_delito</span><span class="ch">\"</span><span class="st">."</span>,</span>
-<span id="cb56-884"><a href="#cb56-884" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Rol</span></span>
-<span id="cb56-885"><a href="#cb56-885" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Eres analista de una secretaría de seguridad pública y tu trabajo es "</span></span>
-<span id="cb56-886"><a href="#cb56-886" aria-hidden="true" tabindex="-1"></a>    <span class="st">"separar los mensajes de redes sociales que reportan un hecho delictivo "</span></span>
-<span id="cb56-887"><a href="#cb56-887" aria-hidden="true" tabindex="-1"></a>    <span class="st">"de los demás. Un mensaje es un reporte cuando se puede decir cuál es el "</span></span>
-<span id="cb56-888"><a href="#cb56-888" aria-hidden="true" tabindex="-1"></a>    <span class="st">"delito, cuenta un hecho, su propósito es informar sobre ese delito (no "</span></span>
-<span id="cb56-889"><a href="#cb56-889" aria-hidden="true" tabindex="-1"></a>    <span class="st">"es una opinión ni lo usa para hablar de otro evento) y no describe un "</span></span>
-<span id="cb56-890"><a href="#cb56-890" aria-hidden="true" tabindex="-1"></a>    <span class="st">"accidente. Si falta cualquiera de estas condiciones, el mensaje no es un "</span></span>
-<span id="cb56-891"><a href="#cb56-891" aria-hidden="true" tabindex="-1"></a>    <span class="st">"reporte.</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb56-892"><a href="#cb56-892" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mensaje: </span><span class="sc">{mensaje}</span><span class="ch">\n\n</span><span class="st">"</span></span>
-<span id="cb56-893"><a href="#cb56-893" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Responde en dos líneas. En la primera, explica tu decisión con una "</span></span>
-<span id="cb56-894"><a href="#cb56-894" aria-hidden="true" tabindex="-1"></a>    <span class="st">"oración breve. En la segunda, escribe exactamente </span><span class="ch">\"</span><span class="st">Veredicto: delito</span><span class="ch">\"</span><span class="st"> "</span></span>
-<span id="cb56-895"><a href="#cb56-895" aria-hidden="true" tabindex="-1"></a>    <span class="st">"o </span><span class="ch">\"</span><span class="st">Veredicto: no_delito</span><span class="ch">\"</span><span class="st">."</span>,</span>
-<span id="cb56-896"><a href="#cb56-896" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb56-897"><a href="#cb56-897" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-898"><a href="#cb56-898" aria-hidden="true" tabindex="-1"></a>PATRON_VEREDICTO <span class="op">=</span> re.<span class="bu">compile</span>(</span>
-<span id="cb56-899"><a href="#cb56-899" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"</span><span class="fu">(?i)</span><span class="dv">\b</span><span class="vs">veredicto</span><span class="dv">\s</span><span class="op">*</span><span class="ch">\*</span><span class="op">*</span><span class="dv">\s</span><span class="op">*</span>(?:<span class="vs">es</span><span class="dv">\b\s</span><span class="op">*</span>)<span class="op">?</span><span class="vs">:</span><span class="op">?</span><span class="dv">\s</span><span class="op">*</span><span class="pp">[</span><span class="ch">\*\[\"</span><span class="pp">'`</span><span class="dv">\s</span><span class="pp">]</span><span class="op">*</span><span class="vs">"</span></span>
-<span id="cb56-900"><a href="#cb56-900" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"</span><span class="kw">(</span><span class="vs">no</span><span class="pp">[</span><span class="dv">\s</span><span class="pp">_-]</span><span class="op">*</span><span class="vs">delito</span><span class="cf">|</span><span class="vs">delito</span><span class="kw">)</span><span class="dv">\b</span><span class="vs">"</span>)</span>
-<span id="cb56-901"><a href="#cb56-901" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-902"><a href="#cb56-902" aria-hidden="true" tabindex="-1"></a>pipe <span class="op">=</span> pipeline(<span class="st">'text-generation'</span>, model<span class="op">=</span><span class="st">'Qwen/Qwen3.5-4B'</span>,</span>
-<span id="cb56-903"><a href="#cb56-903" aria-hidden="true" tabindex="-1"></a>                device_map<span class="op">=</span><span class="st">'auto'</span>, dtype<span class="op">=</span><span class="st">'auto'</span>)</span>
-<span id="cb56-904"><a href="#cb56-904" aria-hidden="true" tabindex="-1"></a>pipe.tokenizer.padding_side <span class="op">=</span> <span class="st">'left'</span></span>
-<span id="cb56-905"><a href="#cb56-905" aria-hidden="true" tabindex="-1"></a>cfg <span class="op">=</span> GenerationConfig.from_pretrained(<span class="st">'Qwen/Qwen3.5-4B'</span>)</span>
-<span id="cb56-906"><a href="#cb56-906" aria-hidden="true" tabindex="-1"></a>cfg.do_sample <span class="op">=</span> <span class="va">False</span></span>
-<span id="cb56-907"><a href="#cb56-907" aria-hidden="true" tabindex="-1"></a>cfg.max_new_tokens <span class="op">=</span> <span class="dv">64</span></span>
-<span id="cb56-908"><a href="#cb56-908" aria-hidden="true" tabindex="-1"></a>entradas <span class="op">=</span> [[<span class="bu">dict</span>(role<span class="op">=</span><span class="st">'user'</span>, content<span class="op">=</span>PROMPTS[<span class="dv">0</span>].<span class="bu">format</span>(mensaje<span class="op">=</span>x[<span class="st">'text'</span>]))]</span>
-<span id="cb56-909"><a href="#cb56-909" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> x <span class="kw">in</span> D <span class="op">+</span> Dtest]</span>
-<span id="cb56-910"><a href="#cb56-910" aria-hidden="true" tabindex="-1"></a>salidas <span class="op">=</span> pipe(entradas, generation_config<span class="op">=</span>cfg,</span>
-<span id="cb56-911"><a href="#cb56-911" aria-hidden="true" tabindex="-1"></a>               tokenizer_encode_kwargs<span class="op">=</span><span class="bu">dict</span>(enable_thinking<span class="op">=</span><span class="va">False</span>))</span>
-<span id="cb56-912"><a href="#cb56-912" aria-hidden="true" tabindex="-1"></a>respuestas <span class="op">=</span> [s[<span class="dv">0</span>][<span class="st">'generated_text'</span>][<span class="op">-</span><span class="dv">1</span>][<span class="st">'content'</span>] <span class="cf">for</span> s <span class="kw">in</span> salidas]</span>
-<span id="cb56-913"><a href="#cb56-913" aria-hidden="true" tabindex="-1"></a>veredictos <span class="op">=</span> [PATRON_VEREDICTO.findall(r) <span class="cf">for</span> r <span class="kw">in</span> respuestas]</span>
+<span id="cb56-859"><a href="#cb56-859" aria-hidden="true" tabindex="-1"></a>CABECERA <span class="op">=</span> (</span>
+<span id="cb56-860"><a href="#cb56-860" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Eres un evaluador. Tu tarea es determinar si el siguiente mensaje de una "</span></span>
+<span id="cb56-861"><a href="#cb56-861" aria-hidden="true" tabindex="-1"></a>    <span class="st">"red social reporta un delito.</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb56-862"><a href="#cb56-862" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Un mensaje reporta un delito cuando cumple las cuatro condiciones "</span></span>
+<span id="cb56-863"><a href="#cb56-863" aria-hidden="true" tabindex="-1"></a>    <span class="st">"siguientes:</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb56-864"><a href="#cb56-864" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1. Se puede contestar la pregunta </span><span class="ch">\"</span><span class="st">¿cuál es el delito?</span><span class="ch">\"</span><span class="st">.</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb56-865"><a href="#cb56-865" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2. El mensaje describe un hecho.</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb56-866"><a href="#cb56-866" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3. El objetivo del mensaje es el delito, es decir, no es una opinión ni usa "</span></span>
+<span id="cb56-867"><a href="#cb56-867" aria-hidden="true" tabindex="-1"></a>    <span class="st">"el delito para comunicar otro evento.</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb56-868"><a href="#cb56-868" aria-hidden="true" tabindex="-1"></a>    <span class="st">"4. No se trata de un accidente.</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb56-869"><a href="#cb56-869" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Entrada</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb56-870"><a href="#cb56-870" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mensaje: </span><span class="sc">{mensaje}</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb56-871"><a href="#cb56-871" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Criterios</span><span class="ch">\n\n</span><span class="st">"</span>)</span>
+<span id="cb56-872"><a href="#cb56-872" aria-hidden="true" tabindex="-1"></a>INCISO_DELITO <span class="op">=</span> <span class="st">"delito: El mensaje cumple las cuatro condiciones.</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb56-873"><a href="#cb56-873" aria-hidden="true" tabindex="-1"></a>INCISO_NO_DELITO <span class="op">=</span> (</span>
+<span id="cb56-874"><a href="#cb56-874" aria-hidden="true" tabindex="-1"></a>    <span class="st">"no_delito: El mensaje no cumple alguna de las condiciones, es decir:</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb56-875"><a href="#cb56-875" aria-hidden="true" tabindex="-1"></a>    <span class="st">"• no se puede decir cuál es el delito,</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb56-876"><a href="#cb56-876" aria-hidden="true" tabindex="-1"></a>    <span class="st">"• es una opinión y no un hecho,</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb56-877"><a href="#cb56-877" aria-hidden="true" tabindex="-1"></a>    <span class="st">"• usa el delito para comunicar otro evento,</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb56-878"><a href="#cb56-878" aria-hidden="true" tabindex="-1"></a>    <span class="st">"• describe un accidente.</span><span class="ch">\n\n</span><span class="st">"</span>)</span>
+<span id="cb56-879"><a href="#cb56-879" aria-hidden="true" tabindex="-1"></a>FORMATO <span class="op">=</span> <span class="st">"Formato de salida</span><span class="ch">\n\n</span><span class="st">"</span></span>
+<span id="cb56-880"><a href="#cb56-880" aria-hidden="true" tabindex="-1"></a>VEREDICTO <span class="op">=</span> <span class="st">"Veredicto: [</span><span class="sc">{}</span><span class="st"> o </span><span class="sc">{}</span><span class="st">]</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb56-881"><a href="#cb56-881" aria-hidden="true" tabindex="-1"></a>EXPLICACION <span class="op">=</span> <span class="st">"Explicación breve: [Una oración que explique la decisión]"</span></span>
+<span id="cb56-882"><a href="#cb56-882" aria-hidden="true" tabindex="-1"></a>PROMPTS <span class="op">=</span> (</span>
+<span id="cb56-883"><a href="#cb56-883" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Base</span></span>
+<span id="cb56-884"><a href="#cb56-884" aria-hidden="true" tabindex="-1"></a>    CABECERA <span class="op">+</span> INCISO_DELITO <span class="op">+</span> INCISO_NO_DELITO <span class="op">+</span> FORMATO</span>
+<span id="cb56-885"><a href="#cb56-885" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> VEREDICTO.<span class="bu">format</span>(<span class="st">"delito"</span>, <span class="st">"no_delito"</span>) <span class="op">+</span> EXPLICACION,</span>
+<span id="cb56-886"><a href="#cb56-886" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Incisos de criterios invertidos</span></span>
+<span id="cb56-887"><a href="#cb56-887" aria-hidden="true" tabindex="-1"></a>    CABECERA <span class="op">+</span> INCISO_NO_DELITO <span class="op">+</span> INCISO_DELITO <span class="op">+</span> FORMATO</span>
+<span id="cb56-888"><a href="#cb56-888" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> VEREDICTO.<span class="bu">format</span>(<span class="st">"delito"</span>, <span class="st">"no_delito"</span>) <span class="op">+</span> EXPLICACION,</span>
+<span id="cb56-889"><a href="#cb56-889" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Incisos de criterios y opciones del veredicto invertidos</span></span>
+<span id="cb56-890"><a href="#cb56-890" aria-hidden="true" tabindex="-1"></a>    CABECERA <span class="op">+</span> INCISO_NO_DELITO <span class="op">+</span> INCISO_DELITO <span class="op">+</span> FORMATO</span>
+<span id="cb56-891"><a href="#cb56-891" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> VEREDICTO.<span class="bu">format</span>(<span class="st">"no_delito"</span>, <span class="st">"delito"</span>) <span class="op">+</span> EXPLICACION,</span>
+<span id="cb56-892"><a href="#cb56-892" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb56-893"><a href="#cb56-893" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-894"><a href="#cb56-894" aria-hidden="true" tabindex="-1"></a>PATRON_VEREDICTO <span class="op">=</span> re.<span class="bu">compile</span>(</span>
+<span id="cb56-895"><a href="#cb56-895" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"</span><span class="fu">(?i)</span><span class="dv">\b</span><span class="vs">veredicto</span><span class="dv">\s</span><span class="op">*</span><span class="ch">\*</span><span class="op">*</span><span class="dv">\s</span><span class="op">*</span>(?:<span class="vs">es</span><span class="dv">\b\s</span><span class="op">*</span>)<span class="op">?</span><span class="vs">:</span><span class="op">?</span><span class="dv">\s</span><span class="op">*</span><span class="pp">[</span><span class="ch">\*\[\"</span><span class="pp">'`</span><span class="dv">\s</span><span class="pp">]</span><span class="op">*</span><span class="vs">"</span></span>
+<span id="cb56-896"><a href="#cb56-896" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"</span><span class="kw">(</span><span class="vs">no</span><span class="pp">[</span><span class="dv">\s</span><span class="pp">_-]</span><span class="op">*</span><span class="vs">delito</span><span class="cf">|</span><span class="vs">delito</span><span class="kw">)</span><span class="dv">\b</span><span class="vs">"</span>)</span>
+<span id="cb56-897"><a href="#cb56-897" aria-hidden="true" tabindex="-1"></a>PATRON_CORCHETE <span class="op">=</span> re.<span class="bu">compile</span>(</span>
+<span id="cb56-898"><a href="#cb56-898" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"</span><span class="fu">(?i)</span><span class="ch">\[</span><span class="dv">\s</span><span class="op">*</span>(?:<span class="vs">no</span><span class="pp">[</span><span class="dv">\s</span><span class="pp">_-]</span><span class="op">*</span><span class="vs">delito</span><span class="cf">|</span><span class="vs">delito</span>)<span class="dv">\s</span><span class="op">+</span><span class="vs">o</span><span class="dv">\s</span><span class="op">+</span>(?:<span class="vs">no</span><span class="pp">[</span><span class="dv">\s</span><span class="pp">_-]</span><span class="op">*</span><span class="vs">delito</span><span class="cf">|</span><span class="vs">delito</span>)<span class="vs">"</span></span>
+<span id="cb56-899"><a href="#cb56-899" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"</span><span class="dv">\s</span><span class="op">*</span><span class="ch">\]</span><span class="vs">"</span>)</span>
+<span id="cb56-900"><a href="#cb56-900" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-901"><a href="#cb56-901" aria-hidden="true" tabindex="-1"></a>pipe <span class="op">=</span> pipeline(<span class="st">'text-generation'</span>, model<span class="op">=</span><span class="st">'Qwen/Qwen3.5-4B'</span>,</span>
+<span id="cb56-902"><a href="#cb56-902" aria-hidden="true" tabindex="-1"></a>                device_map<span class="op">=</span><span class="st">'auto'</span>, dtype<span class="op">=</span><span class="st">'auto'</span>)</span>
+<span id="cb56-903"><a href="#cb56-903" aria-hidden="true" tabindex="-1"></a>pipe.tokenizer.padding_side <span class="op">=</span> <span class="st">'left'</span></span>
+<span id="cb56-904"><a href="#cb56-904" aria-hidden="true" tabindex="-1"></a>cfg <span class="op">=</span> GenerationConfig.from_pretrained(<span class="st">'Qwen/Qwen3.5-4B'</span>)</span>
+<span id="cb56-905"><a href="#cb56-905" aria-hidden="true" tabindex="-1"></a>cfg.do_sample <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb56-906"><a href="#cb56-906" aria-hidden="true" tabindex="-1"></a>cfg.max_new_tokens <span class="op">=</span> <span class="dv">64</span></span>
+<span id="cb56-907"><a href="#cb56-907" aria-hidden="true" tabindex="-1"></a>entradas <span class="op">=</span> [[<span class="bu">dict</span>(role<span class="op">=</span><span class="st">'user'</span>, content<span class="op">=</span>PROMPTS[<span class="dv">0</span>].<span class="bu">format</span>(mensaje<span class="op">=</span>x[<span class="st">'text'</span>]))]</span>
+<span id="cb56-908"><a href="#cb56-908" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> x <span class="kw">in</span> D <span class="op">+</span> Dtest]</span>
+<span id="cb56-909"><a href="#cb56-909" aria-hidden="true" tabindex="-1"></a>salidas <span class="op">=</span> pipe(entradas, generation_config<span class="op">=</span>cfg,</span>
+<span id="cb56-910"><a href="#cb56-910" aria-hidden="true" tabindex="-1"></a>               tokenizer_encode_kwargs<span class="op">=</span><span class="bu">dict</span>(enable_thinking<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb56-911"><a href="#cb56-911" aria-hidden="true" tabindex="-1"></a>respuestas <span class="op">=</span> [s[<span class="dv">0</span>][<span class="st">'generated_text'</span>][<span class="op">-</span><span class="dv">1</span>][<span class="st">'content'</span>] <span class="cf">for</span> s <span class="kw">in</span> salidas]</span>
+<span id="cb56-912"><a href="#cb56-912" aria-hidden="true" tabindex="-1"></a>veredictos <span class="op">=</span> [PATRON_VEREDICTO.findall(PATRON_CORCHETE.sub(<span class="st">'[?]'</span>, r))</span>
+<span id="cb56-913"><a href="#cb56-913" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> r <span class="kw">in</span> respuestas]</span>
 <span id="cb56-914"><a href="#cb56-914" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb56-915"><a href="#cb56-915" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-916"><a href="#cb56-916" aria-hidden="true" tabindex="-1"></a>La expresión regular convierte la línea final de la respuesta en <span class="in">`delito`</span> o <span class="in">`no_delito`</span>, y cuando no hay un veredicto legible la etiqueta es <span class="in">`unk`</span>. El archivo publicado tiene un renglón por publicación, modelo y prompt, y se reorganiza con una columna por prompt:</span>
+<span id="cb56-916"><a href="#cb56-916" aria-hidden="true" tabindex="-1"></a>La expresión regular <span class="in">`PATRON_VEREDICTO`</span> convierte la primera línea de la respuesta en <span class="in">`delito`</span> o <span class="in">`no_delito`</span>, y cuando no hay un veredicto legible la etiqueta es <span class="in">`unk`</span>. Antes de buscar el veredicto, <span class="in">`PATRON_CORCHETE`</span> sustituye por <span class="in">`[?]`</span> una copia literal del corchete de formato, porque un juez que repite <span class="in">`[delito o no_delito]`</span> no está decidiendo y leer esa copia dependería justo del orden que cambia entre los prompts 2 y 3. El archivo publicado tiene un renglón por publicación, modelo y prompt, y se reorganiza con una columna por prompt:</span>
 <span id="cb56-917"><a href="#cb56-917" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb56-920"><a href="#cb56-920" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
 <span id="cb56-921"><a href="#cb56-921" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
@@ -2708,7 +2708,7 @@ Zheng, Lianmin, Wei-Lin Chiang, Ying Sheng, et&nbsp;al. 2023. <span>«Judging <s
 <span id="cb56-928"><a href="#cb56-928" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb56-929"><a href="#cb56-929" aria-hidden="true" tabindex="-1"></a><span class="fu">### Consistencia {#sec-texto-juez-consistencia}</span></span>
 <span id="cb56-930"><a href="#cb56-930" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-931"><a href="#cb56-931" aria-hidden="true" tabindex="-1"></a>Si los tres prompts piden lo mismo, un juez confiable debería dar la misma etiqueta con los tres. La consistencia de un juez es la proporción de textos en los que sus tres etiquetas coinciden, esto es,</span>
+<span id="cb56-931"><a href="#cb56-931" aria-hidden="true" tabindex="-1"></a>Como los tres prompts piden lo mismo, un juez confiable debería dar la misma etiqueta con los tres. La consistencia de un juez es la proporción de textos en los que sus tres etiquetas coinciden, esto es,</span>
 <span id="cb56-932"><a href="#cb56-932" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb56-933"><a href="#cb56-933" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb56-934"><a href="#cb56-934" aria-hidden="true" tabindex="-1"></a>C = \frac{1}{n} \sum_{i=1}^{n} \mathbb I\left(e_{i1} = e_{i2} = e_{i3}\right),</span>
@@ -2764,134 +2764,146 @@ Zheng, Lianmin, Wei-Lin Chiang, Ying Sheng, et&nbsp;al. 2023. <span>«Judging <s
 <span id="cb56-990"><a href="#cb56-990" aria-hidden="true" tabindex="-1"></a>n_debajo_f <span class="op">=</span> ent(<span class="bu">sum</span>(cons.loc[m, <span class="st">'intervalo'</span>][<span class="dv">1</span>] <span class="op">&lt;</span> lo_h <span class="cf">for</span> m <span class="kw">in</span> JUECES))</span>
 <span id="cb56-991"><a href="#cb56-991" aria-hidden="true" tabindex="-1"></a>p4 <span class="op">=</span> [(etiquetas.loc[<span class="st">'qwen3.5-4b'</span>][k] <span class="op">==</span> <span class="st">'delito'</span>).mean() <span class="cf">for</span> k <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>)]</span>
 <span id="cb56-992"><a href="#cb56-992" aria-hidden="true" tabindex="-1"></a>rango_4b_f <span class="op">=</span> fmt(<span class="bu">max</span>(p4) <span class="op">-</span> <span class="bu">min</span>(p4))</span>
-<span id="cb56-993"><a href="#cb56-993" aria-hidden="true" tabindex="-1"></a>unk_max_f <span class="op">=</span> fmt(juez.etiqueta.eq(<span class="st">'unk'</span>).groupby([juez.modelo, juez.prompt]).mean().<span class="bu">max</span>())</span>
-<span id="cb56-994"><a href="#cb56-994" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb56-995"><a href="#cb56-995" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-996"><a href="#cb56-996" aria-hidden="true" tabindex="-1"></a>La @tbl-texto-juez y la @fig-texto-juez muestran que la consistencia es <span class="in">`{python} c_f[0]`</span> para el juez de 0.8B, <span class="in">`{python} c_f[1]`</span> para el de 2B y <span class="in">`{python} c_f[2]`</span> para el de 4B, de manera que <span class="in">`{python} crece`</span> con el tamaño del modelo. Con las tres personas la proporción es <span class="in">`{python} humano_f`</span>, y el número de jueces cuyo intervalo queda por completo debajo de esa referencia es <span class="in">`{python} n_debajo_f`</span>. La proporción de <span class="in">`unk`</span> es a lo más <span class="in">`{python} unk_max_f`</span> para cualquier juez y prompt, así que la inconsistencia viene de que la proporción de etiquetas <span class="in">`delito`</span> cambia de un prompt a otro, y en el juez de 4B la diferencia entre el prompt que más dice <span class="in">`delito`</span> y el que menos lo dice es <span class="in">`{python} rango_4b_f`</span>.</span>
-<span id="cb56-997"><a href="#cb56-997" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1000"><a href="#cb56-1000" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb56-1001"><a href="#cb56-1001" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-texto-juez</span></span>
-<span id="cb56-1002"><a href="#cb56-1002" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Consistencia de cada juez con su intervalo de confianza al 95%. La línea punteada es la proporción de publicaciones en que las tres personas coinciden."</span></span>
-<span id="cb56-1003"><a href="#cb56-1003" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
-<span id="cb56-1004"><a href="#cb56-1004" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sns.pointplot(data<span class="op">=</span>consistencia, x<span class="op">=</span><span class="st">'Juez'</span>, y<span class="op">=</span><span class="st">'C'</span>, linestyle<span class="op">=</span><span class="st">'none'</span>)</span>
-<span id="cb56-1005"><a href="#cb56-1005" aria-hidden="true" tabindex="-1"></a>lo <span class="op">=</span> consistencia.C <span class="op">-</span> consistencia.intervalo.<span class="bu">str</span>[<span class="dv">0</span>]</span>
-<span id="cb56-1006"><a href="#cb56-1006" aria-hidden="true" tabindex="-1"></a>hi <span class="op">=</span> consistencia.intervalo.<span class="bu">str</span>[<span class="dv">1</span>] <span class="op">-</span> consistencia.C</span>
-<span id="cb56-1007"><a href="#cb56-1007" aria-hidden="true" tabindex="-1"></a>fig.errorbar(<span class="bu">range</span>(<span class="bu">len</span>(consistencia)), consistencia.C, yerr<span class="op">=</span>[lo, hi],</span>
-<span id="cb56-1008"><a href="#cb56-1008" aria-hidden="true" tabindex="-1"></a>             fmt<span class="op">=</span><span class="st">'none'</span>, capsize<span class="op">=</span><span class="dv">5</span>)</span>
-<span id="cb56-1009"><a href="#cb56-1009" aria-hidden="true" tabindex="-1"></a>fig.axhline(unanime.mean(), linestyle<span class="op">=</span><span class="st">'--'</span>, color<span class="op">=</span><span class="st">'gray'</span>)</span>
-<span id="cb56-1010"><a href="#cb56-1010" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> fig.<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'Consistencia'</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span>
-<span id="cb56-1011"><a href="#cb56-1011" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb56-1012"><a href="#cb56-1012" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1013"><a href="#cb56-1013" aria-hidden="true" tabindex="-1"></a><span class="fu">### Consistencia y Acierto {#sec-texto-juez-acierto}</span></span>
-<span id="cb56-1014"><a href="#cb56-1014" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1015"><a href="#cb56-1015" aria-hidden="true" tabindex="-1"></a>La consistencia no dice si la respuesta del juez es correcta, y para medir el acierto las etiquetas de cada juez se resumen con un voto de mayoría, en el que <span class="in">`unk`</span> cuenta como <span class="in">`no_delito`</span>, y el voto en el conjunto de prueba se agrega al objeto <span class="in">`perf`</span> de los clasificadores:</span>
+<span id="cb56-993"><a href="#cb56-993" aria-hidden="true" tabindex="-1"></a>p08 <span class="op">=</span> [(etiquetas.loc[<span class="st">'qwen3.5-0.8b'</span>][k] <span class="op">==</span> <span class="st">'delito'</span>).mean() <span class="cf">for</span> k <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>)]</span>
+<span id="cb56-994"><a href="#cb56-994" aria-hidden="true" tabindex="-1"></a>p08_f <span class="op">=</span> [fmt(v) <span class="cf">for</span> v <span class="kw">in</span> p08]</span>
+<span id="cb56-995"><a href="#cb56-995" aria-hidden="true" tabindex="-1"></a>dep_08 <span class="op">=</span> (<span class="st">'depende más del orden de los incisos que del mensaje'</span></span>
+<span id="cb56-996"><a href="#cb56-996" aria-hidden="true" tabindex="-1"></a>          <span class="cf">if</span> <span class="bu">max</span>(p08) <span class="op">-</span> <span class="bu">min</span>(p08) <span class="op">&gt;</span> <span class="fl">0.5</span> <span class="cf">else</span> <span class="st">'cambia con el orden de los incisos'</span>)</span>
+<span id="cb56-997"><a href="#cb56-997" aria-hidden="true" tabindex="-1"></a>unk_max_f <span class="op">=</span> fmt(juez.etiqueta.eq(<span class="st">'unk'</span>).groupby([juez.modelo, juez.prompt]).mean().<span class="bu">max</span>())</span>
+<span id="cb56-998"><a href="#cb56-998" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb56-999"><a href="#cb56-999" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1000"><a href="#cb56-1000" aria-hidden="true" tabindex="-1"></a>La @tbl-texto-juez y la @fig-texto-juez muestran que la consistencia es <span class="in">`{python} c_f[0]`</span> para el juez de 0.8B, <span class="in">`{python} c_f[1]`</span> para el de 2B y <span class="in">`{python} c_f[2]`</span> para el de 4B, de manera que <span class="in">`{python} crece`</span> con el tamaño del modelo. Con las tres personas la proporción es <span class="in">`{python} humano_f`</span>, y el número de jueces cuyo intervalo queda por completo debajo de esa referencia es <span class="in">`{python} n_debajo_f`</span>. La proporción de <span class="in">`unk`</span> es a lo más <span class="in">`{python} unk_max_f`</span> para cualquier juez y prompt, así que la inconsistencia viene de que la proporción de etiquetas <span class="in">`delito`</span> cambia de un prompt a otro. En el juez de 0.8B esa proporción es <span class="in">`{python} p08_f[0]`</span>, <span class="in">`{python} p08_f[1]`</span> y <span class="in">`{python} p08_f[2]`</span> con los prompts 1, 2 y 3, de manera que su etiqueta <span class="in">`{python} dep_08`</span>, y en el juez de 4B la diferencia entre el prompt que más dice <span class="in">`delito`</span> y el que menos lo dice es <span class="in">`{python} rango_4b_f`</span>.</span>
+<span id="cb56-1001"><a href="#cb56-1001" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1004"><a href="#cb56-1004" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb56-1005"><a href="#cb56-1005" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-texto-juez</span></span>
+<span id="cb56-1006"><a href="#cb56-1006" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Consistencia de cada juez con su intervalo de confianza al 95%. La línea punteada es la proporción de publicaciones en que las tres personas coinciden."</span></span>
+<span id="cb56-1007"><a href="#cb56-1007" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb56-1008"><a href="#cb56-1008" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sns.pointplot(data<span class="op">=</span>consistencia, x<span class="op">=</span><span class="st">'Juez'</span>, y<span class="op">=</span><span class="st">'C'</span>, linestyle<span class="op">=</span><span class="st">'none'</span>)</span>
+<span id="cb56-1009"><a href="#cb56-1009" aria-hidden="true" tabindex="-1"></a>lo <span class="op">=</span> consistencia.C <span class="op">-</span> consistencia.intervalo.<span class="bu">str</span>[<span class="dv">0</span>]</span>
+<span id="cb56-1010"><a href="#cb56-1010" aria-hidden="true" tabindex="-1"></a>hi <span class="op">=</span> consistencia.intervalo.<span class="bu">str</span>[<span class="dv">1</span>] <span class="op">-</span> consistencia.C</span>
+<span id="cb56-1011"><a href="#cb56-1011" aria-hidden="true" tabindex="-1"></a>fig.errorbar(<span class="bu">range</span>(<span class="bu">len</span>(consistencia)), consistencia.C, yerr<span class="op">=</span>[lo, hi],</span>
+<span id="cb56-1012"><a href="#cb56-1012" aria-hidden="true" tabindex="-1"></a>             fmt<span class="op">=</span><span class="st">'none'</span>, capsize<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb56-1013"><a href="#cb56-1013" aria-hidden="true" tabindex="-1"></a>fig.axhline(unanime.mean(), linestyle<span class="op">=</span><span class="st">'--'</span>, color<span class="op">=</span><span class="st">'gray'</span>)</span>
+<span id="cb56-1014"><a href="#cb56-1014" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> fig.<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'Consistencia'</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb56-1015"><a href="#cb56-1015" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb56-1016"><a href="#cb56-1016" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1019"><a href="#cb56-1019" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb56-1020"><a href="#cb56-1020" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
-<span id="cb56-1021"><a href="#cb56-1021" aria-hidden="true" tabindex="-1"></a>voto <span class="op">=</span> ((etiquetas <span class="op">==</span> <span class="st">'delito'</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>) <span class="op">&gt;=</span> <span class="dv">2</span>).astype(<span class="bu">int</span>)</span>
-<span id="cb56-1022"><a href="#cb56-1022" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> [<span class="st">'qwen3.5-0.8b'</span>, <span class="st">'qwen3.5-2b'</span>, <span class="st">'qwen3.5-4b'</span>]:</span>
-<span id="cb56-1023"><a href="#cb56-1023" aria-hidden="true" tabindex="-1"></a>    _ <span class="op">=</span> perf(voto.loc[m].loc[<span class="st">'prueba'</span>].to_numpy(), name<span class="op">=</span><span class="ss">f'Juez </span><span class="sc">{</span>m<span class="sc">}</span><span class="ss">'</span>)</span>
-<span id="cb56-1024"><a href="#cb56-1024" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb56-1025"><a href="#cb56-1025" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1028"><a href="#cb56-1028" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb56-1029"><a href="#cb56-1029" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb56-1030"><a href="#cb56-1030" aria-hidden="true" tabindex="-1"></a>rec_j <span class="op">=</span> {m: perf.statistic[<span class="ss">f'Juez </span><span class="sc">{</span>m<span class="sc">}</span><span class="ss">'</span>] <span class="cf">for</span> m <span class="kw">in</span> JUECES}</span>
-<span id="cb56-1031"><a href="#cb56-1031" aria-hidden="true" tabindex="-1"></a>mejor_juez <span class="op">=</span> <span class="bu">max</span>(JUECES, key<span class="op">=</span>rec_j.get)</span>
-<span id="cb56-1032"><a href="#cb56-1032" aria-hidden="true" tabindex="-1"></a>mejor_juez_f, rec_mj_f <span class="op">=</span> Markdown(mejor_juez), fmt(rec_j[mejor_juez])</span>
-<span id="cb56-1033"><a href="#cb56-1033" aria-hidden="true" tabindex="-1"></a>n_supera_f <span class="op">=</span> ent(<span class="bu">sum</span>(perf.statistic[k] <span class="op">&gt;</span> rec_j[mejor_juez] <span class="cf">for</span> k <span class="kw">in</span> CLASIFICADORES))</span>
-<span id="cb56-1034"><a href="#cb56-1034" aria-hidden="true" tabindex="-1"></a>klass <span class="op">=</span> np.r_[y, y_test]</span>
-<span id="cb56-1035"><a href="#cb56-1035" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> klass.mean()</span>
-<span id="cb56-1036"><a href="#cb56-1036" aria-hidden="true" tabindex="-1"></a>base_f <span class="op">=</span> fmt(base)</span>
-<span id="cb56-1037"><a href="#cb56-1037" aria-hidden="true" tabindex="-1"></a>exac <span class="op">=</span> {m: (voto.loc[m].to_numpy() <span class="op">==</span> klass).mean() <span class="cf">for</span> m <span class="kw">in</span> JUECES}</span>
-<span id="cb56-1038"><a href="#cb56-1038" aria-hidden="true" tabindex="-1"></a>exac_f <span class="op">=</span> {m: fmt(v) <span class="cf">for</span> m, v <span class="kw">in</span> exac.items()}</span>
-<span id="cb56-1039"><a href="#cb56-1039" aria-hidden="true" tabindex="-1"></a>n_bajo_f <span class="op">=</span> ent(<span class="bu">sum</span>(exac[m] <span class="op">&lt;</span> base <span class="cf">for</span> m <span class="kw">in</span> JUECES))</span>
-<span id="cb56-1040"><a href="#cb56-1040" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb56-1041"><a href="#cb56-1041" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1042"><a href="#cb56-1042" aria-hidden="true" tabindex="-1"></a>La @fig-texto-delitos compara los siete sistemas en el conjunto de prueba. El juez con mayor macro-recall es <span class="in">`{python} mejor_juez_f`</span>, con <span class="in">`{python} rec_mj_f`</span>, y el número de clasificadores entrenados que lo superan es <span class="in">`{python} n_supera_f`</span>, aunque el juez no vio ningún ejemplo. Sobre todo el corpus, la exactitud del voto es <span class="in">`{python} exac_f['qwen3.5-0.8b']`</span>, <span class="in">`{python} exac_f['qwen3.5-2b']`</span> y <span class="in">`{python} exac_f['qwen3.5-4b']`</span> para los jueces de 0.8B, 2B y 4B, contestar siempre <span class="in">`no_delito`</span> da <span class="in">`{python} base_f`</span> y el número de jueces por debajo de esa regla trivial es <span class="in">`{python} n_bajo_f`</span>, porque los jueces dicen <span class="in">`delito`</span> con más frecuencia de la que ocurre (@tbl-texto-juez).</span>
-<span id="cb56-1043"><a href="#cb56-1043" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1046"><a href="#cb56-1046" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb56-1047"><a href="#cb56-1047" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-texto-delitos</span></span>
-<span id="cb56-1048"><a href="#cb56-1048" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Macro-recall con su intervalo de confianza de los cuatro clasificadores y del voto de mayoría de los tres jueces en el conjunto de prueba de Delitos."</span></span>
-<span id="cb56-1049"><a href="#cb56-1049" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
-<span id="cb56-1050"><a href="#cb56-1050" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> perf.plot(height<span class="op">=</span>plt.rcParams[<span class="st">'figure.figsize'</span>][<span class="dv">1</span>], aspect<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb56-1051"><a href="#cb56-1051" aria-hidden="true" tabindex="-1"></a>grid.despine(top<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb56-1052"><a href="#cb56-1052" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb56-1017"><a href="#cb56-1017" aria-hidden="true" tabindex="-1"></a><span class="fu">### Consistencia y Acierto {#sec-texto-juez-acierto}</span></span>
+<span id="cb56-1018"><a href="#cb56-1018" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1019"><a href="#cb56-1019" aria-hidden="true" tabindex="-1"></a>La consistencia no dice si la respuesta del juez es correcta, y para medir el acierto las etiquetas de cada juez se resumen con un voto de mayoría, en el que <span class="in">`unk`</span> cuenta como <span class="in">`no_delito`</span>, y el voto en el conjunto de prueba se agrega al objeto <span class="in">`perf`</span> de los clasificadores:</span>
+<span id="cb56-1020"><a href="#cb56-1020" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1023"><a href="#cb56-1023" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb56-1024"><a href="#cb56-1024" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb56-1025"><a href="#cb56-1025" aria-hidden="true" tabindex="-1"></a>voto <span class="op">=</span> ((etiquetas <span class="op">==</span> <span class="st">'delito'</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>) <span class="op">&gt;=</span> <span class="dv">2</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb56-1026"><a href="#cb56-1026" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> [<span class="st">'qwen3.5-0.8b'</span>, <span class="st">'qwen3.5-2b'</span>, <span class="st">'qwen3.5-4b'</span>]:</span>
+<span id="cb56-1027"><a href="#cb56-1027" aria-hidden="true" tabindex="-1"></a>    _ <span class="op">=</span> perf(voto.loc[m].loc[<span class="st">'prueba'</span>].to_numpy(), name<span class="op">=</span><span class="ss">f'Juez </span><span class="sc">{</span>m<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb56-1028"><a href="#cb56-1028" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb56-1029"><a href="#cb56-1029" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1032"><a href="#cb56-1032" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb56-1033"><a href="#cb56-1033" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb56-1034"><a href="#cb56-1034" aria-hidden="true" tabindex="-1"></a>rec_j <span class="op">=</span> {m: perf.statistic[<span class="ss">f'Juez </span><span class="sc">{</span>m<span class="sc">}</span><span class="ss">'</span>] <span class="cf">for</span> m <span class="kw">in</span> JUECES}</span>
+<span id="cb56-1035"><a href="#cb56-1035" aria-hidden="true" tabindex="-1"></a>mejor_juez <span class="op">=</span> <span class="bu">max</span>(JUECES, key<span class="op">=</span>rec_j.get)</span>
+<span id="cb56-1036"><a href="#cb56-1036" aria-hidden="true" tabindex="-1"></a>mejor_juez_f, rec_mj_f <span class="op">=</span> Markdown(mejor_juez), fmt(rec_j[mejor_juez])</span>
+<span id="cb56-1037"><a href="#cb56-1037" aria-hidden="true" tabindex="-1"></a>n_supera_f <span class="op">=</span> ent(<span class="bu">sum</span>(perf.statistic[k] <span class="op">&gt;</span> rec_j[mejor_juez] <span class="cf">for</span> k <span class="kw">in</span> CLASIFICADORES))</span>
+<span id="cb56-1038"><a href="#cb56-1038" aria-hidden="true" tabindex="-1"></a>klass <span class="op">=</span> np.r_[y, y_test]</span>
+<span id="cb56-1039"><a href="#cb56-1039" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> klass.mean()</span>
+<span id="cb56-1040"><a href="#cb56-1040" aria-hidden="true" tabindex="-1"></a>base_f <span class="op">=</span> fmt(base)</span>
+<span id="cb56-1041"><a href="#cb56-1041" aria-hidden="true" tabindex="-1"></a>exac <span class="op">=</span> {m: (voto.loc[m].to_numpy() <span class="op">==</span> klass).mean() <span class="cf">for</span> m <span class="kw">in</span> JUECES}</span>
+<span id="cb56-1042"><a href="#cb56-1042" aria-hidden="true" tabindex="-1"></a>exac_f <span class="op">=</span> {m: fmt(v) <span class="cf">for</span> m, v <span class="kw">in</span> exac.items()}</span>
+<span id="cb56-1043"><a href="#cb56-1043" aria-hidden="true" tabindex="-1"></a>bajo <span class="op">=</span> [m <span class="cf">for</span> m <span class="kw">in</span> JUECES <span class="cf">if</span> exac[m] <span class="op">&lt;</span> base]</span>
+<span id="cb56-1044"><a href="#cb56-1044" aria-hidden="true" tabindex="-1"></a>n_bajo_f <span class="op">=</span> ent(<span class="bu">len</span>(bajo))</span>
+<span id="cb56-1045"><a href="#cb56-1045" aria-hidden="true" tabindex="-1"></a>vd_f <span class="op">=</span> [fmt(voto.loc[m].mean()) <span class="cf">for</span> m <span class="kw">in</span> JUECES]</span>
+<span id="cb56-1046"><a href="#cb56-1046" aria-hidden="true" tabindex="-1"></a>pos_f <span class="op">=</span> fmt(klass.mean())</span>
+<span id="cb56-1047"><a href="#cb56-1047" aria-hidden="true" tabindex="-1"></a>razon_bajo <span class="op">=</span> Markdown(<span class="st">'dicen `delito` con más frecuencia de la que ocurre'</span></span>
+<span id="cb56-1048"><a href="#cb56-1048" aria-hidden="true" tabindex="-1"></a>                      <span class="cf">if</span> <span class="bu">all</span>(voto.loc[m].mean() <span class="op">&gt;</span> klass.mean() <span class="cf">for</span> m <span class="kw">in</span> bajo)</span>
+<span id="cb56-1049"><a href="#cb56-1049" aria-hidden="true" tabindex="-1"></a>                      <span class="cf">else</span> <span class="st">'no siempre dicen `delito` con más frecuencia de la que ocurre'</span>)</span>
+<span id="cb56-1050"><a href="#cb56-1050" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb56-1051"><a href="#cb56-1051" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1052"><a href="#cb56-1052" aria-hidden="true" tabindex="-1"></a>La @fig-texto-delitos compara los siete sistemas en el conjunto de prueba. El juez con mayor macro-recall es <span class="in">`{python} mejor_juez_f`</span>, con <span class="in">`{python} rec_mj_f`</span>, y el número de clasificadores entrenados que lo superan es <span class="in">`{python} n_supera_f`</span>, aunque el juez no vio ningún ejemplo. Sobre todo el corpus, la exactitud del voto es <span class="in">`{python} exac_f['qwen3.5-0.8b']`</span>, <span class="in">`{python} exac_f['qwen3.5-2b']`</span> y <span class="in">`{python} exac_f['qwen3.5-4b']`</span> para los jueces de 0.8B, 2B y 4B, contestar siempre <span class="in">`no_delito`</span> da <span class="in">`{python} base_f`</span> y el número de jueces por debajo de esa regla trivial es <span class="in">`{python} n_bajo_f`</span>. La proporción de etiquetas <span class="in">`delito`</span> del voto es <span class="in">`{python} vd_f[0]`</span>, <span class="in">`{python} vd_f[1]`</span> y <span class="in">`{python} vd_f[2]`</span> para los mismos jueces, contra <span class="in">`{python} pos_f`</span> en el corpus, de manera que los jueces que quedan debajo de la regla trivial <span class="in">`{python} razon_bajo`</span> (@tbl-texto-juez).</span>
 <span id="cb56-1053"><a href="#cb56-1053" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb56-1056"><a href="#cb56-1056" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb56-1057"><a href="#cb56-1057" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb56-1058"><a href="#cb56-1058" aria-hidden="true" tabindex="-1"></a>acierto <span class="op">=</span> {}</span>
-<span id="cb56-1059"><a href="#cb56-1059" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> JUECES:</span>
-<span id="cb56-1060"><a href="#cb56-1060" aria-hidden="true" tabindex="-1"></a>    ok <span class="op">=</span> voto.loc[m].to_numpy() <span class="op">==</span> klass</span>
-<span id="cb56-1061"><a href="#cb56-1061" aria-hidden="true" tabindex="-1"></a>    cm <span class="op">=</span> consistente.loc[m].to_numpy()</span>
-<span id="cb56-1062"><a href="#cb56-1062" aria-hidden="true" tabindex="-1"></a>    acierto[m] <span class="op">=</span> (ok[cm].mean(), ok[<span class="op">~</span>cm].mean(), (cm <span class="op">&amp;</span> <span class="op">~</span>ok).<span class="bu">sum</span>(), cm.<span class="bu">sum</span>())</span>
-<span id="cb56-1063"><a href="#cb56-1063" aria-hidden="true" tabindex="-1"></a>ac_c_f <span class="op">=</span> {m: fmt(v[<span class="dv">0</span>]) <span class="cf">for</span> m, v <span class="kw">in</span> acierto.items()}</span>
-<span id="cb56-1064"><a href="#cb56-1064" aria-hidden="true" tabindex="-1"></a>ac_i_f <span class="op">=</span> {m: fmt(v[<span class="dv">1</span>]) <span class="cf">for</span> m, v <span class="kw">in</span> acierto.items()}</span>
-<span id="cb56-1065"><a href="#cb56-1065" aria-hidden="true" tabindex="-1"></a>mal_4b_f, cons_4b_n_f <span class="op">=</span> ent(acierto[<span class="st">'qwen3.5-4b'</span>][<span class="dv">2</span>]), ent(acierto[<span class="st">'qwen3.5-4b'</span>][<span class="dv">3</span>])</span>
-<span id="cb56-1066"><a href="#cb56-1066" aria-hidden="true" tabindex="-1"></a>n_mas_f <span class="op">=</span> ent(<span class="bu">sum</span>(v[<span class="dv">0</span>] <span class="op">&gt;</span> v[<span class="dv">1</span>] <span class="cf">for</span> v <span class="kw">in</span> acierto.values()))</span>
-<span id="cb56-1067"><a href="#cb56-1067" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb56-1068"><a href="#cb56-1068" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1069"><a href="#cb56-1069" aria-hidden="true" tabindex="-1"></a>La consistencia y el acierto están relacionados, pero son propiedades distintas. El número de jueces cuya exactitud es mayor entre los textos en que fueron consistentes que entre los demás es <span class="in">`{python} n_mas_f`</span>, con <span class="in">`{python} ac_c_f['qwen3.5-0.8b']`</span> contra <span class="in">`{python} ac_i_f['qwen3.5-0.8b']`</span> en el de 0.8B, <span class="in">`{python} ac_c_f['qwen3.5-2b']`</span> contra <span class="in">`{python} ac_i_f['qwen3.5-2b']`</span> en el de 2B y <span class="in">`{python} ac_c_f['qwen3.5-4b']`</span> contra <span class="in">`{python} ac_i_f['qwen3.5-4b']`</span> en el de 4B. Aun así, el juez de 4B fue consistente en <span class="in">`{python} cons_4b_n_f`</span> textos y se equivocó en <span class="in">`{python} mal_4b_f`</span> de ellos con los tres prompts.</span>
-<span id="cb56-1070"><a href="#cb56-1070" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1073"><a href="#cb56-1073" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb56-1074"><a href="#cb56-1074" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb56-1075"><a href="#cb56-1075" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-texto-juez-humanos</span></span>
-<span id="cb56-1076"><a href="#cb56-1076" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Número de publicaciones según si el juez de 4B fue consistente y si las tres personas coincidieron, con la exactitud del voto de mayoría del juez en cada celda."</span></span>
-<span id="cb56-1077"><a href="#cb56-1077" aria-hidden="true" tabindex="-1"></a>c4 <span class="op">=</span> consistente.loc[<span class="st">'qwen3.5-4b'</span>].to_numpy()</span>
-<span id="cb56-1078"><a href="#cb56-1078" aria-hidden="true" tabindex="-1"></a>ok4 <span class="op">=</span> voto.loc[<span class="st">'qwen3.5-4b'</span>].to_numpy() <span class="op">==</span> klass</span>
-<span id="cb56-1079"><a href="#cb56-1079" aria-hidden="true" tabindex="-1"></a>txt <span class="op">=</span> <span class="st">'| Juez de 4B | Personas unánimes | Personas no unánimes |</span><span class="ch">\n</span><span class="st">|---|---|---|</span><span class="ch">\n</span><span class="st">'</span></span>
-<span id="cb56-1080"><a href="#cb56-1080" aria-hidden="true" tabindex="-1"></a>n_celda <span class="op">=</span> {}</span>
-<span id="cb56-1081"><a href="#cb56-1081" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> cj, nombre <span class="kw">in</span> [(<span class="va">True</span>, <span class="st">'Consistente'</span>), (<span class="va">False</span>, <span class="st">'Inconsistente'</span>)]:</span>
-<span id="cb56-1082"><a href="#cb56-1082" aria-hidden="true" tabindex="-1"></a>    txt <span class="op">+=</span> <span class="ss">f'| </span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss"> '</span></span>
-<span id="cb56-1083"><a href="#cb56-1083" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> uh <span class="kw">in</span> (<span class="va">True</span>, <span class="va">False</span>):</span>
-<span id="cb56-1084"><a href="#cb56-1084" aria-hidden="true" tabindex="-1"></a>        mask <span class="op">=</span> (c4 <span class="op">==</span> cj) <span class="op">&amp;</span> (unanime <span class="op">==</span> uh)</span>
-<span id="cb56-1085"><a href="#cb56-1085" aria-hidden="true" tabindex="-1"></a>        n_celda[cj, uh] <span class="op">=</span> mask.<span class="bu">sum</span>()</span>
-<span id="cb56-1086"><a href="#cb56-1086" aria-hidden="true" tabindex="-1"></a>        txt <span class="op">+=</span> <span class="ss">f'| $</span><span class="sc">{</span>mask<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">$ (exactitud $</span><span class="sc">{</span>ok4[mask]<span class="sc">.</span>mean()<span class="sc">:0.4f}</span><span class="ss">$) '</span></span>
-<span id="cb56-1087"><a href="#cb56-1087" aria-hidden="true" tabindex="-1"></a>    txt <span class="op">+=</span> <span class="st">'|</span><span class="ch">\n</span><span class="st">'</span></span>
-<span id="cb56-1088"><a href="#cb56-1088" aria-hidden="true" tabindex="-1"></a>Markdown(txt)</span>
-<span id="cb56-1089"><a href="#cb56-1089" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb56-1090"><a href="#cb56-1090" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1093"><a href="#cb56-1093" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb56-1094"><a href="#cb56-1094" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb56-1095"><a href="#cb56-1095" aria-hidden="true" tabindex="-1"></a>p_div <span class="op">=</span> n_celda[<span class="va">True</span>, <span class="va">False</span>] <span class="op">/</span> (n_celda[<span class="va">True</span>, <span class="va">False</span>] <span class="op">+</span> n_celda[<span class="va">False</span>, <span class="va">False</span>])</span>
-<span id="cb56-1096"><a href="#cb56-1096" aria-hidden="true" tabindex="-1"></a>p_un <span class="op">=</span> n_celda[<span class="va">True</span>, <span class="va">True</span>] <span class="op">/</span> (n_celda[<span class="va">True</span>, <span class="va">True</span>] <span class="op">+</span> n_celda[<span class="va">False</span>, <span class="va">True</span>])</span>
-<span id="cb56-1097"><a href="#cb56-1097" aria-hidden="true" tabindex="-1"></a>p_div_f, p_un_f <span class="op">=</span> fmt(p_div), fmt(p_un)</span>
-<span id="cb56-1098"><a href="#cb56-1098" aria-hidden="true" tabindex="-1"></a>comp_div <span class="op">=</span> <span class="st">'menor'</span> <span class="cf">if</span> p_div <span class="op">&lt;</span> p_un <span class="cf">else</span> <span class="st">'mayor'</span></span>
-<span id="cb56-1099"><a href="#cb56-1099" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb56-1100"><a href="#cb56-1100" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1101"><a href="#cb56-1101" aria-hidden="true" tabindex="-1"></a>La @tbl-texto-juez-humanos cruza la consistencia del juez de 4B con el acuerdo de las personas. Entre las publicaciones en que las personas no coincidieron, el juez fue consistente en una proporción <span class="in">`{python} p_div_f`</span>, <span class="in">`{python} comp_div`</span> que la proporción <span class="in">`{python} p_un_f`</span> entre aquellas en que sí coincidieron. La consistencia es necesaria para confiar en una medición, porque un juez que cambia de respuesta con la redacción no mide algo estable, pero no es suficiente, porque no garantiza que la respuesta repetida sea correcta.</span>
+<span id="cb56-1057"><a href="#cb56-1057" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-texto-delitos</span></span>
+<span id="cb56-1058"><a href="#cb56-1058" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Macro-recall con su intervalo de confianza de los cuatro clasificadores y del voto de mayoría de los tres jueces en el conjunto de prueba de Delitos."</span></span>
+<span id="cb56-1059"><a href="#cb56-1059" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb56-1060"><a href="#cb56-1060" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> perf.plot(height<span class="op">=</span>plt.rcParams[<span class="st">'figure.figsize'</span>][<span class="dv">1</span>], aspect<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb56-1061"><a href="#cb56-1061" aria-hidden="true" tabindex="-1"></a>grid.despine(top<span class="op">=</span><span class="va">False</span>, right<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb56-1062"><a href="#cb56-1062" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb56-1063"><a href="#cb56-1063" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1066"><a href="#cb56-1066" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb56-1067"><a href="#cb56-1067" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb56-1068"><a href="#cb56-1068" aria-hidden="true" tabindex="-1"></a>acierto <span class="op">=</span> {}</span>
+<span id="cb56-1069"><a href="#cb56-1069" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> JUECES:</span>
+<span id="cb56-1070"><a href="#cb56-1070" aria-hidden="true" tabindex="-1"></a>    ok <span class="op">=</span> voto.loc[m].to_numpy() <span class="op">==</span> klass</span>
+<span id="cb56-1071"><a href="#cb56-1071" aria-hidden="true" tabindex="-1"></a>    cm <span class="op">=</span> consistente.loc[m].to_numpy()</span>
+<span id="cb56-1072"><a href="#cb56-1072" aria-hidden="true" tabindex="-1"></a>    acierto[m] <span class="op">=</span> (ok[cm].mean(), ok[<span class="op">~</span>cm].mean(), (cm <span class="op">&amp;</span> <span class="op">~</span>ok).<span class="bu">sum</span>(), cm.<span class="bu">sum</span>())</span>
+<span id="cb56-1073"><a href="#cb56-1073" aria-hidden="true" tabindex="-1"></a>ac_c_f <span class="op">=</span> {m: fmt(v[<span class="dv">0</span>]) <span class="cf">for</span> m, v <span class="kw">in</span> acierto.items()}</span>
+<span id="cb56-1074"><a href="#cb56-1074" aria-hidden="true" tabindex="-1"></a>ac_i_f <span class="op">=</span> {m: fmt(v[<span class="dv">1</span>]) <span class="cf">for</span> m, v <span class="kw">in</span> acierto.items()}</span>
+<span id="cb56-1075"><a href="#cb56-1075" aria-hidden="true" tabindex="-1"></a>mal_4b_f, cons_4b_n_f <span class="op">=</span> ent(acierto[<span class="st">'qwen3.5-4b'</span>][<span class="dv">2</span>]), ent(acierto[<span class="st">'qwen3.5-4b'</span>][<span class="dv">3</span>])</span>
+<span id="cb56-1076"><a href="#cb56-1076" aria-hidden="true" tabindex="-1"></a>mal_2b_f, cons_2b_n_f <span class="op">=</span> ent(acierto[<span class="st">'qwen3.5-2b'</span>][<span class="dv">2</span>]), ent(acierto[<span class="st">'qwen3.5-2b'</span>][<span class="dv">3</span>])</span>
+<span id="cb56-1077"><a href="#cb56-1077" aria-hidden="true" tabindex="-1"></a>cons_08_n_f <span class="op">=</span> ent(acierto[<span class="st">'qwen3.5-0.8b'</span>][<span class="dv">3</span>])</span>
+<span id="cb56-1078"><a href="#cb56-1078" aria-hidden="true" tabindex="-1"></a>n_mas_f <span class="op">=</span> ent(<span class="bu">sum</span>(v[<span class="dv">0</span>] <span class="op">&gt;</span> v[<span class="dv">1</span>] <span class="cf">for</span> v <span class="kw">in</span> acierto.values()))</span>
+<span id="cb56-1079"><a href="#cb56-1079" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb56-1080"><a href="#cb56-1080" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1081"><a href="#cb56-1081" aria-hidden="true" tabindex="-1"></a>La consistencia y el acierto están relacionados, pero son propiedades distintas. El número de jueces cuya exactitud es mayor entre los textos en que fueron consistentes que entre los demás es <span class="in">`{python} n_mas_f`</span>, con <span class="in">`{python} ac_c_f['qwen3.5-0.8b']`</span> contra <span class="in">`{python} ac_i_f['qwen3.5-0.8b']`</span> en el de 0.8B, <span class="in">`{python} ac_c_f['qwen3.5-2b']`</span> contra <span class="in">`{python} ac_i_f['qwen3.5-2b']`</span> en el de 2B y <span class="in">`{python} ac_c_f['qwen3.5-4b']`</span> contra <span class="in">`{python} ac_i_f['qwen3.5-4b']`</span> en el de 4B. El juez de 0.8B fue consistente en solo <span class="in">`{python} cons_08_n_f`</span> textos, por lo que su primera cifra se calcula con muy pocos casos y no permite concluir nada sobre ese juez. Aun así, el juez de 2B fue consistente en <span class="in">`{python} cons_2b_n_f`</span> textos y se equivocó en <span class="in">`{python} mal_2b_f`</span> de ellos con los tres prompts, y el de 4B fue consistente en <span class="in">`{python} cons_4b_n_f`</span> y se equivocó en <span class="in">`{python} mal_4b_f`</span>.</span>
+<span id="cb56-1082"><a href="#cb56-1082" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1085"><a href="#cb56-1085" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb56-1086"><a href="#cb56-1086" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb56-1087"><a href="#cb56-1087" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-texto-juez-humanos</span></span>
+<span id="cb56-1088"><a href="#cb56-1088" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Número de publicaciones según si el juez de 4B fue consistente y si las tres personas coincidieron, con la exactitud del voto de mayoría del juez en cada celda."</span></span>
+<span id="cb56-1089"><a href="#cb56-1089" aria-hidden="true" tabindex="-1"></a>c4 <span class="op">=</span> consistente.loc[<span class="st">'qwen3.5-4b'</span>].to_numpy()</span>
+<span id="cb56-1090"><a href="#cb56-1090" aria-hidden="true" tabindex="-1"></a>ok4 <span class="op">=</span> voto.loc[<span class="st">'qwen3.5-4b'</span>].to_numpy() <span class="op">==</span> klass</span>
+<span id="cb56-1091"><a href="#cb56-1091" aria-hidden="true" tabindex="-1"></a>txt <span class="op">=</span> <span class="st">'| Juez de 4B | Personas unánimes | Personas no unánimes |</span><span class="ch">\n</span><span class="st">|---|---|---|</span><span class="ch">\n</span><span class="st">'</span></span>
+<span id="cb56-1092"><a href="#cb56-1092" aria-hidden="true" tabindex="-1"></a>n_celda <span class="op">=</span> {}</span>
+<span id="cb56-1093"><a href="#cb56-1093" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> cj, nombre <span class="kw">in</span> [(<span class="va">True</span>, <span class="st">'Consistente'</span>), (<span class="va">False</span>, <span class="st">'Inconsistente'</span>)]:</span>
+<span id="cb56-1094"><a href="#cb56-1094" aria-hidden="true" tabindex="-1"></a>    txt <span class="op">+=</span> <span class="ss">f'| </span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss"> '</span></span>
+<span id="cb56-1095"><a href="#cb56-1095" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> uh <span class="kw">in</span> (<span class="va">True</span>, <span class="va">False</span>):</span>
+<span id="cb56-1096"><a href="#cb56-1096" aria-hidden="true" tabindex="-1"></a>        mask <span class="op">=</span> (c4 <span class="op">==</span> cj) <span class="op">&amp;</span> (unanime <span class="op">==</span> uh)</span>
+<span id="cb56-1097"><a href="#cb56-1097" aria-hidden="true" tabindex="-1"></a>        n_celda[cj, uh] <span class="op">=</span> mask.<span class="bu">sum</span>()</span>
+<span id="cb56-1098"><a href="#cb56-1098" aria-hidden="true" tabindex="-1"></a>        txt <span class="op">+=</span> <span class="ss">f'| $</span><span class="sc">{</span>mask<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">$ (exactitud $</span><span class="sc">{</span>ok4[mask]<span class="sc">.</span>mean()<span class="sc">:0.4f}</span><span class="ss">$) '</span></span>
+<span id="cb56-1099"><a href="#cb56-1099" aria-hidden="true" tabindex="-1"></a>    txt <span class="op">+=</span> <span class="st">'|</span><span class="ch">\n</span><span class="st">'</span></span>
+<span id="cb56-1100"><a href="#cb56-1100" aria-hidden="true" tabindex="-1"></a>Markdown(txt)</span>
+<span id="cb56-1101"><a href="#cb56-1101" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb56-1102"><a href="#cb56-1102" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1103"><a href="#cb56-1103" aria-hidden="true" tabindex="-1"></a><span class="fu">### Qué Hacer con un Juez Inconsistente {#sec-texto-juez-recomendaciones}</span></span>
-<span id="cb56-1104"><a href="#cb56-1104" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1105"><a href="#cb56-1105" aria-hidden="true" tabindex="-1"></a>Antes de usar las etiquetas de un juez hay que medir su consistencia con varias redacciones de la misma regla, porque un solo prompt oculta la variación que muestra la @tbl-texto-juez. Conviene preferir el juez más pequeño que sea suficientemente consistente, resumir sus etiquetas con un voto de mayoría y revisar a mano los textos en que no coincide consigo mismo, que concentran buena parte de los casos difíciles.</span>
-<span id="cb56-1106"><a href="#cb56-1106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1107"><a href="#cb56-1107" aria-hidden="true" tabindex="-1"></a>La consistencia no sustituye a la validación, por lo que siempre hace falta una muestra etiquetada por personas para medir el acierto del juez, y lo mismo vale para toda medición obtenida de texto. Una etiqueta producida por un juez tiene error de medición, y si entra a un análisis posterior, por ejemplo como resultado en una evaluación de programas, ese error se propaga y puede sesgar las conclusiones.</span>
-<span id="cb56-1108"><a href="#cb56-1108" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1109"><a href="#cb56-1109" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb56-1110"><a href="#cb56-1110" aria-hidden="true" tabindex="-1"></a><span class="fu">### Actividad</span></span>
-<span id="cb56-1111"><a href="#cb56-1111" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1114"><a href="#cb56-1114" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb56-1115"><a href="#cb56-1115" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb56-1116"><a href="#cb56-1116" aria-hidden="true" tabindex="-1"></a>par_4b_f <span class="op">=</span> {(a, b): fmt((etiquetas.loc[<span class="st">'qwen3.5-4b'</span>][a]</span>
-<span id="cb56-1117"><a href="#cb56-1117" aria-hidden="true" tabindex="-1"></a>                      <span class="op">==</span> etiquetas.loc[<span class="st">'qwen3.5-4b'</span>][b]).mean())</span>
-<span id="cb56-1118"><a href="#cb56-1118" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> a, b <span class="kw">in</span> [(<span class="dv">1</span>, <span class="dv">2</span>), (<span class="dv">1</span>, <span class="dv">3</span>), (<span class="dv">2</span>, <span class="dv">3</span>)]}</span>
-<span id="cb56-1119"><a href="#cb56-1119" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb56-1105"><a href="#cb56-1105" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb56-1106"><a href="#cb56-1106" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb56-1107"><a href="#cb56-1107" aria-hidden="true" tabindex="-1"></a>p_div <span class="op">=</span> n_celda[<span class="va">True</span>, <span class="va">False</span>] <span class="op">/</span> (n_celda[<span class="va">True</span>, <span class="va">False</span>] <span class="op">+</span> n_celda[<span class="va">False</span>, <span class="va">False</span>])</span>
+<span id="cb56-1108"><a href="#cb56-1108" aria-hidden="true" tabindex="-1"></a>p_un <span class="op">=</span> n_celda[<span class="va">True</span>, <span class="va">True</span>] <span class="op">/</span> (n_celda[<span class="va">True</span>, <span class="va">True</span>] <span class="op">+</span> n_celda[<span class="va">False</span>, <span class="va">True</span>])</span>
+<span id="cb56-1109"><a href="#cb56-1109" aria-hidden="true" tabindex="-1"></a>p_div_f, p_un_f <span class="op">=</span> fmt(p_div), fmt(p_un)</span>
+<span id="cb56-1110"><a href="#cb56-1110" aria-hidden="true" tabindex="-1"></a>comp_div <span class="op">=</span> <span class="st">'menor'</span> <span class="cf">if</span> p_div <span class="op">&lt;</span> p_un <span class="cf">else</span> <span class="st">'mayor'</span></span>
+<span id="cb56-1111"><a href="#cb56-1111" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb56-1112"><a href="#cb56-1112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1113"><a href="#cb56-1113" aria-hidden="true" tabindex="-1"></a>La @tbl-texto-juez-humanos cruza la consistencia del juez de 4B con el acuerdo de las personas. Entre las publicaciones en que las personas no coincidieron, el juez fue consistente en una proporción <span class="in">`{python} p_div_f`</span>, <span class="in">`{python} comp_div`</span> que la proporción <span class="in">`{python} p_un_f`</span> entre aquellas en que sí coincidieron. La consistencia es necesaria para confiar en una medición, porque un juez que cambia de respuesta con el orden de los incisos no mide algo estable, pero no es suficiente, porque no garantiza que la respuesta repetida sea correcta.</span>
+<span id="cb56-1114"><a href="#cb56-1114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1115"><a href="#cb56-1115" aria-hidden="true" tabindex="-1"></a><span class="fu">### Qué Hacer con un Juez Inconsistente {#sec-texto-juez-recomendaciones}</span></span>
+<span id="cb56-1116"><a href="#cb56-1116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1117"><a href="#cb56-1117" aria-hidden="true" tabindex="-1"></a>Antes de usar las etiquetas de un juez hay que medir su consistencia con varias versiones de la misma instrucción que solo cambien el orden de sus incisos, porque un solo prompt oculta la variación que muestra la @tbl-texto-juez. Conviene preferir el juez más pequeño que sea suficientemente consistente, resumir sus etiquetas con un voto de mayoría y revisar a mano los textos en que no coincide consigo mismo, que concentran buena parte de los casos difíciles.</span>
+<span id="cb56-1118"><a href="#cb56-1118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1119"><a href="#cb56-1119" aria-hidden="true" tabindex="-1"></a>La consistencia no sustituye a la validación, como muestran los jueces de 2B y 4B, cuya consistencia es <span class="in">`{python} c_f[1]`</span> y <span class="in">`{python} c_f[2]`</span> mientras que la exactitud de su voto es <span class="in">`{python} exac_f['qwen3.5-2b']`</span> y <span class="in">`{python} exac_f['qwen3.5-4b']`</span>, por lo que siempre hace falta una muestra etiquetada por personas para medir el acierto del juez, y lo mismo vale para toda medición obtenida de texto. Una etiqueta producida por un juez tiene error de medición, y si entra a un análisis posterior, por ejemplo como resultado en una evaluación de programas, ese error se propaga y puede sesgar las conclusiones.</span>
 <span id="cb56-1120"><a href="#cb56-1120" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1121"><a href="#cb56-1121" aria-hidden="true" tabindex="-1"></a>Repetir el cálculo de la consistencia de la @tbl-texto-juez con cada par de prompts y explicar por qué la consistencia con dos prompts nunca es menor que con tres. El resultado esperado para el juez de 4B es <span class="in">`{python} par_4b_f[1, 2]`</span> con los prompts 1 y 2, <span class="in">`{python} par_4b_f[1, 3]`</span> con los prompts 1 y 3 y <span class="in">`{python} par_4b_f[2, 3]`</span> con los prompts 2 y 3.</span>
-<span id="cb56-1122"><a href="#cb56-1122" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb56-1121"><a href="#cb56-1121" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb56-1122"><a href="#cb56-1122" aria-hidden="true" tabindex="-1"></a><span class="fu">### Actividad</span></span>
 <span id="cb56-1123"><a href="#cb56-1123" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1124"><a href="#cb56-1124" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb56-1125"><a href="#cb56-1125" aria-hidden="true" tabindex="-1"></a><span class="fu">### Actividad</span></span>
-<span id="cb56-1126"><a href="#cb56-1126" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1127"><a href="#cb56-1127" aria-hidden="true" tabindex="-1"></a>Elegir un conjunto de textos del tema de política pública del proyecto del curso, como respuestas abiertas de una encuesta o reportes ciudadanos, y escribir la regla con la que una persona decidiría su etiqueta. Redactar la regla de tres maneras que pidan lo mismo, como en @sec-texto-juez-prompts, y describir cómo se validarían las etiquetas de un juez, con el tamaño de la muestra etiquetada por personas y la medida de comparación.</span>
-<span id="cb56-1128"><a href="#cb56-1128" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb56-1129"><a href="#cb56-1129" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1130"><a href="#cb56-1130" aria-hidden="true" tabindex="-1"></a><span class="fu">## Resumen {#sec-resumen-texto}</span></span>
-<span id="cb56-1131"><a href="#cb56-1131" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1132"><a href="#cb56-1132" aria-hidden="true" tabindex="-1"></a>En este capítulo se presentó cómo convertir un texto en datos para los algoritmos de aprendizaje computacional. La segmentación puede usar reglas sobre palabras y gramas de caracteres, con un vocabulario que crece sin límite según la ley de Herdan, o un vocabulario fijo de subpalabras, y un modelo de lenguaje asigna una probabilidad a cada secuencia de segmentos que, en su versión más simple, se estima con frecuencias y un suavizado.</span>
-<span id="cb56-1133"><a href="#cb56-1133" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1134"><a href="#cb56-1134" aria-hidden="true" tabindex="-1"></a>Las representaciones de un texto para clasificarlo van de un modelo de lenguaje por clase, que da un clasificador bayesiano fácil de interpretar, a la bolsa de palabras, que mide parecido léxico, los vectores de palabras, que capturan significado pero ignoran el contexto y el orden, y los vectores de un modelo de lenguaje usado como codificador, que dependen del texto completo. El reconocimiento de entidades nombradas indica de qué personas, lugares y organizaciones hablan los documentos, con más errores en el texto informal.</span>
+<span id="cb56-1126"><a href="#cb56-1126" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb56-1127"><a href="#cb56-1127" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb56-1128"><a href="#cb56-1128" aria-hidden="true" tabindex="-1"></a>par_4b_f <span class="op">=</span> {(a, b): fmt((etiquetas.loc[<span class="st">'qwen3.5-4b'</span>][a]</span>
+<span id="cb56-1129"><a href="#cb56-1129" aria-hidden="true" tabindex="-1"></a>                      <span class="op">==</span> etiquetas.loc[<span class="st">'qwen3.5-4b'</span>][b]).mean())</span>
+<span id="cb56-1130"><a href="#cb56-1130" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> a, b <span class="kw">in</span> [(<span class="dv">1</span>, <span class="dv">2</span>), (<span class="dv">1</span>, <span class="dv">3</span>), (<span class="dv">2</span>, <span class="dv">3</span>)]}</span>
+<span id="cb56-1131"><a href="#cb56-1131" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb56-1132"><a href="#cb56-1132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1133"><a href="#cb56-1133" aria-hidden="true" tabindex="-1"></a>Repetir el cálculo de la consistencia de la @tbl-texto-juez con cada par de prompts y explicar por qué la consistencia con dos prompts nunca es menor que con tres. El resultado esperado para el juez de 4B es <span class="in">`{python} par_4b_f[1, 2]`</span> con los prompts 1 y 2, <span class="in">`{python} par_4b_f[1, 3]`</span> con los prompts 1 y 3 y <span class="in">`{python} par_4b_f[2, 3]`</span> con los prompts 2 y 3.</span>
+<span id="cb56-1134"><a href="#cb56-1134" aria-hidden="true" tabindex="-1"></a>:::</span>
 <span id="cb56-1135"><a href="#cb56-1135" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-1136"><a href="#cb56-1136" aria-hidden="true" tabindex="-1"></a>Un modelo de lenguaje también puede actuar como juez y etiquetar textos sin ejemplos, pero sus etiquetas son una medición cuya confiabilidad hay que comprobar. La consistencia entre prompts que piden lo mismo es una condición necesaria, y el acierto solo se conoce con una muestra etiquetada por personas. Toda medida obtenida de texto hereda los sesgos de quién escribe, de quién etiqueta y del modelo que juzga, y antes de usarla en una decisión conviene revisar a quién afectan sus errores (@sec-interpretabilidad-equidad).</span>
+<span id="cb56-1136"><a href="#cb56-1136" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb56-1137"><a href="#cb56-1137" aria-hidden="true" tabindex="-1"></a><span class="fu">### Actividad</span></span>
+<span id="cb56-1138"><a href="#cb56-1138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1139"><a href="#cb56-1139" aria-hidden="true" tabindex="-1"></a>Elegir un conjunto de textos del tema de política pública del proyecto del curso, como respuestas abiertas de una encuesta o reportes ciudadanos, y escribir una instrucción con la regla con la que una persona decidiría su etiqueta y un inciso por cada etiqueta. Armar tres versiones de esa instrucción que solo cambien el orden de los incisos y de las opciones del formato de salida, como en @sec-texto-juez-prompts, y describir cómo se validarían las etiquetas de un juez, con el tamaño de la muestra etiquetada por personas y la medida de comparación.</span>
+<span id="cb56-1140"><a href="#cb56-1140" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb56-1141"><a href="#cb56-1141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1142"><a href="#cb56-1142" aria-hidden="true" tabindex="-1"></a><span class="fu">## Resumen {#sec-resumen-texto}</span></span>
+<span id="cb56-1143"><a href="#cb56-1143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1144"><a href="#cb56-1144" aria-hidden="true" tabindex="-1"></a>En este capítulo se presentó cómo convertir un texto en datos para los algoritmos de aprendizaje computacional. La segmentación puede usar reglas sobre palabras y gramas de caracteres, con un vocabulario que crece sin límite según la ley de Herdan, o un vocabulario fijo de subpalabras, y un modelo de lenguaje asigna una probabilidad a cada secuencia de segmentos que, en su versión más simple, se estima con frecuencias y un suavizado.</span>
+<span id="cb56-1145"><a href="#cb56-1145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1146"><a href="#cb56-1146" aria-hidden="true" tabindex="-1"></a>Las representaciones de un texto para clasificarlo van de un modelo de lenguaje por clase, que da un clasificador bayesiano fácil de interpretar, a la bolsa de palabras, que mide parecido léxico, los vectores de palabras, que capturan significado pero ignoran el contexto y el orden, y los vectores de un modelo de lenguaje usado como codificador, que dependen del texto completo. El reconocimiento de entidades nombradas indica de qué personas, lugares y organizaciones hablan los documentos, con más errores en el texto informal.</span>
+<span id="cb56-1147"><a href="#cb56-1147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-1148"><a href="#cb56-1148" aria-hidden="true" tabindex="-1"></a>Un modelo de lenguaje también puede actuar como juez y etiquetar textos sin ejemplos, pero sus etiquetas son una medición cuya confiabilidad hay que comprobar. La consistencia entre prompts que piden lo mismo y solo cambian el orden de sus incisos es una condición necesaria, y el acierto solo se conoce con una muestra etiquetada por personas. Toda medida obtenida de texto hereda los sesgos de quién escribe, de quién etiqueta y del modelo que juzga, y antes de usarla en una decisión conviene revisar a quién afectan sus errores (@sec-interpretabilidad-equidad).</span>
 </code></pre></div><button title="Copiar al portapapeles" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
