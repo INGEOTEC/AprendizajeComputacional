@@ -71,16 +71,47 @@ class TestPrompts(unittest.TestCase):
     def test_tres_prompts(self):
         self.assertEqual(len(dj.PROMPTS), 3)
 
-    def test_mensaje_y_linea_de_veredicto(self):
+    def test_mensaje(self):
         mensaje = 'Asaltan una farmacia en el centro {sin formato}'
         for p in (1, 2, 3):
-            texto = dj.armar_prompt(p, mensaje)
-            self.assertIn(mensaje, texto)
-            self.assertIn('"Veredicto: delito"', texto)
-            self.assertIn('"Veredicto: no_delito"', texto)
-            # La línea exigida en el prompt se lee con el mismo patrón.
-            self.assertEqual(dj.extraer_veredicto('Veredicto: no_delito'),
-                             'no_delito')
+            self.assertIn(mensaje, dj.armar_prompt(p, mensaje))
+
+    def test_1_y_2_mismas_lineas_en_otro_orden(self):
+        uno, dos = dj.armar_prompt(1, 'x'), dj.armar_prompt(2, 'x')
+        self.assertNotEqual(uno, dos)
+        self.assertEqual(sorted(uno.split('\n')), sorted(dos.split('\n')))
+
+    def test_2_y_3_solo_cambia_la_linea_de_veredicto(self):
+        dos = dj.armar_prompt(2, 'x').split('\n')
+        tres = dj.armar_prompt(3, 'x').split('\n')
+        self.assertEqual(len(dos), len(tres))
+        distintas = [(a, b) for a, b in zip(dos, tres) if a != b]
+        self.assertEqual(len(distintas), 1)
+        a, b = distintas[0]
+        self.assertTrue(a.startswith('Veredicto: [') and a.endswith(']'))
+        self.assertTrue(b.startswith('Veredicto: [') and b.endswith(']'))
+        opciones = [linea[len('Veredicto: ['):-1].split(' o ')
+                    for linea in (a, b)]
+        self.assertEqual(opciones[0], ['delito', 'no_delito'])
+        self.assertEqual(opciones[1], list(reversed(opciones[0])))
+
+    def test_orden_de_los_incisos(self):
+        for p, delito_primero in ((1, True), (2, False), (3, False)):
+            lineas = dj.armar_prompt(p, 'x').split('\n')
+            i = next(k for k, l in enumerate(lineas) if l.startswith('delito:'))
+            j = next(k for k, l in enumerate(lineas)
+                     if l.startswith('no_delito:'))
+            self.assertEqual(i < j, delito_primero)
+
+    def test_extraer_veredicto(self):
+        casos = {'Veredicto: delito': 'delito',
+                 'Veredicto: no_delito': 'no_delito',
+                 'Veredicto: [no_delito]': 'no_delito',
+                 'Veredicto: [delito o no_delito]': 'unk',
+                 'Veredicto: [no_delito o delito]': 'unk'}
+        for respuesta, etiqueta in casos.items():
+            self.assertEqual(dj.extraer_veredicto(respuesta), etiqueta,
+                             respuesta)
 
     def test_slug(self):
         self.assertEqual(dj.slug('Qwen/Qwen3.5-0.8B'), 'qwen3.5-0.8b')

@@ -18,7 +18,7 @@ aprendizaje) están en el apéndice.
 | `legalia_similitud.csv.gz` | `legalia_instrumentos.py` | LegalIA, matriz de similitud entre instrumentos del Atlas (modelo Qwen3-Embedding-4B) | Apache 2.0 |
 | `progresa_inscripcion.csv` | `progresa_inscripcion.py` | Archivo de réplica de Lee y Shaikh (2014), Journal of Applied Econometrics; datos de la evaluación de Progresa, 1997-1999 | Sin licencia declarada; se redistribuye con atribución para docencia |
 | `delitos_qwen3_embedding.csv.gz` | `delitos_qwen.py` | Corpus Delitos de INGEOTEC, vectores del modelo Qwen3-Embedding-0.6B | Apache 2.0 (modelo) |
-| `delitos_juez.csv.gz` | `delitos_juez.py` | Corpus Delitos de INGEOTEC, etiquetas de los jueces Qwen3.5-0.8B, Qwen3.5-2B y Qwen3.5-4B con tres prompts | Apache 2.0 (modelos) |
+| `delitos_juez.csv.gz` | `delitos_juez.py` | Corpus Delitos de INGEOTEC, etiquetas de los jueces Qwen3.5-0.8B, Qwen3.5-2B y Qwen3.5-4B con tres instrucciones que son el mismo texto con los incisos en distinto orden (reemplazado en `datos-v1` con el issue 153) | Apache 2.0 (modelos) |
 
 ## Reglas
 
@@ -112,9 +112,17 @@ que descarga de su fuente.
   0.999.
 - `delitos_juez.csv.gz`: `particion`, `indice`, `modelo` (`qwen3.5-0.8b`,
   `qwen3.5-2b` o `qwen3.5-4b`), `prompt` (1, 2 o 3, la lista `PROMPTS` del script) y
-  `etiqueta` (`delito`, `no_delito` o `unk`), 16,200 renglones. Cada juez escribe un
-  parcial `juez-<modelo>.csv` en el caché que se reanuda si el trabajo muere; no se
-  guarda el texto generado, porque puede citar el tuit.
+  `etiqueta` (`delito`, `no_delito` o `unk`), 16,200 renglones. Las tres instrucciones
+  son el mismo texto con los incisos en distinto orden, como `evaluation_prompts` de
+  Chimalli: la 1 es la base, la 2 tiene invertidos los incisos de criterios
+  (`no_delito:` antes de `delito:`) y la 3 además el formato de salida
+  (`Veredicto: [no_delito o delito]`). Una respuesta que copia ese corchete se etiqueta
+  `unk`. El archivo se reemplazó en `datos-v1` con el issue 153; el anterior usaba tres
+  redacciones distintas de la regla. Cada juez escribe un parcial `juez-<modelo>.csv`
+  en el caché que se reanuda si el trabajo muere; no se guarda el texto generado,
+  porque puede citar el tuit. Antes de volver a correr con otras instrucciones hay que
+  quitar los parciales y la salida anteriores, porque la reanudación y `--unir` los
+  reutilizarían sin avisar.
 
 El disco del cluster es escaso y compartido, así que se descarga **un modelo a la
 vez** y se borra en cuanto su archivo está completo, con `modelos_hf.py`. `descargar`
