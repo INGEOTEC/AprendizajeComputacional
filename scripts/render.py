@@ -77,7 +77,6 @@ CHECK_MODULES = {
     "econml": "econml",
     "statsmodels": "statsmodels",
     "microtc": "microtc",
-    "encexp": "encexp",
     "spacy": "spacy",
     "transformers": "transformers",
     "es_core_news_lg": "es_core_news_lg",

@@ -19,8 +19,10 @@ from collections import Counter
 from dataclasses import dataclass
 from functools import partial
 from pprint import pprint
-from os.path import isfile, join
+from io import BytesIO
+from urllib.request import urlopen
 from zipfile import ZipFile
+import json
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -28,10 +30,8 @@ import spacy
 from sklearn.svm import LinearSVC
 from sklearn.pipeline import make_pipeline
 from microtc import TextModel
-from microtc.utils import tweet_iterator
 from EvoMSA import BoWT
 from transformers import AutoTokenizer
-from encexp.utils import load_dataset, MODELS, Download
 from CompStats.metrics import macro_recall
 from matplotlib import pylab as plt
 URL_DATOS = ('https://github.com/INGEOTEC/AprendizajeComputacional/'
@@ -149,11 +149,18 @@ bilmaLAT.convert_ids_to_tokens(bilmaLAT('buenox días')['input_ids'])
 
 ## Crecimiento del Vocabulario {#sec-texto-vocabulario}
 
-El tamaño del vocabulario determina el número de variables de la representación, así que conviene saber cómo crece con la cantidad de texto que se lee. Para medirlo se usa un conjunto de publicaciones en español del proyecto [dialectid](https://github.com/INGEOTEC/dialectid), que se descarga con la función `load_dataset`:
+El tamaño del vocabulario determina el número de variables de la representación, así que conviene saber cómo crece con la cantidad de texto que se lee. Para medirlo se usa un conjunto de publicaciones en español del proyecto [dialectid](https://github.com/INGEOTEC/dialectid). Una copia del archivo comprimido, protegido con la clave `ingeotec`, está en el release de datos del libro, y la función `lee_zip` lo descarga, lo abre en memoria sin escribir nada a disco y regresa la lista de publicaciones, una por cada línea del archivo indicado:
 
 ```{python}
 #| echo: true
-dataset = load_dataset(lang='es', dataset='dev')
+def lee_zip(nombre, archivo):
+    with urlopen(f'{URL_DATOS}/{nombre}') as fpt:
+        zf = ZipFile(BytesIO(fpt.read()))
+    lineas = zf.read(archivo, pwd=b'ingeotec').decode('utf-8')
+    return [json.loads(x) for x in lineas.splitlines() if x.strip()]
+
+
+dataset = lee_zip('dialectid_es_dev.json.zip', 'dialectid_es_dev.json')
 ```
 
 ```{python}
@@ -370,18 +377,12 @@ Identificar si una publicación reporta un delito es un problema de clasificaci�
 
 ### El Corpus Delitos {#sec-texto-delitos}
 
-El corpus [Delitos](https://ingeotec.github.io/Delitos), cuya ficha está en @sec-datos-delitos, reúne publicaciones en español de una red social etiquetadas por tres personas. Una publicación es positiva cuando se puede contestar la pregunta "¿cuál es el delito?", describe un hecho, su objetivo es el delito y no se trata de un accidente, de manera que una opinión sobre la inseguridad es negativa. El siguiente código descarga el corpus a la carpeta de datos de `encexp`, lo descomprime con su clave y lee los conjuntos de entrenamiento y de prueba:
+El corpus [Delitos](https://ingeotec.github.io/Delitos), cuya ficha está en @sec-datos-delitos, reúne publicaciones en español de una red social etiquetadas por tres personas. Una publicación es positiva cuando se puede contestar la pregunta "¿cuál es el delito?", describe un hecho, su objetivo es el delito y no se trata de un accidente, de manera que una opinión sobre la inseguridad es negativa. Una copia del corpus, con la misma clave, también está en el release de datos del libro, y el siguiente código lee con `lee_zip` los conjuntos de entrenamiento y de prueba:
 
 ```{python}
 #| echo: true
-archivo = join(MODELS, 'delitos.zip')
-if not isfile(archivo):
-    Download('https://github.com/INGEOTEC/Delitos/releases/download/Datos/delitos.zip',
-             archivo, use_tqdm=False)
-    with ZipFile(archivo) as fpt:
-        fpt.extractall(path=MODELS, pwd=b'ingeotec')
-D = list(tweet_iterator(join(MODELS, 'delitos', 'delitos_ingeotec_Es_train.json')))
-Dtest = list(tweet_iterator(join(MODELS, 'delitos', 'delitos_ingeotec_Es_test.json')))
+D = lee_zip('delitos.zip', 'delitos/delitos_ingeotec_Es_train.json')
+Dtest = lee_zip('delitos.zip', 'delitos/delitos_ingeotec_Es_test.json')
 y = np.array([x['klass'] for x in D])
 y_test = np.array([x['klass'] for x in Dtest])
 ```
