@@ -1,9 +1,11 @@
 """Lectura del corpus Delitos de INGEOTEC (https://ingeotec.github.io/Delitos).
 
 El corpus son 1,800 tuits en español etiquetados por tres personas según
-reporten o no un delito. Se distribuye en ``delitos.zip`` (173 KB), cifrado con
-la clave ``ingeotec``, que ``zipfile`` de la biblioteca estándar abre sin
-paquetes adicionales. Cada archivo es un JSON por línea con las llaves
+reporten o no un delito. INGEOTEC lo distribuye en ``delitos.zip`` (173 KB)
+en el release ``Datos`` de INGEOTEC/Delitos; ``URL`` apunta a una copia sin
+cambios de ese zip en el release ``datos-v1`` de este repositorio, la misma que
+lee el libro. El zip está cifrado con la clave ``ingeotec``, que ``zipfile`` de
+la biblioteca estándar abre sin paquetes adicionales. Cada archivo es un JSON por línea con las llaves
 ``annotations``, ``id``, ``klass`` y ``text``.
 
 ``registros()`` regresa los 1,800 registros en un orden fijo, primero los 1,440
@@ -24,7 +26,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import comun  # noqa: E402
 
-URL = "https://github.com/INGEOTEC/Delitos/releases/download/Datos/delitos.zip"
+URL = ("https://github.com/INGEOTEC/AprendizajeComputacional/releases/download/"
+       "datos-v1/delitos.zip")
 CLAVE = b"ingeotec"
 ARCHIVOS = (("entrenamiento", "delitos/delitos_ingeotec_Es_train.json"),
             ("prueba", "delitos/delitos_ingeotec_Es_test.json"))

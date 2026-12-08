@@ -17,6 +17,8 @@ aprendizaje) están en el apéndice.
 | `legalia_instrumentos.csv` | `legalia_instrumentos.py` | LegalIA, colecciones de la SCJN (leyes, reglamentos, lineamientos y tratados), modelo Qwen3-Embedding-4B | Apache 2.0 |
 | `legalia_similitud.csv.gz` | `legalia_instrumentos.py` | LegalIA, matriz de similitud entre instrumentos del Atlas (modelo Qwen3-Embedding-4B) | Apache 2.0 |
 | `progresa_inscripcion.csv` | `progresa_inscripcion.py` | Archivo de réplica de Lee y Shaikh (2014), Journal of Applied Econometrics; datos de la evaluación de Progresa, 1997-1999 | Sin licencia declarada; se redistribuye con atribución para docencia |
+| `delitos.zip` | (copia) | Corpus Delitos de INGEOTEC, copia sin cambios del release `Datos` de INGEOTEC/Delitos, cifrada con la clave `ingeotec` | La del corpus Delitos |
+| `dialectid_es_dev.json.zip` | (copia) | Conjunto de desarrollo en español del proyecto dialectid de INGEOTEC, copia sin cambios del release `data` de INGEOTEC/dialectid, cifrada con la clave `ingeotec` | La del proyecto dialectid |
 | `delitos_qwen3_embedding.csv.gz` | `delitos_qwen.py` | Corpus Delitos de INGEOTEC, vectores del modelo Qwen3-Embedding-0.6B | Apache 2.0 (modelo) |
 | `delitos_juez.csv.gz` | `delitos_juez.py` | Corpus Delitos de INGEOTEC, etiquetas de los jueces Qwen3.5-0.8B, Qwen3.5-2B y Qwen3.5-4B con tres instrucciones que son el mismo texto con los incisos en distinto orden (reemplazado en `datos-v1` con el issue 153) | Apache 2.0 (modelos) |
 
@@ -100,10 +102,12 @@ verificación en lugar del archivo.
 tres etiquetas humanas cada uno) y necesitan GPU, así que se corren en el cluster
 (`headmaster`, partición `compute`). `delitos.py` lee el corpus: baja `delitos.zip` al
 caché (la descarga necesita red, en el cluster desde el nodo de acceso) y lo abre en
-memoria con la clave `ingeotec`. Los archivos publicados **no llevan el texto ni el
+memoria con la clave `ingeotec`. El zip viene del release `Datos` de
+[INGEOTEC/Delitos](https://github.com/INGEOTEC/Delitos), y una copia sin cambios, con
+la misma clave, está en `datos-v1`; esa copia es la que leen `delitos.py` y el libro. Los archivos publicados **no llevan el texto ni el
 identificador de los tuits**, sólo `particion` (`entrenamiento` o `prueba`) e `indice`
 (posición dentro de su archivo, desde 0), por los que el libro los une con el corpus
-que descarga de su fuente.
+que lee de la copia de `delitos.zip` en `datos-v1`.
 
 - `delitos_qwen3_embedding.csv.gz`: `particion`, `indice` y `v0` a `v1023`, el estado
   oculto del último segmento de Qwen3-Embedding-0.6B (como en LegalIA, con relleno a la
