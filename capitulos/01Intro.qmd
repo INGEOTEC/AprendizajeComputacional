@@ -16,6 +16,7 @@ from sklearn.preprocessing import Normalizer, StandardScaler
 from sklearn.pipeline import make_pipeline
 from sklearn.cluster import KMeans
 from sklearn import decomposition
+import umap
 from sklearn.svm import LinearSVC
 from sklearn.naive_bayes import GaussianNB
 from sklearn.discriminant_analysis import QuadraticDiscriminantAnalysis as QDA
@@ -257,7 +258,7 @@ Los ejemplos anteriores corresponden a dos de las clases de problemas que se res
 
 Haciendo la liga entre los ejemplos y las definiciones anteriores, podemos observar que el asignar un crédito o la polaridad a un texto es un problema de clasificación binaria, dado que se puede asociar 0 y 1 a la clase positivo y negativo, y en el otro caso a pagar o no pagar el crédito. Si el problema tiene más categorías, supongamos que se desea identificar positivo, negativo o neutro, entonces se estaría en el problema de clasificación multi-clase. Por otro lado el problema de predecir el número de casos positivos se puede considerar como un problema de regresión, dado que el valor a predecir difícilmente se podría considerar como una categoría.
 
-Al igual que en aprendizaje no supervisado, en algunos casos es posible visualizar los elementos de  $\mathcal D$, el detalle adicional es que cada objeto tiene asociado una clase, entonces se selecciona un color para representar cada clase. En la @fig-salud-2clases se muestra el resultado para el tamizaje de diabetes con los datos de Salud (@sec-datos-salud). Cada punto es una persona adulta descrita por siete variables numéricas (edad, peso, talla, índice de masa corporal, presión arterial y quintil de bienestar), estandarizadas y proyectadas a $\mathbb R^2$, y el color indica si tiene diagnóstico de diabetes ($P$) o no lo tiene ($N$). Es un problema de clasificación binaria donde la clase positiva es la minoría.
+Al igual que en aprendizaje no supervisado, en algunos casos es posible visualizar los elementos de  $\mathcal D$, el detalle adicional es que cada objeto tiene asociado una clase, entonces se selecciona un color para representar cada clase. En la @fig-salud-2clases se muestra el resultado para el tamizaje de diabetes con los datos de Salud (@sec-datos-salud). Cada punto es una persona adulta descrita por siete variables numéricas (edad, peso, talla, índice de masa corporal, presión arterial sistólica y diastólica y quintil de bienestar), que se estandarizan y se proyectan a $\mathbb R^2$ con UMAP (@sec-umap-visualizacion), y el color indica si tiene diagnóstico de diabetes ($P$) o no lo tiene ($N$). Es un problema de clasificación binaria donde la clase positiva es la minoría.
 
 ```{python}
 #| label: fig-salud-2clases
@@ -269,11 +270,12 @@ numericas = ['quintil_bienestar', 'edad', 'peso_kg', 'talla_cm', 'imc',
              'presion_sistolica', 'presion_diastolica']
 D = StandardScaler().fit_transform(salud[numericas].to_numpy())
 y = salud['diabetes'].to_numpy()
-pca = decomposition.PCA(n_components=2).fit(D)
-Dn = pca.transform(D)
+proyeccion = umap.UMAP(n_components=2, n_neighbors=100,
+                       min_dist=0.99, random_state=0)
+Dn = proyeccion.fit_transform(D)
 df = pd.DataFrame(Dn, columns=['x', 'y'])
 df['Clase'] = ['P' if i else 'N' for i in y]
-ax = sns.scatterplot(data=df,
+ax = sns.scatterplot(data=df.sort_values('Clase'),
                      x='x', y='y', hue='Clase', alpha=0.5, s=15)
 ax.tick_params(bottom=False, top=False,
                left=False, right=False,
@@ -287,12 +289,12 @@ n_s_f = Markdown(f'${D.shape[0]}$')
 pos_s_f = Markdown(f'${100 * y.mean():0.1f}\\%$')
 ```
 
-Los datos tienen `{python} n_s_f` personas y `{python} pos_s_f` de ellas tiene el diagnóstico. En la @fig-salud-2clases se observa que las dos clases se traslapan, es decir, no hay una región donde solo aparezcan personas con diagnóstico. Esto es lo esperado en un problema de política pública, pues las variables observables no determinan por completo quién tiene la enfermedad.
+Los datos tienen `{python} n_s_f` personas y `{python} pos_s_f` de ellas tiene el diagnóstico. Los puntos de las personas con diagnóstico se dibujan encima de los demás para que se distingan. En la @fig-salud-2clases se observa que esas personas se concentran en una parte de la proyección, aunque las dos clases se traslapan, es decir, no hay una región donde solo aparezcan personas con diagnóstico. Esto es lo esperado en un problema de política pública, pues las variables observables no determinan por completo quién tiene la enfermedad.
 
 ::: {.callout-tip collapse="true"}
 ### Actividad
 
-Generar la figura anterior para los datos de Pobreza (@sec-datos-pobreza), donde la clase es `pobre_ingresos`. A diferencia de Salud, las variables predictoras incluyen texto (la entidad, el ámbito, los materiales de la vivienda, entre otras), por lo que se convierten en variables indicadoras y después se estandarizan, como se describe en la @sec-regresion-datos. No se usa la columna `factor`. La @fig-pobreza-2clases muestra el resultado de la actividad con una muestra de $3\,000$ hogares para que los puntos se distingan. 
+Generar la figura anterior para los datos de Pobreza (@sec-datos-pobreza), donde la clase es `pobre_ingresos`. A diferencia de Salud, las variables predictoras incluyen texto (la entidad, el ámbito, los materiales de la vivienda, entre otras), por lo que se convierten en variables indicadoras y después se estandarizan, como se describe en la @sec-regresion-datos. No se usa la columna `factor`. La @fig-pobreza-2clases muestra el resultado de la actividad con una muestra de $3\,000$ hogares, que se toma antes de proyectar con UMAP para que los puntos se distingan y la proyección no tarde demasiado. 
 
 ```{python}
 #| label: fig-pobreza-2clases
@@ -300,15 +302,16 @@ Generar la figura anterior para los datos de Pobreza (@sec-datos-pobreza), donde
 #| echo: false
 
 pobreza = pd.read_csv(f'{URL_DATOS}/enigh_pobreza.csv.gz')
-D = pd.get_dummies(pobreza.drop(columns=['pobre_ingresos', 'factor']),
-                   drop_first=True, dtype=float).to_numpy()
-D = StandardScaler().fit_transform(D)
-cl = pobreza['pobre_ingresos'].to_numpy()
-pca = decomposition.PCA(n_components=2).fit(D)
-Dn = pca.transform(D)
-df = pd.DataFrame(Dn, columns=['x', 'y'])
-df['Clase'] = ['P' if i else 'N' for i in cl]
-ax = sns.scatterplot(data=df.sample(3000, random_state=0),
+muestra = pobreza.sample(3000, random_state=0)
+Dp = pd.get_dummies(muestra.drop(columns=['pobre_ingresos', 'factor']),
+                    drop_first=True, dtype=float).to_numpy()
+Dp = StandardScaler().fit_transform(Dp)
+cl = muestra['pobre_ingresos'].to_numpy()
+Dpn = umap.UMAP(n_components=2, n_neighbors=100,
+                min_dist=0.99, random_state=0).fit_transform(Dp)
+dfp = pd.DataFrame(Dpn, columns=['x', 'y'])
+dfp['Clase'] = ['P' if i else 'N' for i in cl]
+ax = sns.scatterplot(data=dfp.sort_values('Clase'),
                      x='x', y='y', hue='Clase', alpha=0.5, s=15)
 ax.tick_params(bottom=False, top=False,
                left=False, right=False,
@@ -317,30 +320,25 @@ ax.set(xlabel=None, ylabel=None)
 ```
 :::
 
-Usando esta representación es sencillo imaginar que el problema de clasificación se trata en encontrar una función que separe los puntos naranjas de los puntos azules, aunque en este caso una simple línea recta no podrá separarlos por completo. La @fig-salud-2clases-df muestra un ejemplo de lo que haría un clasificador representado por la línea. La clase es dada por el signo de  $ax + by + c$, donde  $a$, $b$ y $c$ son parámetros identificados a partir de  $\mathcal D$. Como la clase positiva es la minoría, el clasificador se ajusta con `class_weight='balanced'` para que no clasifique a todas las personas como negativas.
+Usando esta representación es sencillo imaginar que el problema de clasificación se trata en encontrar una función que separe los puntos naranjas de los puntos azules, aunque en este caso una simple línea recta no podrá separarlos por completo. La @fig-salud-2clases-df muestra un ejemplo de lo que haría un clasificador representado por la línea, ajustado sobre la misma proyección UMAP de la @fig-salud-2clases. La clase es dada por el signo de  $ax + by + c$, donde  $a$, $b$ y $c$ son parámetros identificados a partir de  $\mathcal D$. Como la clase positiva es la minoría, el clasificador se ajusta con `class_weight='balanced'` para que no clasifique a todas las personas como negativas.
 
 ```{python}
 #| label: fig-salud-2clases-df
 #| fig-cap: "Proyección de los datos de Salud con la recta que separa las clases"
 #| code-fold: true
 
-salud = pd.read_csv(f'{URL_DATOS}/ensanut_salud.csv.gz')
-numericas = ['quintil_bienestar', 'edad', 'peso_kg', 'talla_cm', 'imc',
-             'presion_sistolica', 'presion_diastolica']
-D = StandardScaler().fit_transform(salud[numericas].to_numpy())
-y = salud['diabetes'].to_numpy()
-pca = decomposition.PCA(n_components=2).fit(D)
-Dn = pca.transform(D)
 linear = LinearSVC(dual=False, class_weight='balanced').fit(Dn, y)
 w_1, w_2 = linear.coef_[0]
 w_0 = linear.intercept_[0]
 df = pd.DataFrame(Dn, columns=['x1', 'x2'])
 df['Clase'] = ['P' if i else 'N' for i in y]
-g_0 = [dict(x1=x, x2=y, tipo='g(x)=0')
-       for x, y in zip(Dn[:, 0], (-w_0 - w_1 * Dn[:, 0]) / w_2)]
-g = pd.DataFrame(g_0)
+x1 = np.linspace(Dn[:, 0].min(), Dn[:, 0].max(), 200)
+x2 = (-w_0 - w_1 * x1) / w_2
+dentro = (x2 >= Dn[:, 1].min()) & (x2 <= Dn[:, 1].max())
+g = pd.DataFrame(dict(x1=x1[dentro], x2=x2[dentro]))
 g['Tipo'] = 'g(x)=0'
-ax = sns.scatterplot(data=df, x='x1', y='x2', hue='Clase', alpha=0.5, s=15)
+ax = sns.scatterplot(data=df.sort_values('Clase'),
+                     x='x1', y='x2', hue='Clase', alpha=0.5, s=15)
 sns.lineplot(data=g, x='x1', y='x2', ax=ax, hue='Tipo', palette=['k'], legend=True)
 ax.tick_params(axis="both", which="both", bottom=False,
                 top=False, left=False, right=False,
